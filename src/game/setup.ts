@@ -5,6 +5,7 @@ import { t } from "../core/i18n";
 import type { CarSetup } from "../core/types";
 import { ST } from "../core/state";
 import { KMH_BASE } from "../core/config";
+import { T } from "../core/tuning";
 
 export const SETUP_MIN = -2;
 export const SETUP_MAX = 2;
@@ -22,26 +23,26 @@ export interface SetupK {
   nDur: number;  // duração do tanque de nitro
 }
 export function setupK(s: CarSetup): SetupK {
-  const d = s.down, f = s.fuel, n = s.nitro;
+  const d = s.down, f = s.fuel, n = s.nitro, A = T.acerto;
   return {
-    // downforce: +1 = 8% menos centrífuga e 3% mais volante, ao custo de 2% de velocidade final
-    top: (1 - 0.02 * d) * (1 + 0.015 * f),
-    acc: 1 + 0.06 * f,
-    out: 1 - 0.08 * d,
-    auth: 1 + 0.03 * d,
-    // mapa de combustível: +1 = 6% mais aceleração, 1,5% mais velocidade final e 20% mais consumo
-    burn: f >= 0 ? 1 + 0.2 * f : 1 + 0.17 * f,
-    // nitro: +1 = jato 15% mais forte e 12% mais curto
-    nBoost: 1 + 0.15 * n,
-    nAcc: 1 + 0.15 * n,
-    nDur: 1 - 0.12 * n
+    // downforce: +1 = menos centrífuga e mais volante, ao custo de velocidade final (valores em tuning.json > acerto)
+    top: (1 - A.downVelocidade * d) * (1 + A.combVelocidade * f),
+    acc: 1 + A.combAceleracao * f,
+    out: 1 - A.downCentrifuga * d,
+    auth: 1 + A.downVolante * d,
+    // mapa de combustível: mais aceleração e velocidade final, mais consumo
+    burn: f >= 0 ? 1 + A.combConsumoMais * f : 1 + A.combConsumoMenos * f,
+    // nitro: jato mais forte e mais curto
+    nBoost: 1 + A.nitroForca * n,
+    nAcc: 1 + A.nitroForca * n,
+    nDur: 1 - A.nitroDuracao * n
   };
 }
-const NEUTRAL = setupK(SETUP_DEF);
+
 /** Multiplicadores em uso agora: o acerto vale na corrida única e no treino; o infinito usa o carro padrão
  *  (recordes comparáveis). */
 export function curK(): SetupK {
-  return ST.mode === 'gp' && ST.profile && ST.profile.setup ? setupK(ST.profile.setup) : NEUTRAL;
+  return ST.mode === 'gp' && ST.profile && ST.profile.setup ? setupK(ST.profile.setup) : setupK(SETUP_DEF);
 }
 
 /** Atributos para as barras da tela (0 a 1) e valores concretos. */
@@ -49,7 +50,7 @@ export interface SetupStats {
   bars: { key: string; label: string; v: number; v0: number; info: string }[];
 }
 export function setupStats(s: CarSetup): SetupStats {
-  const k = setupK(s), k0 = NEUTRAL;
+  const k = setupK(s), k0 = setupK(SETUP_DEF);
   const kmh = (kk: SetupK) => KMH_BASE * ST.speedScale * kk.top;
   const nKmh = (kk: SetupK) => KMH_BASE * (ST.speedScale + (ST.phys.nTop - ST.speedScale) * kk.nBoost);
   // cada barra mapeia a faixa possível do atributo para 0.15..1

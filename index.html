@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Final Drive — Protótipo 97</title>
+<title>Final Drive — Protótipo 98</title>
 <style>
 /* VOICE: arcade 16-bit, direto ao jogo
    IDEA: um gabinete de fliperama — a tela do jogo é a peça principal
@@ -64,7 +64,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 
   <div id="menu" class="overlay"><div class="panel">
     <h1>FINAL DRIVE</h1>
-    <div class="small">Protótipo 97 · câmera girando na tela de acerto · arte provisória</div>
+    <div class="small">Protótipo 98 · calibração em JSON · arte provisória</div>
     <p id="mCamp" class="hidden">Chegue ao fim da pista em menos de <b id="mTarget">--</b>.<br>Pegue os 3 itens <b style="color:#f8d838">N</b> pelo caminho.</p>
     <p id="mFree" data-i18n="h.menuDesc">Corrida única contra até 19 oponentes ou treino livre nos circuitos.</p>
     <div class="keys kbonly">
@@ -141,6 +141,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
   <div id="settings" class="overlay hidden"><div class="panel">
     <h1>AJUSTES DO PROTÓTIPO</h1>
     <div class="row"><label for="sLang">Idioma · Language · 言語</label><select id="sLang"></select></div>
+    <h1 style="font-size:16px;margin-top:14px">CALIBRAÇÃO</h1>
+    <p class="small">Os valores padrão ficam no arquivo <b>src/data/tuning.json</b>. Copie os valores em uso para guardar ou mandar; cole um JSON (inteiro ou só uma parte) e aplique para testar. Os valores aplicados ficam salvos neste navegador até voltar ao arquivo.</p>
+    <p class="small" id="tunStatus"></p>
+    <textarea id="tunText" rows="6" spellcheck="false" placeholder="Cole aqui o JSON de calibração..." style="width:100%;box-sizing:border-box;font:11px monospace;background:#1c1830;color:#e8e8f0;border:1px solid #555;padding:6px"></textarea>
+    <button class="sec" id="tunCopy">COPIAR VALORES</button><button class="sec" id="tunApply">APLICAR O TEXTO</button><button class="sec" id="tunReset">VOLTAR AO ARQUIVO</button>
     <div class="row"><label for="sTod">Horário (treino livre, pista de testes e menu)</label>
       <select id="sTod"><option value="day">Dia</option><option value="dusk">Entardecer</option><option value="night">Noite</option><option value="cycle">Do dia para a noite durante a corrida</option></select></div>
     <div class="row"><label for="sRes">Resolução interna</label>

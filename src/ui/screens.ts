@@ -1,4 +1,5 @@
 // Menus, pausa, ajustes, painel de testes e escala da tela.
+import { applyTuning, resetTuning, tuningChanged, tuningText } from "../core/tuning";
 import type { GameMode, SpriteDef, TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
 import { applySound, audioInit, playMusic, sfx, stopMusic, vol } from "../audio/audio";
@@ -374,6 +375,31 @@ export function init() {
     Object.assign(ST.phys, PHYS_DEF);
     syncPhys();
   };
+  // ---------- calibração (src/data/tuning.json): copiar os valores em uso, colar e aplicar, voltar ao arquivo ----------
+  const tunStatus = (msg?: string) => {
+    $('tunStatus').textContent = (msg ? msg + ' ' : '') + (tuningChanged() ? 'Em uso: valores aplicados aqui (diferentes do arquivo).' : 'Em uso: valores do arquivo.');
+  };
+  $('tunCopy').onclick = () => {
+    const txt = tuningText();
+    ($('tunText') as unknown as HTMLTextAreaElement).value = txt;
+    const done = () => tunStatus('Copiado.');
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => tunStatus('Selecione o texto e copie (Ctrl+C).'));else tunStatus('Selecione o texto e copie (Ctrl+C).');
+  };
+  $('tunApply').onclick = () => {
+    try {
+      const bad = applyTuning(($('tunText') as unknown as HTMLTextAreaElement).value);
+      syncPhys();
+      tunStatus('Aplicado.' + (bad.length ? ' Ignorados (nome ou tipo inválido): ' + bad.join(', ') + '.' : ''));
+    } catch (e) {
+      tunStatus('Erro no JSON: ' + (e as Error).message);
+    }
+  };
+  $('tunReset').onclick = () => {
+    resetTuning();
+    syncPhys();
+    tunStatus('Valores do arquivo restaurados.');
+  };
+  tunStatus();
   syncPhys();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && (ST.state === 'race' || ST.state === 'countdown' || ST.state === 'intro')) togglePause();

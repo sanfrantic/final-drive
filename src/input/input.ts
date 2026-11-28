@@ -86,7 +86,7 @@ export function input() {
 export function init() {
   addEventListener('keydown', e => {
     const tg = e.target as HTMLInputElement;
-    if (tg && (tg.tagName === 'SELECT' || tg.tagName === 'INPUT' && tg.type === 'number')) return;
+    if (tg && (tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' && tg.type === 'number')) return;
     if (ST.state === 'setup') {
       if (setupKey(e.code)) e.preventDefault();
       return;

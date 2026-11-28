@@ -1,4 +1,5 @@
 // Oponentes: traçado, frenagem, ultrapassagem, nitro, box, colisões e classificação.
+import { T } from "../core/tuning";
 import { t } from "../core/i18n";
 import type { GpState, Rival, Standing, TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
@@ -7,7 +8,7 @@ import { SEG } from "../core/config";
 import { clamp, fmt, pctRem } from "../core/util";
 import { startIntro } from "../game/camera";
 import { draftAt, draftEase, findSeg, nitro, nitroRecharge, resetRace } from "../game/world";
-import { CAR_CW, DIFF, ELAS, RIVALS, fuelDurNow, gripOf, pc, rc, tireDurNow } from "./rules";
+import { CAR_CW, RIVALS, diffOf, elasOf, fuelDurNow, gripOf, pc, rc, tireDurNow } from "./rules";
 import { applyTOD } from "../render/palette";
 import { RIVAL_N } from "../render/sprites";
 import { ghostDiscard, ghostLapDone, ghostStart, ghostTick, practiceBest } from "./ghost";
@@ -77,7 +78,7 @@ export function startGp(practice?: boolean) {
   fit();
   const L = ST.trackLength,
     n = practice ? 0 : rc.opp,
-    d = DIFF[rc.diff],
+    d = diffOf(rc.diff),
     r = Math.random;
   // grid: pares, o mais rápido na frente; o jogador larga em último
   const paces = [];
@@ -348,7 +349,7 @@ export function updateRacers(dt: number) {
   const gp = ST.gp!;
   const L = ST.trackLength,
     N = ST.segs.length,
-    E = ELAS[rc.elastic],
+    E = elasOf(rc.elastic),
     pz = ((ST.pos + ST.PLAYER_Z) % L + L) % L;
   const pIn = ST.state !== 'pit';
   const pl = {
@@ -399,12 +400,12 @@ export function updateRacers(dt: number) {
       behindK = 0;
     if (E > 0 && ST.gp && !gp.finished && !c.finished) {
       const gap = gp.prog - c.prog,
-        k = clamp((Math.abs(gap) - 0.01 * L) / (0.07 * L), 0, 1),
+        k = clamp((Math.abs(gap) - T.elastico.comeca * L) / ((T.elastico.maximo - T.elastico.comeca) * L), 0, 1),
         last = c.prog > (rc.laps - 1) * L;
       if (gap > 0) {
         behindK = E * k;
-        ef = 1 + 0.12 * behindK;
-      } else ef = 1 - 0.1 * E * k * (last ? 0.5 : 1);
+        ef = 1 + T.elastico.ganhoAtras * behindK;
+      } else ef = 1 - T.elastico.alivioFrente * E * k * (last ? T.elastico.ultimaVolta : 1);
     }
     // ---- nitro: mesmas regras do jogador; usa em trechos retos, com frequência conforme a dificuldade ----
     const nn = c.n;

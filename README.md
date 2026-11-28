@@ -12,6 +12,15 @@ O `index.html` da raiz é o de desenvolvimento: ele carrega o código-fonte Type
 
 Status, ideias e roteiro do produto ficam em `docs/` (veja `docs/LEIA.md`).
 
+## Calibração
+
+Os valores ajustáveis (física, oponentes, elástico, acerto do carro e modo infinito) ficam em **`src/data/tuning.json`**. Com `npm run dev` rodando, edite e salve: o jogo recarrega com os valores novos. Cada grupo tem uma explicação em `_ajuda`, no próprio arquivo.
+
+Para testar sem mexer no arquivo, use **Ajustes → Calibração**:
+- **COPIAR VALORES** copia os valores em uso, no formato do arquivo (dá para colar no tuning.json ou mandar para alguém);
+- **APLICAR O TEXTO** aplica um JSON colado, inteiro ou só uma parte (por exemplo `{"infinito": {"folgaFim": 0.9}}`). Nomes desconhecidos e tipos errados são ignorados e avisados. Os valores aplicados ficam salvos no navegador;
+- **VOLTAR AO ARQUIVO** apaga os valores aplicados e volta ao tuning.json.
+
 ## Comandos
 
 ```bash

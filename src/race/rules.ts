@@ -2,44 +2,22 @@
 import type { PracticeConfig, RaceConfig } from "../core/types";
 import { ST } from "../core/state";
 import { SEG } from "../core/config";
+import { T } from "../core/tuning";
 
 // ================= Corrida única: circuito, oponentes e posições =================
 // rc = configuração escolhida pelo jogador no menu; gp = estado da corrida em andamento.
-/** Dificuldade dos oponentes.
+/** Dificuldade dos oponentes (valores em src/data/tuning.json > dificuldade).
  *  lo–hi: ritmo em reta, em fração da velocidade máxima do jogador (nunca acima de 1: para passar disso, só com nitro ou vácuo).
- *  ckLo–ckHi: habilidade nas curvas sobre o limite calculado (vEnv), que é conservador; ~1,17 equivale a um jogador muito bom (voltas de ~33 s no Nuuvem).
+ *  ckLo–ckHi: habilidade nas curvas sobre o limite calculado (vEnv), que é conservador; ~1,17 equivale a um jogador muito bom.
  *  nitro: vontade de usar nitro (1 = usa em toda reta assim que tiver carga). */
-export const DIFF: Record<string, { lo: number; hi: number; ckLo: number; ckHi: number; nitro: number }> = {
-  facil: {
-    lo: 0.86,
-    hi: 0.92,
-    ckLo: 0.96,
-    ckHi: 1.04,
-    nitro: 0.35
-  },
-  medio: {
-    lo: 0.91,
-    hi: 0.96,
-    ckLo: 1.04,
-    ckHi: 1.12,
-    nitro: 0.65
-  },
-  dificil: {
-    lo: 0.95,
-    hi: 1,
-    ckLo: 1.1,
-    ckHi: 1.17,
-    nitro: 1
-  }
-};
+export function diffOf(k: string): { lo: number; hi: number; ckLo: number; ckHi: number; nitro: number } {
+  const d = (T.dificuldade as Record<string, { ritmoMin: number; ritmoMax: number; curvaMin: number; curvaMax: number; nitro: number }>)[k] || T.dificuldade.medio;
+  return { lo: d.ritmoMin, hi: d.ritmoMax, ckLo: d.curvaMin, ckHi: d.curvaMax, nitro: d.nitro };
+}
 export const CAR_CW = 0.36;
 // tamanho do carro para colisões (comprimento no mundo, largura em unidades da pista)
-export const ELAS: Record<string, number> = {
-  off: 0,
-  leve: 0.15,
-  medio: 0.35,
-  forte: 0.7
-};
+/** força do elástico de cada opção do menu (tuning.json > elastico.niveis) */
+export const elasOf = (k: string) => k === 'off' ? 0 : (T.elastico.niveis as Record<string, number>)[k] || 0;
 export const rc: RaceConfig = {
   laps: 3,
   opp: 11,

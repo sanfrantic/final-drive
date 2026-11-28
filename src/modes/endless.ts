@@ -1,6 +1,7 @@
 // Modo infinito: pista gerada trecho a trecho à frente do carro, com tráfego civil. Cada checkpoint soma tempo ao relógio
 // (o que sobra continua valendo, como no OutRun). A pista fica mais difícil até o 10º checkpoint e depois se mantém.
 // O objetivo é ir o mais longe possível antes de o tempo acabar.
+import { T as TU } from "../core/tuning";
 import { t } from "../core/i18n";
 import { ST } from "../core/state";
 import { DRAW_DIST, KMH_BASE, SEG } from "../core/config";
@@ -17,12 +18,13 @@ import { SEA_OFF } from "../render/road";
 import { $ } from "../ui/dom";
 import { el, fit, show } from "../ui/screens";
 
+// valores em src/data/tuning.json > infinito; lidos no início de cada partida (ficam fixos durante ela)
 /** Comprimento de cada trecho entre checkpoints, em segmentos (~30 s de pista). */
-export const CP_LEN = 1900;
+export let CP_LEN = TU.infinito.trecho;
 /** Até este checkpoint a dificuldade sobe; depois fica estável. */
-export const MAX_LEVEL = 10;
+export let MAX_LEVEL = TU.infinito.nivelMaximo;
 /** O horário dá uma volta completa (dia → noite → dia) a cada tantos checkpoints. */
-export const TOD_CPS = 16;
+export let TOD_CPS = TU.infinito.horarioCheckpoints;
 const BEST_KEY = 'finaldrive.endless.best';
 
 interface EndlessState {
@@ -70,10 +72,8 @@ let prevCp: { idx: number; bonus: number; scene: Scenery } | null = null;
 /** Paisagem de cada trecho. */
 export type Scenery = 'campo' | 'praia' | 'canion' | 'deserto';
 export const sceneryName = (s: Scenery) => t('sc_' + s);
-/** Folga de tempo sobre o tempo de referência do trecho: no começo e no nível máximo. Calibrada pelo Victor no Nuuvem:
- *  ele faz 33,3 s numa volta cuja referência é 36,9 s (0,90 da referência). */
-export const TIME_K0 = 1.1;
-export const TIME_K1 = 0.95;
+/** Folga de tempo sobre o tempo de referência do trecho (tuning.json > infinito.folgaInicio/folgaFim). Calibrada pelo
+ *  Victor no Nuuvem: ele faz 33,3 s numa volta cuja referência é 36,9 s (0,90 da referência). */
 /** Distância mínima entre trechos especiais (segmentos). */
 const GAP = 50;
 
@@ -256,9 +256,10 @@ function* genChunk(): Generator<void, void, void> {
   addSprite(cpIdx, T.archCP, 0, { cx: -0.5 });
   recolor(a, end);
   // o tempo deste trecho é entregue no checkpoint anterior (ou no começo, para o 1º trecho)
-  const par = Math.round(parTime(a, end) * (TIME_K0 - (TIME_K0 - TIME_K1) * lv));
+  const k0 = TU.infinito.folgaInicio, k1 = TU.infinito.folgaFim;
+  const par = Math.round(parTime(a, end) * (k0 - (k0 - k1) * lv));
   if (prevCp) prevCp.bonus = par;
-  else EN.time = par + 4; // arrancada
+  else EN.time = par + TU.infinito.arrancada; // arrancada
   prevCp = { idx: cpIdx, bonus: 0, scene };
   EN.cps.push(prevCp);
   ST.trackLength = ST.segs.length * SEG;
@@ -272,7 +273,7 @@ function genNow() {
 }
 
 // ---------- tráfego civil: carros mais lentos; ficam mais numerosos a cada checkpoint ----------
-const trafficTarget = () => 7 + 2 * Math.min(EN.cp, MAX_LEVEL);
+const trafficTarget = () => Math.min(TU.infinito.trafegoMaximo, TU.infinito.trafegoInicial + TU.infinito.trafegoPorCheckpoint * Math.min(EN.cp, MAX_LEVEL));
 function spawnCar(zMin: number, zMax: number) {
   const r = EN.rand,
     z = zMin + r() * (zMax - zMin);
@@ -285,7 +286,7 @@ function spawnCar(zMin: number, zMax: number) {
   const car: TrafficCar = {
     z,
     offset: lanes[Math.floor(r() * lanes.length)],
-    speed: ST.MAX_SPEED * (0.32 + r() * 0.28),
+    speed: ST.MAX_SPEED * (TU.infinito.trafegoVelMin + r() * (TU.infinito.trafegoVelMax - TU.infinito.trafegoVelMin)),
     img: imgs[ci],
     ci,
     pct: 0
@@ -310,6 +311,9 @@ function manageTraffic() {
 }
 
 export function startEndless() {
+  CP_LEN = TU.infinito.trecho;
+  MAX_LEVEL = TU.infinito.nivelMaximo;
+  TOD_CPS = TU.infinito.horarioCheckpoints;
   audioInit();
   playMusic();
   for (const id of ['gpMenu', 'prMenu', 'gpResult', 'enResult', 'menu', 'result', 'pause']) show($(id), false);

@@ -1,5 +1,6 @@
 // Ponto de entrada: inicializa os módulos na mesma ordem do protótipo original.
 import { init as core_config_init } from "./core/config";
+import { initTuning } from "./core/tuning";
 import { init as render_palette_init } from "./render/palette";
 import { init as render_font_init } from "./render/font";
 import { init as render_sprites_init } from "./render/sprites";
@@ -24,6 +25,7 @@ import { init2 as game_loop_init2 } from "./game/loop";
 import { init as main_boot_init } from "./main/boot";
 
 core_config_init();
+initTuning(); // valores colados em Ajustes > Calibração (guardados no navegador)
 render_palette_init();
 render_font_init();
 initLang(); // antes dos sprites: os pórticos têm texto

@@ -1,0 +1,98 @@
+{
+  "_leia": "Valores de calibração do Final Drive. Edite e salve: com 'npm run dev' o jogo recarrega sozinho. Em Ajustes > Calibração dá para copiar os valores em uso e colar valores para testar sem mexer neste arquivo. Os textos em '_ajuda' explicam cada grupo.",
+  "_ajuda": {
+    "fisica": "Física do carro do jogador (os mesmos controles da janela de Ajustes). resp: resposta do volante; auth: força da direção; fall: perda de direção na máxima; out: força centrífuga; grip: aderência extra ao frear/aliviar; wallDrag: perda ao raspar; nTop: velocidade máxima com nitro (1,45 = 145% da base); nAcc: força do nitro; nDur: duração do tanque de nitro (s); nRech: recarga do zero (s); nWait: espera após esgotar (s); nMin: carga mínima para voltar a usar; nDelay: espera para a recarga começar após soltar (s); nDecay: volta ao normal depois do nitro; vac: ganho do vácuo (0,08 = +8%); vacLen: alcance do vácuo (segmentos); fuelDur: tanque (s acelerando); fuelLift: consumo sem acelerar; pitLim: velocidade na saída do box (km/h); tireDur: vida dos pneus (s); tireSlip: desgaste extra ao derrapar; tireLoss: aderência perdida no fim; tireT: tempo da troca de pneus (s); slipTh, sparkF, susp, yaw: efeitos visuais.",
+    "dificuldade": "Oponentes por dificuldade. ritmoMin/ritmoMax: ritmo em reta (fração da máxima do jogador, até 1). curvaMin/curvaMax: habilidade nas curvas sobre o limite calculado (~1,17 = jogador muito bom). nitro: vontade de usar nitro (0 a 1).",
+    "elastico": "Elástico da corrida única. niveis: força de cada opção do menu. comeca/maximo: diferença (fração da volta) em que começa a agir e chega ao máximo. ganhoAtras: quanto o oponente atrás anda a mais (× força). alivioFrente: quanto o da frente alivia (× força). ultimaVolta: fração do alívio na última volta.",
+    "acerto": "Efeito de cada passo (-2 a +2) da tela de acerto. downVelocidade: perda de velocidade máxima por passo de downforce; downCentrifuga: redução da força centrífuga; downVolante: ganho na força do volante. combAceleracao, combVelocidade: ganhos por passo do mapa forte; combConsumoMais/combConsumoMenos: consumo a mais (mapa forte) e a menos (econômico) por passo. nitroForca: ganho de força por passo; nitroDuracao: perda de duração por passo.",
+    "infinito": "Modo infinito. trecho: tamanho de cada trecho (segmentos, ~1,34 m cada). nivelMaximo: checkpoint em que a dificuldade para de subir. horarioCheckpoints: checkpoints para um ciclo de horário. folgaInicio/folgaFim: tempo dado em cada trecho sobre o tempo de referência, no começo e no nível máximo. arrancada: segundos a mais no 1º trecho. trafegoInicial, trafegoPorCheckpoint, trafegoMaximo: carros civis. trafegoVelMin/trafegoVelMax: velocidade dos civis (fração da máxima)."
+  },
+  "fisica": {
+    "resp": 16,
+    "auth": 2,
+    "fall": 0.1,
+    "out": 0.5,
+    "grip": 0.6,
+    "wallDrag": 0.25,
+    "nTop": 1.45,
+    "nAcc": 0.33,
+    "nDur": 4,
+    "nRech": 10,
+    "nWait": 2,
+    "nMin": 0.3,
+    "vac": 0.08,
+    "vacLen": 14,
+    "nDelay": 2,
+    "nDecay": 0.05,
+    "slipTh": 0.8,
+    "sparkF": 1,
+    "susp": 1,
+    "yaw": 1,
+    "fuelDur": 300,
+    "fuelLift": 0.05,
+    "pitLim": 120,
+    "tireDur": 300,
+    "tireSlip": 1.25,
+    "tireLoss": 0.25,
+    "tireT": 2.4
+  },
+  "dificuldade": {
+    "facil": {
+      "ritmoMin": 0.86,
+      "ritmoMax": 0.92,
+      "curvaMin": 0.96,
+      "curvaMax": 1.04,
+      "nitro": 0.35
+    },
+    "medio": {
+      "ritmoMin": 0.91,
+      "ritmoMax": 0.96,
+      "curvaMin": 1.04,
+      "curvaMax": 1.12,
+      "nitro": 0.65
+    },
+    "dificil": {
+      "ritmoMin": 0.95,
+      "ritmoMax": 1,
+      "curvaMin": 1.1,
+      "curvaMax": 1.17,
+      "nitro": 1
+    }
+  },
+  "elastico": {
+    "niveis": {
+      "leve": 0.15,
+      "medio": 0.35,
+      "forte": 0.7
+    },
+    "comeca": 0.01,
+    "maximo": 0.08,
+    "ganhoAtras": 0.12,
+    "alivioFrente": 0.1,
+    "ultimaVolta": 0.5
+  },
+  "acerto": {
+    "downVelocidade": 0.02,
+    "downCentrifuga": 0.08,
+    "downVolante": 0.03,
+    "combAceleracao": 0.06,
+    "combVelocidade": 0.015,
+    "combConsumoMais": 0.2,
+    "combConsumoMenos": 0.17,
+    "nitroForca": 0.15,
+    "nitroDuracao": 0.12
+  },
+  "infinito": {
+    "trecho": 1900,
+    "nivelMaximo": 10,
+    "horarioCheckpoints": 16,
+    "folgaInicio": 1.1,
+    "folgaFim": 0.95,
+    "arrancada": 4,
+    "trafegoInicial": 7,
+    "trafegoPorCheckpoint": 2,
+    "trafegoMaximo": 27,
+    "trafegoVelMin": 0.32,
+    "trafegoVelMax": 0.6
+  }
+}

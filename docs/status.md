@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 97.2** (28/11/2026)
+Última versão: **Protótipo 98** (28/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -38,6 +38,21 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   1. Separar o `ST` em estados por área.
   2. Se ainda houver engasgos: levar a paleta indexada também ao fundo (céu, montanhas) e descartar os segmentos do infinito que já ficaram para trás.
   3. Rust/WebAssembly só para o desenho, se as medições indicarem.
+
+## Calibração em JSON (P98, etapa 0 do roteiro)
+- **Onde ficam os valores:** em `src/data/tuning.json`, com uma explicação de cada grupo em `_ajuda`. Os grupos são:
+  - física do jogador (os mesmos controles de Ajustes);
+  - dificuldade dos oponentes;
+  - elástico;
+  - efeitos do acerto do carro;
+  - modo infinito (trecho, nível máximo, ciclo de horário, folga de tempo, arrancada e tráfego).
+- **Recarga automática:** com `npm run dev`, editar e salvar recarrega o jogo com os valores novos.
+- **Ajustes → Calibração:**
+  - COPIAR VALORES (no formato do arquivo, já com os controles de física);
+  - APLICAR O TEXTO (JSON inteiro ou parcial; nomes e tipos inválidos são ignorados e avisados; fica salvo no navegador em `finaldrive.tuning`);
+  - VOLTAR AO ARQUIVO.
+- **No código:** `src/core/tuning.ts` (objeto `T` com os valores em uso). O comportamento é idêntico ao do P97.2 com os valores padrão.
+- **Desde o P98, Claude trabalha direto na pasta do Victor** (`F:\FINAL DRIVE\final-drive`, Windows, com Git e GitHub Desktop, repositório privado). O Victor roda `npm run dev` e revisa e faz os commits no GitHub Desktop.
 
 ## Carros em polígonos na pista: testado e descartado (P97 → P97.1)
 - **O teste:** no P97, os carros da pista foram gerados a partir do modelo da tela de acerto, desenhado de trás em vários ângulos, e a tecla G alternava com os carros em camadas.

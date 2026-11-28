@@ -1,6 +1,7 @@
 // Configuração geral: parâmetros da URL, constantes de velocidade/câmera e física padrão.
 import type { Physics } from "./types";
 import { ST } from "./state";
+import { T, TUNING_FILE } from "./tuning";
 
 // ================= Configuração =================
 export const params = new URLSearchParams(location.search);
@@ -28,35 +29,8 @@ export function recalcConsts() {
 export const CAR_WORLD = 333;
 // Física nova: volante analógico com rampa; centrífuga cresce com o quadrado da velocidade;
 // aliviar ou frear dá aderência extra (estilo Top Gear).
-export const PHYS_DEF: Physics = {
-  resp: 16,
-  auth: 2,
-  fall: 0.1,
-  out: 0.5,
-  grip: 0.6,
-  wallDrag: 0.25,
-  nTop: 1.45,
-  nAcc: 0.33,
-  nDur: 4,
-  nRech: 10,
-  nWait: 2,
-  nMin: 0.3,
-  vac: 0.08, // vácuo: +8% na velocidade máxima (também com nitro) bem atrás de outro carro
-  vacLen: 14, // alcance do vácuo em segmentos (~0,2 s na velocidade máxima)
-  nDelay: 2, // espera depois de soltar o nitro até a recarga começar (impede recarregar entre toques)
-  nDecay: 0.05,
-  slipTh: 0.8,
-  sparkF: 1,
-  susp: 1,
-  yaw: 1,
-  fuelDur: 300,
-  fuelLift: 0.05,
-  pitLim: 120,
-  tireDur: 300,
-  tireSlip: 1.25,
-  tireLoss: 0.25,
-  tireT: 2.4
-};
+/** Física padrão: vem de src/data/tuning.json > fisica (os controles de Ajustes partem daqui). */
+export const PHYS_DEF: Physics = { ...TUNING_FILE.fisica } as Physics;
 export function init() {
   ST.cfg = {
     music: true,
@@ -84,5 +58,5 @@ export function init() {
   ST.RUMBLE = 2;
   recalcConsts();
   ST.PLAYER_W = CAR_WORLD / ROAD_W;
-  ST.phys = Object.assign({}, PHYS_DEF);
+  ST.phys = Object.assign({}, PHYS_DEF, T.fisica) as Physics;
 }
