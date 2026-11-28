@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Final Drive — Protótipo 97</title>
+<style>
+/* VOICE: arcade 16-bit, direto ao jogo
+   IDEA: um gabinete de fliperama — a tela do jogo é a peça principal
+   PICTURE: o próprio jogo, ocupando a tela
+   COLOUR and TYPE: fundo quase preto, roxo de destaque provisório, fonte monoespaçada do sistema
+   LAYOUT: canvas centralizado, painéis sobrepostos, controles de toque nas bordas */
+:root{--ui:#f0f0f0;--accent:#a46cf0;--bg:#0b0b12}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ui);font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#box{position:relative;background:#000}
+#screen{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,8,16,.5);padding:8px}
+.hidden{display:none!important}
+.panel{background:#15121f;border:3px solid var(--accent);box-shadow:0 0 0 3px #000,0 8px 0 3px #000;padding:16px 20px;max-width:min(94vw,520px);max-height:100%;overflow:auto;text-align:center;line-height:1.45}
+.panel h1{font-size:20px;margin:0 0 4px;letter-spacing:1px;color:#fff}
+.panel p{margin:8px 0;font-size:14px}
+.small{font-size:12px;opacity:.75}
+button{font:inherit;font-weight:700;background:var(--accent);color:#120c1c;border:0;box-shadow:0 3px 0 #5a2ea0;padding:10px 18px;margin:6px;cursor:pointer;font-size:15px;min-height:44px}
+button.sec{background:#2a2540;color:var(--ui);box-shadow:0 3px 0 #000}
+button:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f8d838;outline-offset:2px}
+.keys{display:grid;grid-template-columns:auto auto;gap:3px 14px;text-align:left;font-size:13px;margin:10px auto;width:max-content}
+kbd{background:#2a2540;padding:1px 5px;border-radius:3px;font-family:inherit}
+.coupon{font-size:20px;color:#f8d838;letter-spacing:2px;margin:6px 0;border:2px dashed #f8d838;padding:6px 10px;display:inline-block}
+#gear{position:absolute;top:9%;left:50%;transform:translateX(-50%);z-index:5;padding:4px 10px;font-size:12px;margin:0;min-height:32px;opacity:.85}
+#settings .row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:8px 0;font-size:14px;text-align:left}
+select{font:inherit;font-size:14px;background:#2a2540;color:var(--ui);border:1px solid #555;padding:6px}
+input[type=range]{width:150px;accent-color:var(--accent)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+#debug{position:absolute;left:6px;top:20%;font-size:11px;background:rgba(0,0,0,.65);padding:3px 6px;z-index:4;pointer-events:none;white-space:pre}
+#touch{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:0 14px 14px;pointer-events:none;z-index:6}
+#touch .grp{display:flex;gap:12px;pointer-events:auto}
+.tb{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;font-weight:700;touch-action:none}
+.tb.on{background:rgba(164,108,240,.6)}
+.tb.wide{width:86px;font-size:12px}
+#testPanel{position:fixed;top:8px;right:8px;width:396px;max-height:calc(100% - 16px);overflow:auto;background:rgba(14,12,22,.92);border:2px solid var(--accent);padding:8px 10px;font-size:12px;z-index:7}
+#testPanel .tp-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#testPanel button{font-size:11px;padding:6px 8px;margin:3px;min-height:32px}
+#testPanel .tp-row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}
+#testPanel select{font-size:12px;padding:3px}
+#tpTable{width:100%;border-collapse:collapse;margin-top:6px;font-size:11px}
+#tpTable th,#tpTable td{text-align:right;padding:3px 4px;border-bottom:1px solid #2a2540;white-space:nowrap}
+#tpTable th:first-child,#tpTable td:first-child{text-align:left}
+#tpTable tr.cur td{background:#2a1f48}
+#gpTable td,#gpTable th{padding:2px 8px;text-align:right}#gpTable td:nth-child(2),#gpTable th:nth-child(2){text-align:left}#gpTable tr.me td{background:#3a2a60;color:#f8d838}
+#tpTable .bad{color:#ff7a6a}
+#rotate{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+@media (pointer:coarse){.kbonly{display:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="box">
+  <canvas id="screen" width="320" height="180"></canvas>
+  <button id="gear" class="sec" aria-label="Ajustes do protótipo" data-i18n="h.gear">⚙ Ajustes</button>
+  <div id="debug" class="hidden"></div>
+
+  <div id="menu" class="overlay"><div class="panel">
+    <h1>FINAL DRIVE</h1>
+    <div class="small">Protótipo 97 · câmera girando na tela de acerto · arte provisória</div>
+    <p id="mCamp" class="hidden">Chegue ao fim da pista em menos de <b id="mTarget">--</b>.<br>Pegue os 3 itens <b style="color:#f8d838">N</b> pelo caminho.</p>
+    <p id="mFree" data-i18n="h.menuDesc">Corrida única contra até 19 oponentes ou treino livre nos circuitos.</p>
+    <div class="keys kbonly">
+      <span><kbd>↑</kbd> <kbd>Z</kbd></span><span data-i18n="h.kGas">acelerar</span>
+      <span><kbd>↓</kbd> <kbd>X</kbd></span><span data-i18n="h.kBrake">frear</span>
+      <span><kbd>←</kbd> <kbd>→</kbd></span><span data-i18n="h.kSteer">virar</span>
+      <span><kbd>C</kbd> <kbd>Shift</kbd></span><span data-i18n="h.kNitro">nitro</span>
+      <span><kbd>Esc</kbd> <kbd>P</kbd></span><span data-i18n="h.kPause">pausar</span>
+      <span><kbd>M</kbd></span><span data-i18n="h.kSound">som liga/desliga</span>
+      <span><kbd>N</kbd></span><span data-i18n="h.kMusic">música liga/desliga</span>
+    </div>
+    <div class="row" style="justify-content:center;gap:8px"><label for="mName" data-i18n="h.name">Seu nome</label><input type="text" id="mName" maxlength="10" placeholder="JOGADOR" data-i18n-ph="player" style="width:120px;font:inherit;text-transform:uppercase;background:#2a2540;color:#fff;border:1px solid #555;padding:6px"></div>
+    <div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap"><span data-i18n="h.lang">Idioma</span><span id="mLang" style="display:flex;gap:4px"></span></div>
+    <button id="btnStart" class="hidden">CAMPANHA</button><button id="btnGp" data-i18n="h.btnGp">CORRIDA ÚNICA</button><button class="sec" id="btnPractice" data-i18n="h.btnPractice">TREINO LIVRE</button><button class="sec" id="btnEndless" data-i18n="h.btnEndless">INFINITO</button><button class="sec" id="btnTest" data-i18n="h.btnTest">PISTA DE TESTES</button>
+    <div class="small kbonly" data-i18n="h.menuHint">Enter, Espaço ou botão A do controle</div>
+  </div></div>
+
+  <div id="pause" class="overlay hidden"><div class="panel">
+    <h1 data-i18n="h.paused">PAUSADO</h1>
+    <button id="btnResume" data-i18n="h.resume">CONTINUAR</button><button class="sec" id="btnRestart" data-i18n="h.restart">RECOMEÇAR</button><button class="sec" id="btnPauseCfg" data-i18n="h.settingsBtn">⚙ AJUSTES</button><button class="sec" id="btnMenu" data-i18n="h.menu">MENU</button>
+    <p class="small" data-i18n="h.pauseNote">Volume da música reduzido durante a pausa.</p>
+  </div></div>
+
+  <div id="result" class="overlay hidden"><div class="panel">
+    <h1 id="rTitle"></h1>
+    <p>Seu tempo: <b id="rTime"></b><br>Tempo-alvo: <b id="rTarget"></b><br>Itens: <b id="rItems"></b></p>
+    <div id="rPrize"></div>
+    <button id="btnAgain">CORRER DE NOVO</button>
+  </div></div>
+
+  <div id="prMenu" class="overlay hidden"><div class="panel">
+    <h1 data-i18n="h.prTitle">TREINO LIVRE</h1>
+    <p class="small" data-i18n="h.prDesc">Sem oponentes e sem limite de voltas. Durante o treino, R recomeça do ponto de partida.</p>
+    <div class="row"><label for="pTrack" data-i18n="h.circuit">Circuito</label><select id="pTrack"><option value="nuuvem" data-i18n="h.trkNuuvem">Victory Bay</option><option value="oito" data-i18n="h.trkOito">Oito (pista em 8)</option></select></div>
+    <div class="row"><label for="pStart" data-i18n="h.startPoint">Ponto de partida</label><select id="pStart"><option value="0" selected data-i18n="h.sp0">Largada (parado)</option><option value="1" data-i18n="h.sp1">Setor 2 (em movimento)</option><option value="2" data-i18n="h.sp2">Setor 3 (em movimento)</option></select></div>
+    <div class="row"><label for="pGhost" data-i18n="h.ghost">Fantasma da melhor volta</label><input type="checkbox" id="pGhost" checked></div>
+    <div class="row"><label for="pFuel" data-i18n="h.fuelUse">Consumo de combustível</label><input type="checkbox" id="pFuel"></div>
+    <div class="row"><label for="pTire" data-i18n="h.tireWear">Desgaste dos pneus</label><input type="checkbox" id="pTire"></div>
+    <div class="row"><label for="pNitro" data-i18n="h.nitroLap">Nitro cheio a cada volta</label><input type="checkbox" id="pNitro"></div>
+    <button id="btnPrGo" data-i18n="h.begin">COMEÇAR</button><button class="sec" id="btnPrBack" data-i18n="h.back">VOLTAR</button>
+  </div></div>
+
+  <div id="gpMenu" class="overlay hidden"><div class="panel">
+    <h1 data-i18n="h.gpTitle">CORRIDA ÚNICA</h1>
+    <p class="small" data-i18n="h.gpDesc">Circuito fechado com box. Você larga em último.</p>
+    <div class="row"><label for="gTrack" data-i18n="h.circuit">Circuito</label><select id="gTrack"><option value="nuuvem" data-i18n="h.trkNuuvem">Victory Bay</option><option value="oito" data-i18n="h.trkOito">Oito (pista em 8)</option></select></div>
+    <div class="row"><label for="gLaps" data-i18n="h.laps">Voltas (1 a 99)</label><input type="number" id="gLaps" min="1" max="99" value="3" style="width:64px"></div>
+    <div class="row"><label for="gOpp" data-i18n="h.opp">Oponentes (0 a 19)</label><input type="number" id="gOpp" min="0" max="19" value="11" style="width:64px"></div>
+    <div class="row"><label for="gDiff" data-i18n="h.diff">Dificuldade (ritmo dos oponentes)</label><select id="gDiff"><option value="facil" data-i18n="h.easy">Fácil</option><option value="medio" selected data-i18n="h.medium">Médio</option><option value="dificil" data-i18n="h.hard">Difícil</option></select></div>
+    <div class="row"><label for="gElas" data-i18n="h.elastic">Elástico (aproxima o pelotão de você)</label><select id="gElas"><option value="off" data-i18n="h.off">Desligado</option><option value="leve" data-i18n="h.light">Leve</option><option value="medio" selected data-i18n="h.mid">Médio</option><option value="forte" data-i18n="h.strong">Forte</option></select></div>
+    <div class="row"><label for="gTod" data-i18n="h.tod">Horário</label><select id="gTod"><option value="day" selected data-i18n="h.day">Dia</option><option value="dusk" data-i18n="h.dusk">Entardecer</option><option value="night" data-i18n="h.night">Noite</option><option value="day2dusk" data-i18n="h.day2dusk">Dia → entardecer</option><option value="dusk2night" data-i18n="h.dusk2night">Entardecer → noite</option><option value="night2day" data-i18n="h.night2day">Noite → dia</option></select></div>
+    <div class="row"><label for="gFuel" data-i18n="h.fuelUse">Consumo de combustível</label><select id="gFuel"><option value="0" data-i18n="h.off">Desligado</option><option value="0.5" data-i18n="h.mul05">Baixo (0,5×)</option><option value="1" selected data-i18n="h.mul1">Normal (1×)</option><option value="2" data-i18n="h.mul2">Alto (2×)</option><option value="4" data-i18n="h.mul4">Muito alto (4×)</option></select></div>
+    <div class="row"><label for="gTire" data-i18n="h.tireWear">Desgaste dos pneus</label><select id="gTire"><option value="0" data-i18n="h.off">Desligado</option><option value="0.5" data-i18n="h.mul05">Baixo (0,5×)</option><option value="1" selected data-i18n="h.mul1">Normal (1×)</option><option value="2" data-i18n="h.mul2">Alto (2×)</option><option value="4" data-i18n="h.mul4">Muito alto (4×)</option></select></div>
+    <details style="text-align:left;margin:8px 0"><summary style="cursor:pointer" data-i18n="h.rivalNames">Nomes dos adversários</summary>
+      <p class="small" data-i18n="h.rivalNote">Até 10 caracteres, sem acentos. Com menos oponentes, vale a ordem da lista.</p>
+      <div id="gNames" style="display:grid;grid-template-columns:1fr 1fr;gap:4px"></div></details>
+    <button id="btnGpGo" data-i18n="h.go">LARGAR</button><button class="sec" id="btnGpBack" data-i18n="h.back">VOLTAR</button>
+  </div></div>
+
+  <div id="enResult" class="overlay hidden"><div class="panel">
+    <h1 id="enTitle">FIM DO TEMPO</h1>
+    <p data-i18n="h.enStats">Distância: <b id="enDist"></b><br>Checkpoints: <b id="enCp"></b><br>Recorde: <b id="enBest"></b></p>
+    <button id="btnEnAgain" data-i18n="h.playAgain">JOGAR DE NOVO</button><button class="sec" id="btnEnMenu" data-i18n="h.menu">MENU</button>
+  </div></div>
+
+  <div id="gpResult" class="overlay hidden"><div class="panel">
+    <h1 id="gpTitle"></h1>
+    <table id="gpTable" style="margin:8px auto;border-collapse:collapse;font-size:12px"></table>
+    <button id="btnGpAgain" data-i18n="h.raceAgain">CORRER DE NOVO</button><button class="sec" id="btnGpEdit" data-i18n="h.editRace">AJUSTAR CORRIDA</button><button class="sec" id="btnGpMenu" data-i18n="h.menu">MENU</button>
+  </div></div>
+
+  <div id="fuelOut" class="overlay hidden"><div class="panel"><h1 data-i18n="h.noFuel">SEM COMBUSTÍVEL</h1><p data-i18n="h.noFuelDesc">O tanque secou e o carro parou.</p>
+    <button id="btnFuelRetry" data-i18n="h.restart">RECOMEÇAR</button><button class="sec" id="btnFuelMenu" data-i18n="h.menu">MENU</button></div></div>
+  <div id="settings" class="overlay hidden"><div class="panel">
+    <h1>AJUSTES DO PROTÓTIPO</h1>
+    <div class="row"><label for="sLang">Idioma · Language · 言語</label><select id="sLang"></select></div>
+    <div class="row"><label for="sTod">Horário (treino livre, pista de testes e menu)</label>
+      <select id="sTod"><option value="day">Dia</option><option value="dusk">Entardecer</option><option value="night">Noite</option><option value="cycle">Do dia para a noite durante a corrida</option></select></div>
+    <div class="row"><label for="sRes">Resolução interna</label>
+      <select id="sRes">
+        <option value="256x224">256×224 (SNES)</option>
+        <option value="320x224">320×224 (Mega Drive)</option>
+        <option value="320x180" selected>320×180 (16:9, escolhida)</option>
+        <option value="384x216">384×216 (16:9)</option>
+        <option value="426x240">426×240 (16:9)</option>
+      </select></div>
+    <div class="row"><label for="sColor">Profundidade de cor</label>
+      <select id="sColor">
+        <option value="free">Livre (24-bit)</option>
+        <option value="snes" selected>SNES (15-bit · 32.768 cores)</option>
+        <option value="md">Mega Drive (9-bit · 512 cores)</option>
+      </select></div>
+    <div class="row"><label for="sScale">Escala na tela</label>
+      <select id="sScale">
+        <option value="auto">Automática</option>
+        <option value="int">Só múltiplos inteiros</option>
+        <option value="fit">Preencher a tela</option>
+      </select></div>
+    <div class="row"><label for="sFog">Névoa na distância</label><input type="checkbox" id="sFog"></div>
+    <div class="row"><label for="sAuto">Aceleração automática no toque</label><input type="checkbox" id="sAuto" checked></div>
+    <div class="row"><label for="sSound">Som (tecla M)</label><input type="checkbox" id="sSound" checked></div>
+    <div class="row"><label for="sMusic">Música (tecla N)</label><input type="checkbox" id="sMusic" checked></div>
+    <div class="row"><label for="vMaster">Volume geral <b id="lMaster"></b></label><input type="range" id="vMaster" min="0" max="100" step="1"></div>
+    <div class="row"><label for="vMusic">Música <b id="lMusic"></b></label><input type="range" id="vMusic" min="0" max="100" step="1"></div>
+    <div class="row"><label for="vCrowd">Torcida <b id="lCrowd"></b></label><input type="range" id="vCrowd" min="0" max="100" step="1"></div>
+    <div class="row"><label for="vSfx">Efeitos e motor <b id="lSfx"></b></label><input type="range" id="vSfx" min="0" max="100" step="1"></div>
+    <div class="row"><label for="sDebug">Mostrar FPS e cores na tela</label><input type="checkbox" id="sDebug"></div>
+    <h1 style="font-size:16px;margin-top:14px">SENSAÇÃO DE VELOCIDADE</h1>
+    <div class="row"><label for="fSpeed">Velocidade máxima</label>
+      <select id="fSpeed"><option value="1">100% · 290 km/h (antes)</option><option value="1.15" selected>115% · 334 km/h</option><option value="1.3">130% · 377 km/h</option></select></div>
+    <div class="row"><label for="fFov">Campo de visão</label>
+      <select id="fFov"><option value="100">100° (antes)</option><option value="110" selected>110°</option><option value="120">120°</option></select></div>
+    <div class="row"><label for="fRumble">Faixas da pista e zebras</label>
+      <select id="fRumble"><option value="3">longas (antes)</option><option value="2" selected>curtas</option></select></div>
+    <div class="row"><label for="fPosts">Balizas na beira da pista</label><input type="checkbox" id="fPosts" checked></div>
+    <div class="row"><label for="fPostHit">Impacto ao bater nas balizas</label>
+      <select id="fPostHit"><option value="none">sem colisão</option><option value="light">leve (perde 25%)</option><option value="medium" selected>médio (perde 50%)</option><option value="heavy">forte (como árvores)</option></select></div>
+    <div class="row"><label for="fVibe">Vibração do carro em alta velocidade</label><input type="checkbox" id="fVibe" checked></div>
+    <h1 style="font-size:16px;margin-top:14px">EFEITOS DO CARRO</h1>
+    <div class="row"><label for="fxStack">Carro em camadas (mostra a lateral nas curvas)</label><input type="checkbox" id="fxStack" checked></div>
+    <div class="row"><label for="yaw">Giro do carro nas curvas <b id="vyaw"></b></label><input type="range" id="yaw" min="0" max="2" step="0.05"></div>
+    <div class="row"><label for="fxTire">Pneus cantando: som, fumaça e carro de lado</label><input type="checkbox" id="fxTire" checked></div>
+    <div class="row"><label for="slipTh">Começa a cantar em (0,80 = 80% do limite) <b id="vslipTh"></b></label><input type="range" id="slipTh" min="0.5" max="1" step="0.01"></div>
+    <div class="row"><label for="susp">Movimento da suspensão (carroceria) <b id="vsusp"></b></label><input type="range" id="susp" min="0" max="2.5" step="0.05"></div>
+    <div class="row"><label for="sparkF">Frequência das faíscas do assoalho <b id="vsparkF"></b></label><input type="range" id="sparkF" min="0" max="3" step="0.05"></div>
+    <h1 style="font-size:16px;margin-top:14px">COMBUSTÍVEL E BOX (pista de testes)</h1>
+    <div class="row"><label for="fuOn">Consumo de combustível e parada no box</label><input type="checkbox" id="fuOn" checked></div>
+    <div class="row"><label for="fuEmpty">Quando o combustível acaba</label>
+      <select id="fuEmpty"><option value="limp" selected>Modo de emergência (30% da velocidade)</option><option value="stop">O carro para</option></select></div>
+    <div class="row"><label for="fuelDur">Duração do tanque (s acelerando no máximo) <b id="vfuelDur"></b></label><input type="range" id="fuelDur" min="15" max="600" step="5"></div>
+    <div class="row"><label for="fuelLift">Consumo sem acelerar (0,05 = 5% do normal) <b id="vfuelLift"></b></label><input type="range" id="fuelLift" min="0" max="0.6" step="0.01"></div>
+    <div class="row"><label for="tiOn">Desgaste dos pneus (troca obrigatória no box)</label><input type="checkbox" id="tiOn" checked></div>
+    <div class="row"><label for="tireDur">Vida dos pneus (s acelerando no máximo, sem derrapar) <b id="vtireDur"></b></label><input type="range" id="tireDur" min="20" max="600" step="5"></div>
+    <div class="row"><label for="tireSlip">Desgaste extra ao derrapar/frear forte (×) <b id="vtireSlip"></b></label><input type="range" id="tireSlip" min="0" max="6" step="0.1"></div>
+    <div class="row"><label for="tireLoss">Aderência perdida com pneus no fim (0,25 = 25%) <b id="vtireLoss"></b></label><input type="range" id="tireLoss" min="0" max="0.8" step="0.01"></div>
+    <div class="row"><label for="tireT">Tempo da troca de pneus (s) <b id="vtireT"></b></label><input type="range" id="tireT" min="0.5" max="6" step="0.1"></div>
+    <div class="row"><label for="pitLim">Velocidade ao sair do box (km/h) <b id="vpitLim"></b></label><input type="range" id="pitLim" min="60" max="220" step="5"></div>
+    <h1 style="font-size:16px;margin-top:14px">NITRO</h1>
+    <p class="small">Teclas C ou Shift · controle: X ou RB · toque: botão NITRO</p>
+    <div class="row"><label for="nTop">Velocidade máxima com nitro (1,30 = 377 km/h) <b id="vnTop"></b></label><input type="range" id="nTop" min="1.1" max="1.6" step="0.01"></div>
+    <div class="row"><label for="nAcc">Força da aceleração do nitro <b id="vnAcc"></b></label><input type="range" id="nAcc" min="0.05" max="1.5" step="0.01"></div>
+    <div class="row"><label for="nDur">Duração do tanque cheio (s) <b id="vnDur"></b></label><input type="range" id="nDur" min="1" max="10" step="0.1"></div>
+    <div class="row"><label for="nRech">Tempo para recarregar do zero (s) <b id="vnRech"></b></label><input type="range" id="nRech" min="2" max="40" step="0.5"></div>
+    <div class="row"><label for="vac">Vácuo: ganho na velocidade máxima atrás de outro carro (0,08 = +8%) <b id="vvac"></b></label><input type="range" id="vac" min="0" max="0.25" step="0.01"></div>
+    <div class="row"><label for="vacLen">Vácuo: alcance atrás do carro (segmentos) <b id="vvacLen"></b></label><input type="range" id="vacLen" min="4" max="30" step="1"></div>
+    <div class="row"><label for="nDelay">Espera para a recarga começar depois de usar (s) <b id="vnDelay"></b></label><input type="range" id="nDelay" min="0" max="5" step="0.1"></div>
+    <div class="row"><label for="nWait">Espera após esgotar (s) <b id="vnWait"></b></label><input type="range" id="nWait" min="0" max="8" step="0.1"></div>
+    <div class="row"><label for="nMin">Carga mínima para voltar a usar (0,30 = 30%) <b id="vnMin"></b></label><input type="range" id="nMin" min="0.05" max="1" step="0.01"></div>
+    <div class="row"><label for="nDecay">Velocidade de retorno ao normal (por s) <b id="vnDecay"></b></label><input type="range" id="nDecay" min="0.02" max="0.6" step="0.01"></div>
+    <h1 style="font-size:16px;margin-top:14px">FÍSICA</h1>
+    <div class="row"><label for="pModel">Modelo de direção</label>
+      <select id="pModel"><option value="new" selected>Novo (protótipo 2)</option><option value="old">Antigo (protótipo 1)</option></select></div>
+    <div class="row"><label for="pResp">Resposta do volante <b id="vResp"></b></label><input type="range" id="pResp" min="2" max="40" step="0.5"></div>
+    <div class="row"><label for="pAuth">Força da direção em baixa velocidade <b id="vAuth"></b></label><input type="range" id="pAuth" min="0.5" max="6" step="0.05"></div>
+    <div class="row"><label for="pFall">Perda de direção na velocidade máxima <b id="vFall"></b></label><input type="range" id="pFall" min="0" max="0.9" step="0.01"></div>
+    <div class="row"><label for="pOut">Força centrífuga <b id="vOut"></b></label><input type="range" id="pOut" min="0.05" max="1.5" step="0.01"></div>
+    <div class="row"><label for="pGrip">Aderência extra ao frear/aliviar <b id="vGrip"></b></label><input type="range" id="pGrip" min="0" max="2" step="0.05"></div>
+    <div class="row"><label for="pWall">Perda ao raspar na parede do túnel (por segundo) <b id="vWall"></b></label><input type="range" id="pWall" min="0" max="0.6" step="0.01"></div>
+    <button class="sec" id="pReset">RESTAURAR FÍSICA PADRÃO</button>
+    <p class="small" id="sInfo"></p>
+    <button id="btnClose">FECHAR</button>
+  </div></div>
+</div></div>
+
+<div id="testPanel" class="hidden">
+  <div class="tp-head"><b>PISTA DE TESTES</b><button class="sec" id="tpToggle">mostrar/ocultar</button></div>
+  <div id="tpBody">
+    <div class="tp-row"><label for="tpSpeed">Velocidade ao pular de seção</label>
+      <select id="tpSpeed"><option value="1">100%</option><option value="0.8">80%</option><option value="0.6">60%</option><option value="0">parado</option></select></div>
+    <div class="tp-row"><label for="tpTraffic">Tráfego</label>
+      <select id="tpTraffic"><option value="0">sem carros</option><option value="15">leve (15 carros)</option><option value="35">médio (35 carros)</option><option value="70">intenso (70 carros)</option></select></div>
+    <div class="tp-row"><button class="sec" id="tpPrev">◀ SEÇÃO</button><button class="sec" id="tpRep">REPETIR</button><button class="sec" id="tpNext">SEÇÃO ▶</button></div>
+    <table id="tpTable"></table>
+    <p class="small" id="tpPhys"></p>
+    <button class="sec" id="tpCopy">COPIAR VALORES</button>
+    <p class="small">Teclas: 1–9 e 0 pulam para as seções 1–10 · B vai para o box · V vai para a vitrine · [ e ] seção anterior/próxima · R repete · T mostra/oculta. Desvio: distância do centro (acima de 1,00 = saiu da pista). Batidas: cones e carros. Barras na tela: DIR = força do volante, CEN = força centrífuga; os traços brancos marcam a força máxima do volante.</p>
+  </div>
+</div>
+<div id="touch" class="hidden">
+  <div class="grp"><div class="tb" data-k="left">◀</div><div class="tb" data-k="right">▶</div></div>
+  <div class="grp"><div class="tb wide" data-k="nitro" data-i18n="h.tbNitro">NITRO</div><div class="tb wide" data-k="brake" data-i18n="h.tbBrake">FREIO</div><div class="tb wide" id="tbGas" data-k="gas" data-i18n="h.tbGas">ACELERA</div></div>
+</div>
+<div id="rotate" data-i18n="h.rotate">Gire o aparelho para jogar na horizontal.</div>
+
+<script data-file-redirect>
+  // Aberto direto do disco (dois cliques)? O index.html é o de desenvolvimento (precisa de "npm run dev");
+  // a versão que abre sem servidor é o jogar.html, na mesma pasta.
+  if (location.protocol === 'file:') location.replace('jogar.html');
+</script>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

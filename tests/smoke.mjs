@@ -1,0 +1,56 @@
+// Teste de fumaça: abre o jogo já compilado (npm run build), passa pelos modos principais e falha se houver erro no console.
+// Uso: npm run build && npm test   (precisa do Playwright: npm i -D playwright && npx playwright install chromium)
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+
+const server = await preview({ preview: { port: 4174, strictPort: true } });
+const url = 'http://localhost:4174/';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+const wait = ms => page.waitForTimeout(ms);
+const st = () => page.evaluate(() => window.__game.st);
+const check = (cond, msg) => { if (!cond) { console.error('FALHOU:', msg); process.exitCode = 1; } else console.log('ok -', msg); };
+
+await page.goto(url); await wait(600);
+check(await st() === 'menu', 'menu principal abre');
+// idiomas: inglês e japonês no menu e de volta ao português
+await page.click('.langBtn[data-lang="en"]'); await wait(100);
+check(await page.textContent('#btnGp') === 'SINGLE RACE', 'idioma inglês aplica nos menus');
+await page.click('.langBtn[data-lang="ja"]'); await wait(100);
+check(await page.textContent('#btnGp') === 'シングルレース', 'idioma japonês aplica nos menus');
+await page.click('.langBtn[data-lang="pt"]'); await wait(100);
+check(await page.textContent('#btnGp') === 'CORRIDA ÚNICA', 'volta ao português');
+await page.keyboard.press('Enter'); await wait(200);
+check(await st() === 'gpmenu', 'Enter abre a corrida única');
+await page.click('#btnGpBack');
+// treino livre: fecha uma volta
+await page.click('#btnPractice'); await wait(100); await page.click('#btnPrGo'); await wait(200);
+check(await st() === 'setup', 'treino abre a tela de acerto');
+await page.keyboard.press('ArrowRight'); await wait(50);
+check(await page.evaluate(() => JSON.parse(localStorage.getItem('finaldrive.profile')).setup.down) === 1, 'acerto muda e fica salvo');
+await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await wait(2700);
+check(await st() === 'intro' || await st() === 'countdown' || await st() === 'race', 'acerto sai para a pista com a passagem do carro');
+await page.evaluate(() => { const g = window.__game, L = g.trackLength; g.keys.gas = true; g.gp.prog = L - 60 * 200; g.posv = ((L - 60 * 200 - g.PLAYER_Z_()) % L + L) % L; g.gp.lastPos = g.posv; });
+await wait(3000);
+check(await page.evaluate(() => window.__game.gp.lapsDone) >= 1, 'treino livre conta voltas');
+await page.keyboard.press('Escape'); await page.click('#btnMenu'); await wait(200);
+// corrida única no Oito
+await page.click('#btnGp'); await page.selectOption('#gTrack', 'oito'); await page.fill('#gOpp', '5'); await page.click('#btnGpGo'); await wait(100);
+await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await wait(2500);
+await page.keyboard.press('Enter'); await wait(3800);
+check(await st() === 'race', 'corrida única no Oito larga');
+check(await page.evaluate(() => window.__game.cars.length) === 5, 'cinco oponentes no grid');
+await page.keyboard.press('Escape'); await page.click('#btnMenu'); await wait(200);
+// modo infinito
+await page.click('#btnEndless'); await wait(200); await page.keyboard.press('Enter'); await wait(3800);
+check(await st() === 'race', 'modo infinito larga');
+await page.keyboard.press('Escape'); await page.click('#btnMenu'); await wait(300);
+check(await st() === 'menu', 'modo infinito volta ao menu');
+// pista de testes
+await page.click('#btnTest'); await wait(300);
+check(await st() === 'race', 'pista de testes abre');
+check(errors.length === 0, 'sem erros no console' + (errors.length ? ': ' + errors[0] : ''));
+await browser.close(); await server.close();
