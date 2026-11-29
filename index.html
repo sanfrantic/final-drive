@@ -167,9 +167,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
       <select id="sRes">
         <option value="256x224">256×224 (SNES)</option>
         <option value="320x224">320×224 (Mega Drive)</option>
-        <option value="320x180" selected>320×180 (16:9, escolhida)</option>
+        <option value="320x180">320×180 (16:9, leve)</option>
         <option value="384x216">384×216 (16:9)</option>
-        <option value="426x240">426×240 (16:9)</option>
+        <option value="426x240" selected>426×240 (16:9, padrão)</option>
       </select></div>
     <div class="row"><label for="sColor">Profundidade de cor</label>
       <select id="sColor">
@@ -193,6 +193,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
     <div class="row"><label for="vCrowd">Torcida <b id="lCrowd"></b></label><input type="range" id="vCrowd" min="0" max="100" step="1"></div>
     <div class="row"><label for="vSfx">Efeitos e motor <b id="lSfx"></b></label><input type="range" id="vSfx" min="0" max="100" step="1"></div>
     <div class="row"><label for="sDebug">Mostrar FPS e cores na tela</label><input type="checkbox" id="sDebug"></div>
+    <div class="row"><label for="btnBench">Medir desempenho: percorre a pista de testes com o canvas na CPU e na placa de vídeo (~2 min, recarrega a página)</label><button type="button" class="sec" id="btnBench">MEDIR</button></div>
     <div class="row"><label for="btnTestDbg">Pista de testes (desenvolvimento; tecla T no menu)</label><button type="button" class="sec" id="btnTestDbg">ABRIR</button></div>
     <div class="row"><label for="sSkipIntro">Pular a abertura (logos, título e demonstração) ao abrir o jogo</label><input type="checkbox" id="sSkipIntro"></div>
     <h1 style="font-size:16px;margin-top:14px">SENSAÇÃO DE VELOCIDADE</h1>
@@ -203,6 +204,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
     <div class="row"><label for="fRumble">Faixas da pista e zebras</label>
       <select id="fRumble"><option value="3">longas (antes)</option><option value="2" selected>curtas</option></select></div>
     <div class="row"><label for="fPosts">Balizas na beira da pista</label><input type="checkbox" id="fPosts" checked></div>
+    <div class="row"><label for="fGpu">Canvas na placa de vídeo (vale ao recarregar a página)</label><input type="checkbox" id="fGpu"></div>
     <div class="row"><label for="fGround">Textura no chão e no asfalto</label><input type="checkbox" id="fGround" checked></div>
     <div class="row"><label for="fPostHit">Impacto ao bater nas balizas</label>
       <select id="fPostHit"><option value="none">sem colisão</option><option value="light">leve (perde 25%)</option><option value="medium" selected>médio (perde 50%)</option><option value="heavy">forte (como árvores)</option></select></div>

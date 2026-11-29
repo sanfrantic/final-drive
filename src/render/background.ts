@@ -5,12 +5,20 @@ import { clamp, rng } from "../core/util";
 import { P, mixHex } from "./palette";
 import { type HLayer, type HorizonId, buildHorizon, currentHorizon } from "./horizons";
 import { R, disc, mk } from "./sprites";
+import { IDX, indexLate, unindex } from "./indexed";
 
 // ================= Fundo (camadas de parallax) =================
 /** camadas do fundo (céu, nuvens, montanhas, morros…) */
 export const bg: Record<string, HTMLCanvasElement> = {};
 /** camadas de cada horizonte já montadas */
 const HCACHE: Partial<Record<HorizonId, HLayer[]>> = {};
+let hzKey = '';
+function hzCheck() {
+  const k = ST.W + 'x' + ST.H + ':' + IDX.gen + ':' + (ST.dark > 0.5 ? 'n' : 'd') + ':' + IDX.ready;
+  if (k === hzKey) return;
+  hzKey = k;
+  for (const id of Object.keys(HCACHE) as HorizonId[]) { unindex(HCACHE[id]!.map(l => l.img)); delete HCACHE[id]; }
+}
 export function buildBG() {
   const hz = Math.round(ST.H * 0.5);
   // céu quase liso, como no Top Gear 2: o tom de cima ocupa a maior parte; a transição fica nos ~30% acima do
@@ -107,8 +115,9 @@ export function buildBG() {
       for (let k = 0; k < len; k++) if ((k + i) % 3) R(g, mixHex(P.cloud, P.sky0, 0.55), (cx + k) % w, cy + (k > len * 0.6 ? 1 : 0), 1, 1);
     }
   });
-  // camadas do horizonte: montadas na primeira vez que cada horizonte aparece (refeitas quando a paleta muda)
-  for (const k of Object.keys(HCACHE) as HorizonId[]) delete HCACHE[k];
+  // camadas do horizonte: montadas na primeira vez que cada horizonte aparece, na paleta indexada (a troca de horário
+  // só recolore); refeitas quando muda a largura da tela, a captura dos sprites ou o lado noite/dia (janelas acesas)
+  hzCheck();
 }
 export function layer(img: HTMLCanvasElement, off: number, y: number) {
   const w = img.width;
@@ -131,7 +140,8 @@ export function drawBG() {
   ST.ctx.drawImage(bg.sky, 0, d);
   layer(bg.celes, ST.offs.sky * 0.5, d);
   layer(bg.clouds, ST.offs.sky, Math.round(ST.H * 0.5) - bg.clouds.height - Math.round(ST.H * 0.04) + d);
-  const id = currentHorizon(), ls = HCACHE[id] || (HCACHE[id] = buildHorizon(id));
+  hzCheck();
+  const id = currentHorizon(), ls = HCACHE[id] || (HCACHE[id] = indexLate(() => buildHorizon(id), r => r.map(l => l.img)));
   ls.forEach((l, i) => layer(l.img, ST.offs.hill * l.par, hz - l.img.height + (i === ls.length - 1 ? 1 : 0)));
   R(ST.ctx, P.grassD, 0, hz + 1, ST.W, ST.H - hz);
 }

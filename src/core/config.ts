@@ -32,6 +32,20 @@ export const CAR_WORLD = 333;
 // aliviar ou frear dá aderência extra (estilo Top Gear).
 /** Física padrão: vem de src/data/tuning.json > fisica (os controles de Ajustes partem daqui). */
 export const PHYS_DEF: Physics = { ...TUNING_FILE.fisica } as Physics;
+/** canvas principal na placa de vídeo (P124): ?gpu=1/0 no endereço ou Ajustes → Gráficos (vale ao recarregar).
+ * Desligado = willReadFrequently (o canvas fica na CPU, como até o P123). */
+export const GPU_KEY = 'finaldrive.gpu';
+export function gpuCanvas() {
+  const q = params.get('gpu');
+  if (q === '1' || q === '0') return q === '1';
+  try { return localStorage.getItem(GPU_KEY) === '1'; } catch (_) { return false; }
+}
+/** resolução escolhida (Ajustes / OPÇÕES), guardada no navegador; padrão 426x240 desde o P123 */
+export const RES_KEY = 'finaldrive.res';
+const RES_OK = ['256x224', '320x224', '320x180', '384x216', '426x240'];
+function savedRes() {
+  try { const r = localStorage.getItem(RES_KEY); return r && RES_OK.includes(r) ? r : ''; } catch (_) { return ''; }
+}
 export function init() {
   ST.cfg = {
     music: true,
@@ -43,7 +57,7 @@ export function init() {
     posts: true,
     groundTex: true,
     vibe: true,
-    res: '320x180',
+    res: savedRes() || '426x240',
     color: 'snes',
     model: 'new',
     scale: 'auto',

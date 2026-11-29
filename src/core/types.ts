@@ -98,6 +98,8 @@ export interface Segment {
   canopy?: boolean;
   /** encosta afastada da pista (atrás da mureta): 'rock' = pedra com cascata, 'sand' = arenito do cânion */
   cliff?: Partial<Record<SideKey, 'rock' | 'sand'>>;
+  /** colunas visíveis da encosta neste quadro (índice em VIS de render/scenery.ts; [esquerda, direita], -1 = sem) */
+  cliffVis?: [number, number];
   facade?: string;
   shadow?: boolean;
   /** borda da sombra (penumbra): metade das linhas na cor da sombra */

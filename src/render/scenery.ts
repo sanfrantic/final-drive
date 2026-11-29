@@ -722,15 +722,13 @@ function sandTone(u: number, v: number, x: number, y: number, flank: boolean) {
   if (v < 0.1 || v < 0.16 && (x + y) & 1) c = mixHex(c, P.black, 0.22);
   return c;
 }
-/** encosta afastada (pedra com quedas ou arenito) de um segmento, num lado */
-export function cliffFill(s: Segment, sd: number, kind: 'rock' | 'sand') {
-  const sand = kind === 'sand',
-    tex = sand ? IMG.cliffSand : IMG.cliffRock,
-    w = Math.max(1, s.p1.world.w || 1),
+/** Colunas da face da encosta de um segmento num lado: chama fn com a geometria de cada coluna (a mesma no desenho e
+ * no teste de oclusão). */
+function cliffCols(s: Segment, sd: number, sand: boolean, fn: (x: number, W1: number, u: number, yb: number, hh: number, top: number, bot: number) => void) {
+  const w = Math.max(1, s.p1.world.w || 1),
     off = sd * (w + CLIFF_OFF),
     p1 = s.p1,
-    p2 = s.p2,
-    g = ST.ctx;
+    p2 = s.p2;
   const xa = p1.screen.x + off * p1.screen.wb,
     xb = p2.screen.x + off * p2.screen.wb,
     d = xb - xa;
@@ -752,14 +750,77 @@ export function cliffFill(s: Segment, sd: number, kind: 'rock' | 'sand') {
       top = Math.max(0, Math.round(yb - hh)),
       bot = Math.min(s.clip, Math.round(yb));
     if (bot <= top) continue;
-    const W1 = Math.min(cw, x1 - x);
+    fn(x, Math.min(cw, x1 - x), u, yb, hh, top, bot);
+  }
+}
+// ---------- oclusão das encostas (P124) ----------
+// As encostas são desenhadas de trás para a frente, uma cópia de textura por coluna; numa encosta longa, as de trás
+// ficam quase inteiras escondidas atrás das da frente e eram desenhadas à toa (mais de mil cópias por quadro na
+// cascata dos dois lados). Antes do desenho, uma passada da frente para trás marca, coluna a coluna, o que fica atrás
+// do que as encostas mais perto já cobrem (um intervalo por coluna, só crescendo quando os intervalos se tocam, para
+// nunca esconder algo visível): colunas inteiras escondidas são puladas (as outras vão inteiras, para o resultado
+// ficar idêntico pixel a pixel).
+let CT = new Float32Array(0), CB = new Float32Array(0), VIS = new Float32Array(4096), VN = 0;
+const ADD: number[] = [];
+export function cliffCullReset() {
+  if (CT.length !== ST.W) { CT = new Float32Array(ST.W); CB = new Float32Array(ST.W); }
+  CT.fill(1e9);
+  CB.fill(-1e9);
+  VN = 0;
+}
+/**
+ * Chamada da frente para trás. Para cada coluna da face guarda até onde ela aparece (a parte de baixo fica atrás das
+ * encostas mais perto; -1 = coluna inteira escondida) e devolve o índice da primeira coluna em VIS.
+ */
+export function cliffCull(s: Segment, sd: number, kind: 'rock' | 'sand') {
+  const start = VN, add = ADD, sand = kind === 'sand';
+  add.length = 0;
+  const col = (x: number, W1: number, top: number, bot: number, tt: number) => {
+    let vb = -1;
+    for (let i = Math.max(0, x); i < Math.min(ST.W, x + W1); i++) {
+      // a parte de baixo aparece (ladeira): a coluna vai inteira; senão, só o que fica acima da cobertura
+      if (bot > CB[i] || CT[i] > CB[i]) vb = bot;
+      else if (tt < CT[i]) vb = Math.max(vb, Math.min(bot, CT[i] + 1));
+      add.push(i, top, bot);
+    }
+    if (VN >= VIS.length) { const v = new Float32Array(VIS.length * 2); v.set(VIS); VIS = v; }
+    VIS[VN++] = vb;
+  };
+  // folga para o mato e os arbustos que passam um pouco acima da crista
+  cliffCols(s, sd, sand, (x, W1, _u, _yb, hh, top, bot) => col(x, W1, top, bot, top - Math.ceil(hh * 0.03) - 1));
+  // flancos das pontas, na mesma ordem do desenho
+  const N = ST.segs.length, nk = sd < 0 ? 'L' : 'R', w = Math.max(1, s.p1.world.w || 1),
+    prev = ST.segs[(s.index - 1 + N) % N], next = ST.segs[(s.index + 1) % N];
+  if (!(prev.cliff && prev.cliff[nk])) flankCols(s.p1, s.index, sd, w, s.clip, sand, (x, fcw, top, bot) => col(x, fcw, top, bot, top - 1));
+  if (!(next.cliff && next.cliff[nk])) flankCols(s.p2, s.index + 1, sd, w, s.clip, sand, (x, fcw, top, bot) => col(x, fcw, top, bot, top - 1));
+  // só depois de testar o segmento inteiro: a cobertura vale para os de trás
+  for (let j = 0; j < add.length; j += 3) {
+    const i = add[j], t = add[j + 1], b = add[j + 2];
+    if (CT[i] > CB[i]) { CT[i] = t; CB[i] = b; }
+    else if (t <= CB[i] + 1 && b >= CT[i] - 1) { CT[i] = Math.min(CT[i], t); CB[i] = Math.max(CB[i], b); }
+  }
+  return start;
+}
+/** encosta afastada (pedra com quedas ou arenito) de um segmento, num lado; vis = colunas visíveis (cliffCull) ou -1 */
+export function cliffFill(s: Segment, sd: number, kind: 'rock' | 'sand', vis = -1) {
+  const sand = kind === 'sand',
+    tex = sand ? IMG.cliffSand : IMG.cliffRock,
+    w = Math.max(1, s.p1.world.w || 1),
+    p1 = s.p1,
+    p2 = s.p2,
+    g = ST.ctx;
+  const V = { j: vis };
+  cliffCols(s, sd, sand, (x, W1, u, yb, hh, top, bot0) => {
+    // oclusão (cliffCull): pula a coluna escondida atrás das encostas mais perto
+    if (V.j >= 0 && VIS[V.j++] < 0) return;
+    const bot = bot0;
     texCol(tex, texX(u), x, yb - hh, yb, 0, bot, W1);
     if (sand) {
       // topo do arenito: borda clara (cascalho) e, aqui e ali, um arbusto seco
       g.fillStyle = P.gravel;
       if (top < s.clip) g.fillRect(x, top, W1, Math.min(Math.max(1, Math.round(hh * 0.025)), s.clip - top));
       if (vnoise(u / 0.7, 134) > 0.8 && top < s.clip) { g.fillStyle = P.leaf0; g.fillRect(x, Math.max(0, top - Math.max(1, Math.round(hh * 0.02))), W1, Math.max(1, Math.round(hh * 0.02))); }
-      continue;
+      return;
     }
     // mato no alto, com espessura irregular, e a borda clara da crista
     const veg = Math.max(1, Math.round(hh * (0.04 + 0.05 * vnoise(u / 1.6, 99))));
@@ -767,24 +828,23 @@ export function cliffFill(s: Segment, sd: number, kind: 'rock' | 'sand') {
     if (top < s.clip) g.fillRect(x, top, W1, Math.min(veg, s.clip - top));
     if (veg > 2 && top < s.clip) { g.fillStyle = P.leaf2; g.fillRect(x, top, W1, 1); }
     waterfall(u, x, yb, hh, top, bot, W1);
-  }
+  });
   // pontas do trecho: o flanco da montanha continua para fora até a borda da tela
   const N = ST.segs.length,
     nk = sd < 0 ? 'L' : 'R',
     prev = ST.segs[(s.index - 1 + N) % N],
     next = ST.segs[(s.index + 1) % N];
-  if (!(prev.cliff && prev.cliff[nk])) cliffFlank(p1, s.index, sd, w, s.clip, sand);
-  if (!(next.cliff && next.cliff[nk])) cliffFlank(p2, s.index + 1, sd, w, s.clip, sand);
+  if (!(prev.cliff && prev.cliff[nk])) cliffFlank(p1, s.index, sd, w, s.clip, sand, V);
+  if (!(next.cliff && next.cliff[nk])) cliffFlank(p2, s.index + 1, sd, w, s.clip, sand, V);
 }
-/** flanco da montanha numa ponta (plano vertical virado para a câmera), da face da encosta até bem longe para fora */
-function cliffFlank(p: SegPoint, u: number, sd: number, w: number, clip: number, sand = false) {
+/** colunas do flanco da montanha numa ponta (a mesma geometria no desenho e no teste de oclusão) */
+function flankCols(p: SegPoint, u: number, sd: number, w: number, clip: number, sand: boolean, fn: (x: number, fcw: number, top: number, bot: number, o: number, f: number, hgt: number, yb: number, wb: number) => void) {
   const k = p.screen.scale * ST.H / 2,
     wb = p.screen.wb,
     xFace = p.screen.x + sd * (w + CLIFF_OFF) * wb,
     yb = p.screen.y,
     h0 = cliffH(u, sand),
-    FAR = 60, // larguras de pista para fora
-    g = ST.ctx;
+    FAR = 60; // larguras de pista para fora
   const xs = Math.round(xFace), xe = sd > 0 ? ST.W : 0;
   const a = Math.max(0, Math.min(xs, xe)), b = Math.min(ST.W, Math.max(xs, xe)),
     fcw = wb > 60 ? 3 : wb > 25 ? 2 : 1; // de perto, colunas mais largas
@@ -795,6 +855,15 @@ function cliffFlank(p: SegPoint, u: number, sd: number, w: number, clip: number,
       top = Math.max(0, Math.round(yb - hgt)),
       bot = Math.min(clip, Math.round(yb));
     if (bot <= top) continue;
+    fn(x, fcw, top, bot, o, f, hgt, yb, wb);
+  }
+}
+/** flanco da montanha numa ponta (plano vertical virado para a câmera), da face da encosta até bem longe para fora */
+function cliffFlank(p: SegPoint, u: number, sd: number, w: number, clip: number, sand: boolean, vis: { j: number }) {
+  const g = ST.ctx;
+  flankCols(p, u, sd, w, clip, sand, (x, fcw, top, bot0, o, f, hgt, yb, wb) => {
+    if (vis.j >= 0 && VIS[vis.j++] < 0) return;
+    const bot = bot0;
     // textura na escala da tela (mesma densidade perto e longe); mais longe da face, mais mata cobrindo a encosta
     const dens = Math.max(2, wb * 0.09),
       tc = Math.floor(x / dens * 0.35 * TEX_PX),
@@ -807,7 +876,7 @@ function cliffFlank(p: SegPoint, u: number, sd: number, w: number, clip: number,
     }
     g.fillStyle = sand ? P.gravel : P.leaf2;
     if (top < clip) g.fillRect(x, top, fcw, 1);
-  }
+  });
 }
 /**
  * Queda d'água na face da encosta: sai do entalhe da crista, estreita em cima e abrindo até a base, com bordas

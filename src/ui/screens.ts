@@ -9,7 +9,8 @@ import { applyTuning, resetTuning, tuningChanged, tuningText } from "../core/tun
 import type { GameMode, SpriteDef, TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
 import { applySound, audioInit, playMusic, sfx, stopMusic, vol } from "../audio/audio";
-import { KMH_BASE, PHYS_DEF, params, recalcConsts } from "../core/config";
+import { GPU_KEY, KMH_BASE, PHYS_DEF, RES_KEY, gpuCanvas, params, recalcConsts } from "../core/config";
+import { benchBoth } from "../debug/bench";
 import { fmt } from "../core/util";
 import { endIntro, startIntro } from "../game/camera";
 import { makeCars, resetRace } from "../game/world";
@@ -164,7 +165,7 @@ export function setRes() {
   ST.canvas.width = ST.W;
   ST.canvas.height = ST.H;
   ST.ctx = ST.canvas.getContext('2d', {
-    willReadFrequently: true
+    willReadFrequently: !gpuCanvas()
   })!;
   ST.ctx.imageSmoothingEnabled = false;
   // telas largas usam o carro ampliado (mesma proporção): refaz os sprites quando a versão muda
@@ -270,8 +271,10 @@ export function init() {
   el.gear.onclick = openSettings;
   el.btnClose.onclick = closeSettings;
   initSettingsTabs();
+  el.sRes.value = ST.cfg.res;
   el.sRes.onchange = () => {
     ST.cfg.res = el.sRes.value;
+    try { localStorage.setItem(RES_KEY, ST.cfg.res); } catch (_) { /* sem armazenamento */ }
     setRes();
   };
   el.sColor.onchange = () => {
@@ -324,6 +327,10 @@ export function init() {
   $('fPosts').onchange = e => {
     ST.cfg.posts = field(e).checked;
   };
+  const gpuEl = $('fGpu') as HTMLInputElement;
+  gpuEl.checked = gpuCanvas();
+  gpuEl.onchange = () => { try { localStorage.setItem(GPU_KEY, gpuEl.checked ? '1' : '0'); } catch (_) { /* sem armazenamento */ } };
+  $('btnBench').onclick = () => benchBoth();
   $('fGround').onchange = e => {
     ST.cfg.groundTex = field(e).checked;
   };

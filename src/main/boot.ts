@@ -14,7 +14,8 @@ import { IMG } from "../render/sprites";
 import { buildRace } from "../track/build";
 import { buildCircuit } from "../track/plan";
 import { $ } from "../ui/dom";
-import { el, fit, setMode, setRes, show } from "../ui/screens";
+import { el, fit, setMode, setRes, show, startTest } from "../ui/screens";
+import { benchBoot } from "../debug/bench";
 import { ATT, startBoot } from "../ui/attract";
 import { menuGo } from "../ui/mainMenu";
 import { setLang } from "../ui/lang";
@@ -66,6 +67,7 @@ export function init() {
   el.sDebug.checked = ST.cfg.debug;
   show(el.debug, ST.cfg.debug);
   setRes();
+  benchBoot(() => startTest()); // ?bench=cpu|gpu: medição de desempenho (debug/bench.ts)
   window.__game = {
     get gp() {
       return ST.gp;

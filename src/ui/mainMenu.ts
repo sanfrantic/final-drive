@@ -1,9 +1,10 @@
 // Menu principal no canvas (substitui o menu em HTML), no estilo do mockup aprovado pelo Victor:
-// painéis com o canto de cima chanfrado, abas JOGAR / OPÇÕES / RECORDES, perfil no canto, faixa de dica correndo
+// painéis com o canto de cima chanfrado, abas JOGAR / OPÇÕES, perfil no canto, faixa de dica correndo
 // embaixo (fonte pequena) e legenda de botões. JOGAR: cartão grande reservado à CAMPANHA (trancada por enquanto) e
 // quatro menores: CORRIDA ÚNICA, MULTIPLAYER (trancado), INFINITO e TIME ATTACK (o treino livre).
-// OPÇÕES: perfil, idioma, unidades, volumes e gráficos simples (cada linha usa o controle equivalente dos Ajustes,
-// então tudo continua salvo e aplicado do mesmo jeito). RECORDES: melhores voltas por circuito e o Infinito.
+// OPÇÕES (P122, pedido do Victor): blocos no mesmo formato da aba JOGAR — PERFIL (grande), UNIDADES, SOM, GRÁFICOS
+// e RECORDES; escolher um bloco abre a lista dele (cada linha usa o controle equivalente dos Ajustes, então tudo
+// continua salvo e aplicado do mesmo jeito). B / Esc na lista volta aos blocos.
 // A pista de testes saiu do menu: fica nos Ajustes (F2 → Geral) e na tecla T no menu.
 // Controles: setas / direcional; Enter, Espaço ou A escolhe; Esc ou B volta à tela de título; Q / E ou LB / RB trocam
 // de aba; clique ou toque nos cartões, abas e linhas.
@@ -24,8 +25,9 @@ import { fmtKm } from "../modes/endless";
 import { backToTitle } from "./attract";
 
 type G = CanvasRenderingContext2D;
-export const MM = { tab: 0, sel: [1, 0, 0], t: 0, editing: -1, scroll: 0 };
-const TABS = 3;
+/** tab: aba; sel: cartão escolhido em cada aba; sub: bloco de OPÇÕES aberto (-1 = nenhum); row: linha na lista */
+export const MM = { tab: 0, sel: [1, 0], t: 0, editing: -1, scroll: 0, sub: -1, row: 0 };
+const TABS = 2;
 const R = (g: G, c: string, x: number, y: number, w: number, h: number) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 /** painel com o canto de cima à esquerda chanfrado */
 function panel(g: G, x: number, y: number, w: number, h: number, col: string, ch = 6, edge?: string) {
@@ -47,23 +49,35 @@ const PLAY: Item[] = [
   { id: 'test', name: () => t('mm_test'), desc: () => t('mm_dTest'), run: startTest, locked: false }
 ];
 // ---------- OPÇÕES: cada linha liga a um controle dos Ajustes (id) ou é um campo do perfil ----------
-type Opt = { label: () => string; id?: string; kind: 'edit' | 'select' | 'check' | 'range' | 'button'; key?: 'name' | 'surname'; run?: () => void; head?: () => string };
-const OPTS: Opt[] = [
-  { head: () => t('mm_profile'), label: () => t('mm_name'), kind: 'edit', key: 'name' },
-  { label: () => t('mm_surname'), kind: 'edit', key: 'surname' },
-  { label: () => t('mm_lang'), id: 'sLang', kind: 'select' },
-  { head: () => t('mm_units'), label: () => t('mm_uSpeed'), id: 'sUSpeed', kind: 'select' },
-  { label: () => t('mm_uDist'), id: 'sUDist', kind: 'select' },
-  { label: () => t('mm_uWeight'), id: 'sUWeight', kind: 'select' },
-  { head: () => t('mm_sound'), label: () => t('mm_vMusic'), id: 'vMusic', kind: 'range' },
-  { label: () => t('mm_vSfx'), id: 'vSfx', kind: 'range' },
-  { label: () => t('mm_vCrowd'), id: 'vCrowd', kind: 'range' },
-  { head: () => t('mm_graphics'), label: () => t('mm_res'), id: 'sRes', kind: 'select' },
-  { label: () => t('mm_ground'), id: 'fGround', kind: 'check' },
-  { label: () => t('mm_posts'), id: 'fPosts', kind: 'check' },
-  { label: () => t('mm_fog'), id: 'sFog', kind: 'check' },
-  { head: () => t('mm_advanced'), label: () => t('mm_settings'), kind: 'button', run: openSettings }
+type Opt = { label: () => string; id?: string; kind: 'edit' | 'select' | 'check' | 'range' | 'button'; key?: 'name' | 'surname'; run?: () => void };
+/** blocos de OPÇÕES (rows vazio = RECORDES, que é só leitura) */
+type Block = { id: string; name: () => string; desc: () => string; rows: Opt[] };
+const BLOCKS: Block[] = [
+  { id: 'profile', name: () => t('mm_profile'), desc: () => t('mm_dProfile'), rows: [
+    { label: () => t('mm_name'), kind: 'edit', key: 'name' },
+    { label: () => t('mm_surname'), kind: 'edit', key: 'surname' },
+    { label: () => t('mm_lang'), id: 'sLang', kind: 'select' }
+  ] },
+  { id: 'units', name: () => t('mm_units'), desc: () => t('mm_dUnits'), rows: [
+    { label: () => t('mm_uSpeed'), id: 'sUSpeed', kind: 'select' },
+    { label: () => t('mm_uDist'), id: 'sUDist', kind: 'select' },
+    { label: () => t('mm_uWeight'), id: 'sUWeight', kind: 'select' }
+  ] },
+  { id: 'sound', name: () => t('mm_sound'), desc: () => t('mm_dSound'), rows: [
+    { label: () => t('mm_vMusic'), id: 'vMusic', kind: 'range' },
+    { label: () => t('mm_vSfx'), id: 'vSfx', kind: 'range' },
+    { label: () => t('mm_vCrowd'), id: 'vCrowd', kind: 'range' }
+  ] },
+  { id: 'graphics', name: () => t('mm_graphics'), desc: () => t('mm_dGraphics'), rows: [
+    { label: () => t('mm_res'), id: 'sRes', kind: 'select' },
+    { label: () => t('mm_ground'), id: 'fGround', kind: 'check' },
+    { label: () => t('mm_posts'), id: 'fPosts', kind: 'check' },
+    { label: () => t('mm_fog'), id: 'sFog', kind: 'check' },
+    { label: () => t('mm_advanced'), kind: 'button', run: openSettings }
+  ] },
+  { id: 'records', name: () => t('mm_records'), desc: () => t('mm_dRecords'), rows: [] }
 ];
+const curRows = () => (MM.sub >= 0 ? BLOCKS[MM.sub].rows : []);
 const ctl = (id?: string) => (id ? document.getElementById(id) as (HTMLInputElement & HTMLSelectElement) | null : null);
 /** texto de um controle na fonte do jogo (sem acentos e sem símbolos que ela não tem) */
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/×/g, 'X').replace(/·/g, '/').toUpperCase().replace(/[^A-Z0-9 .,:\-\/!?%+()<>]/g, '').trim();
@@ -101,15 +115,21 @@ function optStep(o: Opt, d: number) {
   sfx('beep');
 }
 const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-// layout relativo ao tamanho da tela (a resolução é escolhida em Ajustes: 256×224 a 426×240)
-const M = 8, TOP = 46;
-/** cartões: o grande à esquerda, quatro menores em grade (recalculado a cada quadro) */
+// layout relativo ao tamanho da tela (a resolução é escolhida em Ajustes: 256×224 a 426×240), com margens e
+// espaços proporcionais à largura para a tela respirar
+let M = 14, GAP = 9, TOP = 54, BOT = 145;
+/** cartões: o grande à esquerda, quatro menores em grade (recalculado a cada quadro; o mesmo para JOGAR e OPÇÕES) */
 let CARDS: [number, number, number, number][] = [];
 function layout() {
-  const W = ST.W, H = ST.H, bot = H - 30, ah = bot - TOP, aw = W - 2 * M,
-    bw = Math.round(aw * 0.4), gap = 5, sw = Math.floor((aw - bw - 2 * gap) / 2), sh = Math.floor((ah - gap) / 2),
-    x1 = M + bw + gap, x2 = x1 + sw + gap;
-  CARDS = [[M, TOP, bw, ah], [x1, TOP, sw, sh], [x2, TOP, aw - bw - sw - 2 * gap, sh], [x1, TOP + sh + gap, sw, ah - sh - gap], [x2, TOP + sh + gap, aw - bw - sw - 2 * gap, ah - sh - gap]];
+  const W = ST.W, H = ST.H;
+  M = Math.round(W * 0.045);
+  GAP = Math.round(W * 0.028);
+  TOP = 54;
+  BOT = H - 26 - Math.max(6, GAP - 2);
+  const ah = BOT - TOP, aw = W - 2 * M, gap = GAP,
+    bw = Math.round(aw * 0.4), sw = Math.floor((aw - bw - 2 * gap) / 2), sh = Math.floor((ah - gap) / 2),
+    x1 = M + bw + gap, x2 = x1 + sw + gap, sw2 = aw - bw - sw - 2 * gap;
+  CARDS = [[M, TOP, bw, ah], [x1, TOP, sw, sh], [x2, TOP, sw2, sh], [x1, TOP + sh + gap, sw, ah - sh - gap], [x2, TOP + sh + gap, sw2, ah - sh - gap]];
 }
 /** texto em até duas linhas dentro da largura w (quebra no espaço) */
 function wrap(s: string, w: number): string[] {
@@ -126,8 +146,9 @@ export function menuOpen() {
   MM.t = 0;
   MM.editing = -1;
 }
-const ROW_H = 13;
-function visRows() { return Math.max(3, Math.floor((ST.H - 30 - TOP) / ROW_H)); }
+/** lista de um bloco: título em cima, linhas de 12 px com 4 px de respiro */
+const ROW_H = 16, ROW_IN = 12, LIST_TOP = () => TOP + 16;
+function visRows() { return Math.max(3, Math.floor((BOT - LIST_TOP() + (ROW_H - ROW_IN)) / ROW_H)); }
 function langStep(d: number) {
   const i = LANGS.indexOf(I18N.lang);
   setLang(LANGS[(i + d + LANGS.length) % LANGS.length] as Lang);
@@ -150,27 +171,50 @@ export function menuActivate() {
     it.run();
     return;
   }
-  if (MM.tab === 1) optStep(OPTS[MM.sel[1]], 1);
+  if (MM.tab === 1) {
+    if (MM.sub < 0) openBlock(MM.sel[1]);
+    else if (curRows().length) optStep(curRows()[MM.row], 1);
+  }
+}
+function openBlock(i: number) {
+  MM.sub = i;
+  MM.row = 0;
+  MM.scroll = 0;
+  MM.t = 0;
+  sfx('go');
+}
+/** B / Esc: fecha o bloco aberto; nos blocos e em JOGAR, volta à tela de título */
+function back() {
+  if (MM.tab === 1 && MM.sub >= 0) {
+    MM.sub = -1;
+    MM.t = 0;
+    sfx('beep');
+    return;
+  }
+  backToTitle();
 }
 let lockShake = 0;
 function move(code: string) {
-  if (MM.tab === 0) {
-    const m = NAV[code];
-    if (m && m[MM.sel[0]] !== MM.sel[0]) { MM.sel[0] = m[MM.sel[0]]; sfx('beep'); }
-  } else if (MM.tab === 1) {
-    if (code === 'ArrowDown' && MM.sel[1] < OPTS.length - 1) { MM.sel[1]++; sfx('beep'); }
-    if (code === 'ArrowUp' && MM.sel[1] > 0) { MM.sel[1]--; sfx('beep'); }
-    const o = OPTS[MM.sel[1]];
+  if (MM.tab === 0 || MM.sub < 0) {
+    const m = NAV[code], k = MM.tab;
+    if (m && m[MM.sel[k]] !== MM.sel[k]) { MM.sel[k] = m[MM.sel[k]]; sfx('beep'); }
+  } else {
+    const rows = curRows();
+    if (!rows.length) return;
+    if (code === 'ArrowDown' && MM.row < rows.length - 1) { MM.row++; sfx('beep'); }
+    if (code === 'ArrowUp' && MM.row > 0) { MM.row--; sfx('beep'); }
+    const o = rows[MM.row];
     if ((code === 'ArrowLeft' || code === 'ArrowRight') && o.kind !== 'edit' && o.kind !== 'button') optStep(o, code === 'ArrowLeft' ? -1 : 1);
     const v = visRows();
-    if (MM.sel[1] < MM.scroll) MM.scroll = MM.sel[1];
-    if (MM.sel[1] >= MM.scroll + v) MM.scroll = MM.sel[1] - v + 1;
+    if (MM.row < MM.scroll) MM.scroll = MM.row;
+    if (MM.row >= MM.scroll + v) MM.scroll = MM.row - v + 1;
   }
 }
 function setTab(i: number) {
   i = (i + TABS) % TABS;
   if (i === MM.tab) return;
   MM.tab = i;
+  MM.sub = -1;
   MM.t = 0;
   sfx('beep');
 }
@@ -205,7 +249,7 @@ export function menuTick(dt: number) {
       back: b(1), lb: b(4), rb: b(5)
     };
     for (const k in now) if (now[k] && !padPrev[k]) {
-      if (k === 'back') backToTitle();
+      if (k === 'back') back();
       else if (k === 'lb') setTab(MM.tab - 1);
       else if (k === 'rb') setTab(MM.tab + 1);
       else move(k);
@@ -230,7 +274,7 @@ function logo(g: G, x: number, y: number) {
   R(g, P.gold, x, y + 17, 16, 2);
 }
 function profilePanel(g: G) {
-  const w = Math.min(140, ST.W - 160), x = ST.W - M - w, y = 8, h = 24;
+  const w = Math.min(140, ST.W - 170), x = ST.W - M - w, y = 10, h = 24;
   panel(g, x, y, w, h, P.dark, 6);
   const c = CAR_COLORS[ST.profile.color] || CAR_COLORS[0];
   R(g, c[2] || c[1], x + 8, y + 5, 14, 14);
@@ -242,19 +286,19 @@ function profilePanel(g: G) {
   text(g, t('mm_profile'), x + 28, y + 14, P.rock, 1, null);
 }
 function tabs(g: G) {
-  const y = 34, names = [t('mm_play'), t('mm_options'), t('mm_records')];
+  const y = 38, names = [t('mm_play'), t('mm_options')];
   let x = M;
   R(g, P.rockD, x, y, 11, 9); text(g, 'Q', x + 3, y + 1, P.dark, 1, null);
-  x += 16;
+  x += 18;
   TABR.length = 0;
   names.forEach((n, i) => {
     const w = textW(n);
     text(g, n, x, y + 1, i === MM.tab ? P.white : P.rock, 1, P.black);
     if (i === MM.tab) R(g, P.gold, x, y + 10, w, 1);
-    TABR.push([x - 2, y - 2, w + 4, 13]);
-    x += w + 10;
+    TABR.push([x - 3, y - 3, w + 6, 15]);
+    x += w + 16;
   });
-  R(g, P.rockD, x, y, 11, 9); text(g, 'E', x + 3, y + 1, P.dark, 1, null);
+  R(g, P.rockD, x - 4, y, 11, 9); text(g, 'E', x - 1, y + 1, P.dark, 1, null);
 }
 const TABR: [number, number, number, number][] = [];
 /** ícones dos cartões (pixel art desenhada por código; acendem e se mexem no cartão escolhido) */
@@ -298,55 +342,104 @@ function padlock(g: G, x: number, y: number) {
   R(g, P.rock, x + 2, y, 6, 2); R(g, P.rock, x + 1, y + 1, 2, 5); R(g, P.rock, x + 7, y + 1, 2, 5);
   R(g, P.gold, x, y + 5, 10, 7); R(g, P.goldD, x, y + 10, 10, 2); R(g, P.dark, x + 4, y + 7, 2, 3);
 }
-function playTab(g: G) {
+/** grade de cartões (JOGAR e os blocos de OPÇÕES): entram deslizando em cascata; o escolhido tem a borda piscando */
+function cardGrid(g: G, items: { name: () => string; locked?: boolean }[], sel: number, art: (g: G, i: number, x: number, y: number, w: number, h: number, on: boolean, locked: boolean) => void) {
   CARDS.forEach(([cx, cy, cw, ch], i) => {
-    const it = PLAY[i], on = MM.sel[0] === i,
+    const it = items[i];
+    if (!it) return;
+    const on = sel === i,
       intro = Math.max(0, 1 - (MM.t - 0.06 * i) * 4),
       sh = on && it.locked && lockShake > 0 ? Math.round(Math.sin(lockShake * 60) * 2) : 0,
       ox = Math.round(intro * intro * 50) + sh,
       blink = Math.floor(MM.t * 4) % 2;
     panel(g, cx + ox, cy, cw, ch, on ? CARD_ON() : P.dark, 8, on ? (it.locked ? P.rock : blink ? P.gold : P.goldD) : undefined);
-    cardArt(g, i, cx + ox, cy, cw, ch, on, !!it.locked);
-    const lines = wrap(it.name(), cw - 14);
-    lines.forEach((ln, j) => text(g, ln, cx + ox + 9, cy + 7 + j * 9, it.locked ? P.rockD : on ? P.white : P.rock, 1, P.black));
+    const lines = wrap(it.name(), cw - 18),
+      // nos cartões pequenos e baixos (320x180), o ícone some se for encostar no título: o texto vem primeiro
+      tw = Math.max(...lines.map(l => textW(l))) + 12, tb = 10 + lines.length * 10 + (it.locked ? 14 : 0),
+      clash = i > 0 && tw > cw - 38 && tb > ch - 32;
+    if (!clash) art(g, i, cx + ox, cy, cw, ch, on, !!it.locked);
+    lines.forEach((ln, j) => text(g, ln, cx + ox + 10, cy + 9 + j * 10, it.locked ? P.rockD : on ? P.white : P.rock, 1, P.black));
     if (it.locked) {
-      padlock(g, cx + ox + 9, cy + 9 + lines.length * 9);
-      smallText(g, t('mm_soon'), cx + ox + 23, cy + 13 + lines.length * 9, P.rockD, null);
+      padlock(g, cx + ox + 10, cy + 12 + lines.length * 10);
+      smallText(g, t('mm_soon'), cx + ox + 24, cy + 16 + lines.length * 10, P.rockD, null);
     }
-    if (on) R(g, it.locked ? P.rock : P.gold, cx + ox + cw - 5, cy + ch - 5, 4, 4);
+    if (on) R(g, it.locked ? P.rock : P.gold, cx + ox + cw - 6, cy + ch - 6, 4, 4);
   });
 }
+/** ícones dos blocos de OPÇÕES; o grande (PERFIL) mostra o próprio perfil */
+function optArt(g: G, i: number, x: number, y: number, w: number, h: number, on: boolean) {
+  g.save();
+  g.beginPath();
+  g.rect(x, y, w, h);
+  g.clip();
+  const col = on ? P.pur : P.rockD, hi = on ? P.gold : P.rock, tm = MM.t, ax = x + w - 34, ay = y + h - 30;
+  const B = (c: string, px: number, py: number, pw: number, ph: number) => R(g, c, ax + px, ay + py, pw, ph);
+  if (i === 0) { // perfil: cor do carro, nome, sobrenome e idioma
+    const c = CAR_COLORS[ST.profile.color] || CAR_COLORS[0], sx = x + 10, sy = y + 26;
+    R(g, c[2] || c[1], sx, sy, 22, 22); R(g, c[1], sx, sy, 22, 5); R(g, mixHex(c[1], P.black, 0.35), sx, sy + 17, 22, 5);
+    const tx = sx + 30, tw = w - (tx - x) - 10;
+    const fit = (s: string) => { while (s.length > 1 && textW(s) > tw) s = s.slice(0, -1); return s; };
+    text(g, fit(ST.profile.name || t('player')), tx, sy + 2, on ? P.white : P.rock, 1, P.black);
+    if (ST.profile.surname) text(g, fit(ST.profile.surname), tx, sy + 13, on ? P.white : P.rock, 1, P.black);
+    smallText(g, t('mm_lang'), sx, sy + 32, on ? P.gold : P.goldD, null);
+    text(g, LANG_SHOW[I18N.lang] || I18N.lang, sx, sy + 40, P.rock, 1, P.black);
+  } else if (i === 1) { // unidades: régua
+    B(col, 0, 12, 30, 10);
+    for (let k = 0; k <= 6; k++) B(hi, 2 + k * 4.3, 12, 1, k % 2 ? 3 : 5);
+    smallText(g, 'KM', ax + 2, ay + 4, hi, null); smallText(g, 'MI', ax + 18, ay + 4, col, null);
+  } else if (i === 2) { // som: alto-falante com ondas
+    B(col, 2, 9, 6, 8); B(col, 8, 6, 3, 14); B(col, 11, 3, 3, 20);
+    const n = on ? 1 + Math.floor(tm * 4) % 3 : 3;
+    for (let k = 0; k < n; k++) { const r = 5 + k * 5; for (let a = -3; a <= 3; a++) B(k === n - 1 && on ? hi : col, 16 + r * Math.cos(a * 0.3) - 2, 13 + r * Math.sin(a * 0.3), 2, 2); }
+  } else if (i === 3) { // gráficos: monitor com pixels
+    B(col, 0, 2, 30, 20); B(mixHex(P.dark, P.black, 0.3), 2, 4, 26, 16); B(col, 12, 22, 6, 3); B(col, 7, 25, 16, 2);
+    for (let py = 0; py < 4; py++) for (let px = 0; px < 6; px++) if ((px * 3 + py * 5 + Math.floor(tm * (on ? 5 : 1))) % 7 < 3) B((px + py) % 2 ? hi : col, 3 + px * 4, 5 + py * 4, 3, 3);
+  } else { // recordes: pódio com estrela
+    B(col, 0, 16, 10, 10); B(col, 10, 8, 10, 18); B(col, 20, 13, 10, 13);
+    B(hi, 14, 12, 2, 6); B(hi, 3, 19, 4, 1); B(hi, 23, 16, 4, 1);
+    if (!on || Math.floor(tm * 3) % 2) { B(P.gold, 14, 0, 2, 6); B(P.gold, 12, 2, 6, 2); }
+  }
+  g.restore();
+}
+function playTab(g: G) { cardGrid(g, PLAY, MM.sel[0], cardArt); }
 function optionsTab(g: G) {
-  const v = visRows(), rw = ST.W - 2 * M;
-  for (let k = 0; k < v && MM.scroll + k < OPTS.length; k++) {
-    const i = MM.scroll + k, o = OPTS[i], y = TOP + k * ROW_H, on = MM.sel[1] === i,
-      intro = Math.max(0, 1 - (MM.t - 0.03 * k) * 5), ox = Math.round(intro * intro * 40);
-    panel(g, M + ox, y, rw, ROW_H - 2, on ? CARD_ON() : P.dark, 4, on ? (Math.floor(MM.t * 4) % 2 ? P.gold : P.goldD) : undefined);
-    // título da seção (fonte pequena) à esquerda da primeira linha de cada grupo
-    if (o.head) smallText(g, o.head(), M + 6 + ox, y + 3, on ? P.gold : P.goldD, null);
-    text(g, o.label(), M + 56 + ox, y + 2, on ? P.white : P.rock, 1, P.black);
+  if (MM.sub < 0) { cardGrid(g, BLOCKS, MM.sel[1], optArt); return; }
+  // bloco aberto: título com o caminho e a lista
+  const bk = BLOCKS[MM.sub], head = t('mm_options') + ' /', hw = smallW(head);
+  smallText(g, head, M, TOP + 3, P.rock, null);
+  text(g, bk.name(), M + hw + 4, TOP + 1, P.gold, 1, P.black);
+  R(g, P.pur, M, TOP + 11, ST.W - 2 * M, 1);
+  HEADR = [M - 2, TOP - 2, hw + 8 + textW(bk.name()), 14];
+  if (!bk.rows.length) { recordsList(g); return; }
+  const v = visRows(), rw = ST.W - 2 * M, rows = bk.rows, lx = M + 10;
+  for (let k = 0; k < v && MM.scroll + k < rows.length; k++) {
+    const i = MM.scroll + k, o = rows[i], y = LIST_TOP() + k * ROW_H, on = MM.row === i,
+      intro = Math.max(0, 1 - (MM.t - 0.04 * k) * 5), ox = Math.round(intro * intro * 40);
+    panel(g, M + ox, y, rw, ROW_IN, on ? CARD_ON() : P.dark, 4, on ? (Math.floor(MM.t * 4) % 2 ? P.gold : P.goldD) : undefined);
+    text(g, o.label(), lx + ox, y + 2, on ? P.white : P.rock, 1, P.black);
     const editing = o.kind === 'edit' && MM.editing === (o.key === 'name' ? 0 : 1),
       val0 = editing && inp ? cleanName(inp.value, NAME_MAX) + (Math.floor(MM.t * 3) % 2 ? '_' : ' ') : optValue(o),
       arrows = on && (o.kind === 'select' || o.kind === 'range' || o.kind === 'check'),
       val = arrows ? '< ' + val0 + ' >' : val0;
-    text(g, val, ST.W - M - 8 + ox - textW(val), y + 2, editing ? P.gold : on ? P.white : P.rock, 1, P.black);
+    text(g, val, ST.W - M - 10 + ox - textW(val), y + 2, editing ? P.gold : on ? P.white : P.rock, 1, P.black);
     if (o.kind === 'range') {
-      const c = ctl(o.id), f = c ? +c.value / 100 : 0, bx = M + 56 + textW(o.label()) + 8 + ox, bw = Math.max(20, ST.W - M - 8 - textW(val) - 8 - bx);
+      const c = ctl(o.id), f = c ? +c.value / 100 : 0, bx = lx + textW(o.label()) + 12 + ox, bw = ST.W - M - 10 - textW(val) - 12 - bx;
       if (bw > 24) { R(g, mixHex(P.dark, P.black, 0.4), bx, y + 4, bw, 3); R(g, on ? P.gold : P.rock, bx, y + 4, Math.round(bw * f), 3); }
     }
   }
   // barra de rolagem
-  if (OPTS.length > v) {
-    const x = ST.W - 4, y0 = TOP, hh = v * ROW_H - 2, bh = Math.max(6, hh * v / OPTS.length), by = y0 + (hh - bh) * MM.scroll / (OPTS.length - v);
+  if (rows.length > v) {
+    const x = ST.W - M + 3, y0 = LIST_TOP(), hh = v * ROW_H - (ROW_H - ROW_IN), bh = Math.max(6, hh * v / rows.length), by = y0 + (hh - bh) * MM.scroll / (rows.length - v);
     R(g, mixHex(P.dark, P.black, 0.4), x, y0, 2, hh);
     R(g, P.rock, x, by, 2, bh);
   }
 }
+let HEADR: [number, number, number, number] = [0, 0, 0, 0];
 function fmtLap(s: number) {
   const m = Math.floor(s / 60), r = s - m * 60;
   return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2);
 }
-function recordsTab(g: G) {
+function recordsList(g: G) {
   const rec = records(), rows: [string, string, string][] = [];
   for (const k of ['nuuvem', 'oito']) {
     const nm = t(k === 'oito' ? 'trk_oito' : 'trk_nuuvem');
@@ -356,11 +449,11 @@ function recordsTab(g: G) {
   const eb = endlessBest();
   rows.push([t('mm_endless'), t('mm_distance'), eb ? fmtKm(eb) : '--']);
   rows.forEach(([a, b, c], k) => {
-    const y = TOP + k * (ROW_H + 1), intro = Math.max(0, 1 - (MM.t - 0.04 * k) * 5), ox = Math.round(intro * intro * 40);
-    panel(g, M + ox, y, ST.W - 2 * M, ROW_H - 1, P.dark, 4);
-    text(g, a, M + 8 + ox, y + 2, P.white, 1, P.black);
+    const y = LIST_TOP() + k * ROW_H, intro = Math.max(0, 1 - (MM.t - 0.04 * k) * 5), ox = Math.round(intro * intro * 40);
+    panel(g, M + ox, y, ST.W - 2 * M, ROW_IN, P.dark, 4);
+    text(g, a, M + 10 + ox, y + 2, P.white, 1, P.black);
     smallText(g, b, M + Math.round((ST.W - 2 * M) * 0.45) + ox, y + 4, P.rock, null);
-    text(g, c, ST.W - M - 8 + ox - textW(c), y + 2, c.startsWith('-') ? P.rockD : P.gold, 1, P.black);
+    text(g, c, ST.W - M - 10 + ox - textW(c), y + 2, c.startsWith('-') ? P.rockD : P.gold, 1, P.black);
   });
 }
 const LANG_SHOW: Record<string, string> = { pt: 'PORTUGUES', en: 'ENGLISH', ja: 'にほんご' };
@@ -369,7 +462,7 @@ function ticker(g: G) {
   panel(g, x, y, w, h, P.dark, 3);
   R(g, P.pur, x + 3, y, 7, h);
   smallText(g, 'I', x + 5, y + 2, P.white, null);
-  const tip = (MM.tab === 0 ? PLAY[MM.sel[0]].desc() : MM.tab === 1 ? (MM.editing >= 0 ? t('mm_editHint') : t('mm_dOptions')) : t('mm_dRecords')) + '     ';
+  const tip = (MM.tab === 0 ? PLAY[MM.sel[0]].desc() : MM.editing >= 0 ? t('mm_editHint') : MM.sub < 0 ? BLOCKS[MM.sel[1]].desc() : curRows().length ? t('mm_dOptions') : t('mm_dRecords')) + '     ';
   const tw = smallW(tip) + 6, tx = x + 14 - ((MM.t * 24) % tw);
   g.save();
   g.beginPath();
@@ -412,42 +505,41 @@ export function menuDraw() {
   const g = ST.ctx;
   layout();
   background(g);
-  logo(g, M, 8);
+  logo(g, M, 10);
   profilePanel(g);
   tabs(g);
   if (MM.tab === 0) playTab(g);
-  else if (MM.tab === 1) optionsTab(g);
-  else recordsTab(g);
+  else optionsTab(g);
   ticker(g);
   prompts(g);
-  if (MM.t < 0.25) {
-    g.fillStyle = `rgba(0,0,0,${1 - MM.t / 0.25})`;
-    g.fillRect(0, 0, ST.W, ST.H);
-  }
 }
 // ---------- entrada ----------
 function hitAt(px: number, py: number) {
   for (let i = 0; i < TABR.length; i++) { const [x, y, w, h] = TABR[i]; if (px >= x && px < x + w && py >= y && py < y + h) { setTab(i); return; } }
-  if (MM.tab === 0) {
+  if (MM.tab === 0 || MM.sub < 0) {
+    const k = MM.tab;
     for (let i = 0; i < CARDS.length; i++) {
       const [x, y, w, h] = CARDS[i];
       if (px >= x && px < x + w && py >= y && py < y + h) {
-        if (MM.sel[0] === i) menuActivate();
-        else { MM.sel[0] = i; sfx('beep'); }
+        if (MM.sel[k] === i) menuActivate();
+        else { MM.sel[k] = i; sfx('beep'); }
         return;
       }
     }
-  } else if (MM.tab === 1) {
-    const v = visRows();
-    for (let k = 0; k < v && MM.scroll + k < OPTS.length; k++) {
-      const y = TOP + k * ROW_H;
-      if (py >= y && py < y + ROW_H - 2 && px >= M && px < ST.W - M) {
-        const i = MM.scroll + k, o = OPTS[i];
-        MM.sel[1] = i;
-        if (o.kind === 'edit' || o.kind === 'button' || o.kind === 'check') optStep(o, 1);
-        else optStep(o, px < ST.W * 0.62 ? -1 : 1);
-        return;
-      }
+    return;
+  }
+  // bloco aberto: o título volta aos blocos; as linhas mudam o valor
+  const [hx, hy, hw, hh] = HEADR;
+  if (px >= hx && px < hx + hw && py >= hy && py < hy + hh) { back(); return; }
+  const rows = curRows(), v = visRows();
+  for (let k = 0; k < v && MM.scroll + k < rows.length; k++) {
+    const y = LIST_TOP() + k * ROW_H;
+    if (py >= y && py < y + ROW_IN && px >= M && px < ST.W - M) {
+      const i = MM.scroll + k, o = rows[i];
+      MM.row = i;
+      if (o.kind === 'edit' || o.kind === 'button' || o.kind === 'check') optStep(o, 1);
+      else optStep(o, px < ST.W * 0.62 ? -1 : 1);
+      return;
     }
   }
 }
@@ -483,7 +575,7 @@ export function init() {
     let used = true;
     if (e.code.startsWith('Arrow')) move(e.code);
     else if (e.code === 'Enter' || e.code === 'Space') menuActivate();
-    else if (e.code === 'Escape' || e.code === 'Backspace') backToTitle();
+    else if (e.code === 'Escape' || e.code === 'Backspace') back();
     else if (e.code === 'KeyQ' || e.code === 'PageUp') setTab(MM.tab - 1);
     else if (e.code === 'KeyE' || e.code === 'PageDown') setTab(MM.tab + 1);
     else if (e.code === 'KeyT') menuGo('test'); // pista de testes (atalho de desenvolvimento)
@@ -491,7 +583,7 @@ export function init() {
     if (used) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   ST.canvas.addEventListener('wheel', e => {
-    if (ST.state !== 'menu' || MM.tab !== 1) return;
+    if (ST.state !== 'menu' || MM.tab !== 1 || MM.sub < 0) return;
     move(e.deltaY > 0 ? 'ArrowDown' : 'ArrowUp');
     e.preventDefault();
   }, { passive: false });

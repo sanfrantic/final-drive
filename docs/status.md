@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 121** (30/11/2026)
+Última versão: **Protótipo 124** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -190,6 +190,20 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - A tela de acerto (ainda fixa em 320×180) mostra o carro reduzido a 80×40 na prévia da pintura.
   - `tools/png.mjs`: leitura e gravação de PNG compartilhadas por `car-sheet` e `car-upscale`.
   - **Próximo:** mais detalhe nas outras fatias (laterais, cabine, bico) e, se aprovado, 426×240 como padrão, HUD e tela de acerto redesenhados para ela.
+- **P122, OPÇÕES em blocos e mais respiro no menu (pedidos do Victor):**
+  - **OPÇÕES** agora tem o mesmo formato de JOGAR: bloco grande **PERFIL** (cor do carro, nome, sobrenome e idioma) e quatro menores, **UNIDADES**, **SOM**, **GRÁFICOS** e **RECORDES**, com ícones em pixel art (régua, alto-falante, monitor, pódio). Escolher um bloco abre a lista dele, com o caminho no topo (OPÇÕES / GRÁFICOS); B, Esc ou clique no título voltam aos blocos. AJUSTES AVANÇADOS ficou como última linha de GRÁFICOS.
+  - **A aba RECORDES saiu:** virou o bloco RECORDES dentro de OPÇÕES. O menu tem só JOGAR e OPÇÕES.
+  - **Sem fade** entre as telas do menu (troca de aba e de bloco); os cartões continuam entrando deslizando.
+  - **Respiro:** margens e espaços proporcionais à largura (4,5% e 2,8%: 14 e 9 px em 320, 19 e 12 px em 426), linhas das listas com 4 px entre elas, mais espaço entre as abas e dentro dos cartões. Em 320×180 os cartões pequenos ficam baixos: quando o ícone encostaria no título, ele não é desenhado (o texto vem primeiro); em 426×240 todos aparecem.
+  - Dicas novas na faixa de baixo para cada bloco (`mm_dUnits`, `mm_dSound`, `mm_dGraphics`) e para as listas.
+- **P123, 426×240 é a resolução padrão (decisão do Victor):** o carro ampliado (P121) passa a ser o padrão. A resolução escolhida agora fica salva no navegador (`finaldrive.res`; antes voltava a 320×180 a cada recarga). 320×180 continua como opção "leve"; eliminar as resoluções menores ainda está em aberto (Victor). Falta redesenhar para 426×240 a tela de acerto, que ainda é desenhada em 320×180 e ampliada (escala não inteira, 1,33×).
+- **P124, desempenho (medição + otimizações):**
+  - **Medição dentro do jogo** (`src/debug/bench.ts`; Ajustes → Geral → "Medir desempenho"): percorre as 23 seções da pista de testes com a câmera andando (3 s por seção, sem física) e mede o tempo de JavaScript do desenho (média, p95, pior) e o intervalo real entre quadros (fps e pior quadro). Roda duas vezes, com o canvas na CPU e na placa de vídeo, recarregando a página entre elas, e mostra as duas tabelas lado a lado com botão COPIAR. `?bench=cpu` ou `?bench=gpu` faz uma rodada só.
+  - **Canvas na placa de vídeo** (Ajustes → Gráficos, vale ao recarregar; `?gpu=1/0`): o canvas principal era criado com `willReadFrequently`, que no Chrome deixa o desenho na CPU. A opção só é necessária para o modo de cor Mega Drive e o contador de cores do debug. Padrão: desligado até o Victor comparar os números na máquina dele.
+  - **Oclusão das encostas** (`cliffCull` em `render/scenery.ts`): antes do desenho, uma passada da frente para trás marca as colunas da face e dos flancos que ficam inteiras atrás das encostas mais perto; essas colunas não são desenhadas. Resultado idêntico pixel a pixel. Medido (só o desenho, 426×240, sem placa de vídeo): cascata dos dois lados 12,4 → 3,7 ms; cânion 5,2 → 2,8 ms.
+  - **Horizonte na paleta indexada** (`indexLate` em `render/indexed.ts`): as camadas do horizonte eram redesenhadas a cada troca de paleta, ~40 ms num quadro só (o 1º quadro depois da troca levava ~55 ms). Agora são desenhadas uma vez em cores-chave e só recoloridas; o 1º quadro caiu para ~5 ms. Refeitas só quando muda a resolução, a captura dos sprites ou o lado dia/noite (janelas da cidade). Idêntico pixel a pixel nos 4 horizontes em 6 paletas.
+  - **Ainda pesado:** a seção do BOX (arquibancadas desenhadas polígono a polígono): ~6 ms de média e p95 de ~11 ms em 426×240. Candidata seguinte, depois dos números do Victor.
+  - Observação: com "Mostrar FPS e cores" ligado, o contador de cores lê a tela inteira a cada 30 quadros (um engasgo periódico); a medição desliga isso.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

@@ -11,7 +11,7 @@ import { drawPlayer, hud } from "./hud";
 import { P, toHex } from "./palette";
 import { renderPit } from "./pitScene";
 import { TW, drawSeg, project, rectC } from "./road";
-import { TRAFFIC_W, canopyFill, cliffFill, canopyTop, drawBarriers, drawCables, drawStackCar, drawTunnelSeg, galSlab, galWall, garageFill, overpassBackFill, overpassFill, pylonLegs, rivalFlame, sideWallFill, spr, standFill } from "./scenery";
+import { TRAFFIC_W, canopyFill, cliffCull, cliffCullReset, cliffFill, canopyTop, drawBarriers, drawCables, drawStackCar, drawTunnelSeg, galSlab, galWall, garageFill, overpassBackFill, overpassFill, pylonLegs, rivalFlame, sideWallFill, spr, standFill } from "./scenery";
 import { IMG, R } from "./sprites";
 
 export function render() {
@@ -56,6 +56,20 @@ export function render() {
     maxy = Math.min(maxy, s.p2.screen.y);
   }
   if (ST.dark > 0.5 && ST.brakeOn) drawBrakeGlow();
+  // encostas: da frente para trás, marca o que cada coluna da face mostra (o resto fica atrás das mais perto)
+  cliffCullReset();
+  for (let n = 1; n < DRAW_DIST; n++) {
+    let idx = base.index + n;
+    if (ST.loop) idx %= NS;
+    const s = ST.segs[idx];
+    if (!s) break;
+    if (!s.cliff) continue;
+    const cv = s.cliffVis || (s.cliffVis = [-1, -1]);
+    cv[0] = cv[1] = -1;
+    if (!(s.p1.camera.z > ST.CAM_DEPTH * 0.5) || s.pf !== ST.frameN) continue;
+    if (s.cliff.L) cv[0] = cliffCull(s, -1, s.cliff.L);
+    if (s.cliff.R) cv[1] = cliffCull(s, 1, s.cliff.R);
+  }
   let nearT = null,
     nearC = -1;
   for (let n = DRAW_DIST - 1; n > 0; n--) {
@@ -71,8 +85,9 @@ export function render() {
       if (s.pylon) pylonLegs(s);
       if (s.cab) drawCables(s);
       if (s.cliff) {
-        if (s.cliff.L) cliffFill(s, -1, s.cliff.L);
-        if (s.cliff.R) cliffFill(s, 1, s.cliff.R);
+        const cv = s.cliffVis;
+        if (s.cliff.L) cliffFill(s, -1, s.cliff.L, cv ? cv[0] : -1);
+        if (s.cliff.R) cliffFill(s, 1, s.cliff.R, cv ? cv[1] : -1);
       }
       if (s.wall) {
         if (s.wall.L) sideWallFill(s, -1, s.wall.L);

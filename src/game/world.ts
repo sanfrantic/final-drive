@@ -1,7 +1,7 @@
 // Estado da corrida, tráfego e reinício.
 import type { Car, NitroState } from "../core/types";
 import { ST } from "../core/state";
-import { SEG } from "../core/config";
+import { SEG, gpuCanvas } from "../core/config";
 import { rng } from "../core/util";
 import { tireActive } from "../race/rules";
 import { IMG } from "../render/sprites";
@@ -121,8 +121,9 @@ export function init() {
   ST.H = 216;
   ST.canvas = document.getElementById('screen') as HTMLCanvasElement;
   // ================= Estado =================
+  // o tipo do canvas (CPU ou placa de vídeo) é fixado aqui, na primeira vez que o contexto é criado
   ST.ctx = ST.canvas.getContext('2d', {
-    willReadFrequently: true
+    willReadFrequently: !gpuCanvas()
   })!;
   ST.state = 'menu';
   ST.pos = 0;

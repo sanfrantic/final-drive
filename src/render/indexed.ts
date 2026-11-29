@@ -13,7 +13,10 @@ const slots: Slot[] = [() => ''];      // 0 = transparente
 const keyOf = new Map<number, number>(); // RGB da cor-chave -> slot
 const entries: Entry[] = [];
 const rawSlot = new Map<number, number>();
-export const IDX = { ready: false, slots: 0, entries: 0, pixels: 0, loose: 0 };
+export const IDX = { ready: false, slots: 0, entries: 0, pixels: 0, loose: 0, gen: 0 };
+/** cor-chave de cada cor da paleta e das misturas, da captura atual (reaproveitadas por indexLate) */
+const pKeys: Record<string, string> = {};
+const mixCache = new Map<string, string>();
 
 const keyHex = (n: number) => '#' + (n & 255).toString(16).padStart(2, '0') + (0xa0 | n >> 8).toString(16).padStart(2, '0') + '03';
 function newKey(f: Slot): string {
@@ -27,6 +30,43 @@ const recipe = (c: string): Slot => {
   return s !== undefined ? slots[s] : () => c;
 };
 
+function capMix(a: string, b: string, t: number) {
+  const ck = a + b + t;
+  let k = mixCache.get(ck);
+  if (!k) { const fa = recipe(a), fb = recipe(b); k = newKey(() => mixHex(fa(), fb(), t)); mixCache.set(ck, k); }
+  return k;
+}
+/**
+ * Imagem montada depois da captura (P124: camadas do horizonte): desenhada uma vez em cores-chave e posta na paleta
+ * indexada, então a troca de horário só a recolore (antes o horizonte era redesenhado a cada passo: ~40 ms).
+ * Sem a paleta indexada pronta, desenha direto.
+ */
+export function indexLate<T>(build: () => T, canvases: (r: T) => HTMLCanvasElement[]): T {
+  if (!IDX.ready) return build();
+  const keep = Object.assign({}, P);
+  Object.assign(P, pKeys);
+  CAP.mix = capMix;
+  let r: T;
+  try { r = build(); } finally { CAP.mix = null; Object.assign(P, keep); }
+  const n0 = entries.length;
+  for (const c of canvases(r)) index(c);
+  buildLut();
+  for (let i = n0; i < entries.length; i++) writeEntry(entries[i]);
+  IDX.slots = slots.length;
+  IDX.entries = entries.length;
+  return r;
+}
+/** tira da paleta indexada imagens que não são mais usadas (horizonte trocado) */
+export function unindex(cs: HTMLCanvasElement[]) {
+  const set = new Set(cs);
+  for (let i = entries.length - 1; i >= 0; i--) if (set.has(entries[i].c)) entries.splice(i, 1);
+  IDX.entries = entries.length;
+}
+function writeEntry(e: Entry) {
+  const d = new Uint32Array(e.img.data.buffer), idx = e.idx;
+  for (let i = 0; i < d.length; i++) d[i] = lut[idx[i]];
+  e.c.getContext('2d')!.putImageData(e.img, 0, 0);
+}
 /** Esquece a captura (para refazer os sprites, por exemplo ao trocar o idioma dos pórticos). */
 export function resetIndex() {
   slots.length = 1;
@@ -34,20 +74,16 @@ export function resetIndex() {
   rawSlot.clear();
   entries.length = 0;
   sheetDone = false;
-  Object.assign(IDX, { ready: false, slots: 0, entries: 0, pixels: 0, loose: 0 });
+  mixCache.clear();
+  for (const k in pKeys) delete pKeys[k];
+  Object.assign(IDX, { ready: false, slots: 0, entries: 0, pixels: 0, loose: 0, gen: IDX.gen + 1 });
 }
 /** Desenha todos os sprites com cores-chave e guarda cada um como lista de slots. Roda no início e ao trocar o idioma. */
 export function captureSprites() {
   const keep = Object.assign({}, P), sheet = SHEET.obj;
   SHEET.obj = null; // a arte da folha entra à parte (captureSheet)
-  for (const k in P) { const kk = k; P[k] = newKey(() => P[kk]); }
-  const mixCache = new Map<string, string>(); // a mesma mistura vira o mesmo slot
-  CAP.mix = (a, b, t) => {
-    const ck = a + b + t;
-    let k = mixCache.get(ck);
-    if (!k) { const fa = recipe(a), fb = recipe(b); k = newKey(() => mixHex(fa(), fb(), t)); mixCache.set(ck, k); }
-    return k;
-  };
+  for (const k in P) { const kk = k; P[k] = pKeys[k] = newKey(() => P[kk]); }
+  CAP.mix = capMix; // a mesma mistura vira o mesmo slot
   CAP.dyn = f => newKey(f);
   try {
     const gen = spriteStages(IMG);
@@ -133,11 +169,7 @@ function buildLut() {
 export function recolorSprites() {
   if (!IDX.ready) return;
   buildLut();
-  for (const e of entries) {
-    const d = new Uint32Array(e.img.data.buffer), idx = e.idx;
-    for (let i = 0; i < d.length; i++) d[i] = lut[idx[i]];
-    e.c.getContext('2d')!.putImageData(e.img, 0, 0);
-  }
+  for (const e of entries) writeEntry(e);
   // níveis reduzidos da torcida saem da textura já recolorida
   IMG.crowdMip = crowdMips(IMG.crowdTex);
 }
