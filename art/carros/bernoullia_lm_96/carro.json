@@ -1,0 +1,132 @@
+{
+  "nome": "Bernoullia LM Coupe",
+  "id": "bernoullia_lm_96",
+  "largura": 96,
+  "altura": 48,
+  "fatias": 15,
+  "ordem": "células de 96x48 lado a lado: 0 = traseira ... 14 = bico; a última célula são os pneus vistos de trás",
+  "rodaTraseira": 3,
+  "rodaDianteira": 11,
+  "cores": {
+    "S": {
+      "papel": "carroceria reflexo",
+      "rgb": [
+        200,
+        232,
+        252
+      ]
+    },
+    "A": {
+      "papel": "carroceria clara",
+      "rgb": [
+        120,
+        190,
+        240
+      ]
+    },
+    "B": {
+      "papel": "carroceria",
+      "rgb": [
+        40,
+        128,
+        196
+      ]
+    },
+    "C": {
+      "papel": "carroceria escura",
+      "rgb": [
+        20,
+        70,
+        120
+      ]
+    },
+    "O": {
+      "papel": "carroceria sombra",
+      "rgb": [
+        10,
+        36,
+        66
+      ]
+    },
+    "D": {
+      "papel": "detalhe claro",
+      "rgb": [
+        236,
+        236,
+        236
+      ]
+    },
+    "E": {
+      "papel": "detalhe escuro",
+      "rgb": [
+        150,
+        150,
+        160
+      ]
+    },
+    "k": {
+      "papel": "preto",
+      "rgb": [
+        16,
+        16,
+        24
+      ]
+    },
+    "d": {
+      "papel": "cinza escuro",
+      "rgb": [
+        38,
+        38,
+        58
+      ]
+    },
+    "g": {
+      "papel": "vidro escuro",
+      "rgb": [
+        76,
+        156,
+        200
+      ]
+    },
+    "G": {
+      "papel": "vidro claro",
+      "rgb": [
+        134,
+        212,
+        244
+      ]
+    },
+    "w": {
+      "papel": "branco (farol)",
+      "rgb": [
+        240,
+        240,
+        240
+      ]
+    },
+    "r": {
+      "papel": "cromado",
+      "rgb": [
+        140,
+        140,
+        150
+      ]
+    },
+    "t": {
+      "papel": "lanterna",
+      "rgb": [
+        255,
+        90,
+        60
+      ]
+    },
+    "T": {
+      "papel": "lanterna acesa",
+      "rgb": [
+        255,
+        200,
+        180
+      ]
+    }
+  }
+}

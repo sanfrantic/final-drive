@@ -12,6 +12,7 @@ import { text, textW } from "./font";
 import { P } from "./palette";
 import { drawParts } from "./render";
 import { IMG, R, SLICES, WHEEL_F, WHEEL_R } from "./sprites";
+import { curModel, sliceStep } from "./carModels";
 import { gpHud } from "../ui/gpScreens";
 import { playerName } from "../ui/profile";
 
@@ -23,12 +24,25 @@ export function drawPlayer() {
   const sx = ST.shake > 0 ? Math.floor(ST.tGlobal * 40) % 2 ? 1 : -1 : 0;
   const vib = ST.cfg.vibe && ST.speed > ST.MAX_SPEED * 0.8 && ST.state !== 'paused' ? Math.floor(ST.tGlobal * (nitro.active ? 45 : 30)) % 2 * (nitro.active ? 2 : 1) : 0;
   if (ST.cfg.stack) img = IMG.player;
-  const px = Math.round(ST.W / 2 - img.w / 2) + sx,
-    wy = ST.H - 32 - Math.round(ST.H * 0.03) - bounce;
+  // carro em fatias com modelo (pode ser maior que 64x32): mesma base de tela, centralizado
+  const m = ST.cfg.stack ? curModel() : null,
+    cw = m ? m.w : img.w,
+    ch = m ? m.h : 32;
+  const px = Math.round(ST.W / 2 - cw / 2) + sx,
+    wy = ST.H - ch - Math.round(ST.H * 0.03) - bounce;
   const bx = px + Math.round(ST.roll),
     by = wy + Math.round(ST.susp) - vib,
     cx = Math.round(ST.W / 2 - 32) + sx + Math.round(ST.roll);
-  if (ST.cfg.stack) {
+  if (m && IMG.carShadow) {
+    const st = sliceStep(m), n = IMG.slices.length, yp = ST.yawV * st.side, dyp = st.up;
+    // sombra em xadrez no asfalto, centrada no meio do carro (sem suspensão)
+    ST.ctx.drawImage(IMG.carShadow, px - 2 + Math.round(yp * (n - 1) / 2), wy + ch - IMG.carShadow.height + 1 + Math.round(-dyp * (n - 1) / 2));
+    for (let i = n - 1; i >= 0; i--) {
+      if (i === m.wheelF) ST.ctx.drawImage(IMG.wheelSlice, px + Math.round(yp * i + ST.steer * 2 * st.k), wy + Math.round(-dyp * i));
+      if (i === m.wheelR) ST.ctx.drawImage(IMG.wheelSlice, px + Math.round(yp * i), wy + Math.round(-dyp * i));
+      ST.ctx.drawImage(IMG.slices[i], bx + Math.round(yp * i), by + Math.round(-dyp * i + ST.pitchV * i * st.k));
+    }
+  } else if (ST.cfg.stack) {
     const yp = ST.yawV * 1.7,
       dyp = 0.55;
     // sombra no chão sob o carro inteiro: uma faixa por fatia, sem suspensão (fica no asfalto)
@@ -50,21 +64,26 @@ export function drawPlayer() {
   }
   if (ST.brakeOn) {
     const ox = bx + Math.round((img.w - 64) / 2);
-    for (const lx of [4, 48]) {
+    // modelo em fatias: acende os pixels das próprias lanternas
+    if (m && IMG.brakeLit) ST.ctx.drawImage(IMG.brakeLit, bx, by);
+    else for (const lx of [4, 48]) {
       R(ST.ctx, '#ff2a1a', ox + lx, by + 15, 12, 6);
       R(ST.ctx, '#ff7860', ox + lx + 1, by + 16, 10, 4);
       R(ST.ctx, '#fff0d8', ox + lx + 2, by + 17, 4, 1);
     }
   }
+  // efeitos (fumaça, faíscas) usam um quadro de 64x32 centrado e apoiado no chão
   ST.lastPX = Math.round(ST.W / 2 - 32) + sx;
-  ST.lastPY = wy;
+  ST.lastPY = wy + ch - 32;
   const py = by;
   ST.lastBX = bx;
   ST.lastBY = by;
   // nitro: o fogo sai para trás, em direção à câmera — miolo na boca do escapamento + labaredas que crescem ao se aproximar
   if (nitro.active) {
-    for (const ex of [bx + 21, bx + 42]) {
-      const ey = by + 24,
+    const exs = m && m.exhaust.length ? m.exhaust : [[21, 24], [42, 24]];
+    for (const [exo, eyo] of exs) {
+      const ex = bx + exo,
+        ey = by + eyo,
         j = Math.random() < 0.5 ? 1 : 0;
       R(ST.ctx, '#ff7a20', ex - 3 - j, ey - 1, 6 + 2 * j, 4 + j);
       R(ST.ctx, '#ffd040', ex - 2, ey - 1, 4, 3 + j);

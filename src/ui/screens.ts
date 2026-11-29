@@ -1,4 +1,6 @@
 // Menus, pausa, ajustes, painel de testes e escala da tela.
+import { carChoice, setCarChoice } from "../render/carModels";
+import { rebuildSprites } from "../render/indexed";
 import { U, setUnits } from "../core/units";
 import { applyTuning, resetTuning, tuningChanged, tuningText } from "../core/tuning";
 import type { GameMode, SpriteDef, TimeOfDay } from "../core/types";
@@ -348,6 +350,12 @@ export function init() {
   };
   $('fxStack').onchange = e => {
     ST.cfg.stack = field(e).checked;
+  };
+  $('sCarModel').value = carChoice();
+  $('sCarModel').onchange = e => {
+    setCarChoice(field(e).value);
+    rebuildSprites();
+    field(e).blur();
   };
   $('fxTire').onchange = e => {
     ST.cfg.tireFx = field(e).checked;

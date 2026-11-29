@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 100.2** (28/11/2026)
+Última versão: **Protótipo 103** (28/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -39,6 +39,52 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   2. Se ainda houver engasgos: levar a paleta indexada também ao fundo (céu, montanhas) e descartar os segmentos do infinito que já ficaram para trás.
   3. Rust/WebAssembly só para o desenho, se as medições indicarem.
 
+## Guia de estilo e carro maior (P102)
+- **Guia de estilo visual (doc privado, aprovado pelo Victor "a princípio"):** https://claude.ai/artifact/T13bgeZUAAvJDdXD72w8RC — direção 16-bit "realista" de Top Gear 2/3000 e Lotus II RECS: volume por tons e sem contorno, céu quase liso, poucas nuvens com volume, quatro planos de profundidade com perspectiva atmosférica, objetos sombreados, regras de dither e paleta.
+- **Contorno preto retirado (pedido do Victor):** ficou exagerado; os carros do Top Gear não têm contorno. No lugar, escurecimento de borda: o pixel da beirada lateral e de baixo de cada fatia fica um tom abaixo (nos tamanhos maiores, os reflexos do segundo pixel também).
+- **Três tamanhos para comparar (escolha do Victor: 80×40 e 96×48; 128×64 descartado):** em Ajustes → "Desenho do carro (corrida)": Bernoullia 64×32 (10 fatias), 80×40 (12 fatias) e 96×48 (15 fatias), além do clássico. Cada tamanho tem a sua pasta em `art/carros/` (`bernoullia_lm`, `bernoullia_lm_80`, `bernoullia_lm_96`).
+  - O empilhamento mantém a mesma profundidade total em qualquer tamanho (`sliceStep` em `render/carModels.ts`).
+  - Os oponentes usam o mesmo tamanho na pista, na mesma proporção do carro do jogador (só no desenho; a colisão não mudou).
+  - O fogo do nitro sai dos escapamentos do modelo (`exhaust`, calculado pelo `npm run carros`).
+- **Sombra em xadrez** sob o carro (jogador e oponentes), no lugar da sombra sólida.
+- **P102.1, tamanho escolhido: 80×40 (Victor):** o Bernoullia LM Coupe agora é 80×40 com 12 fatias, no id `bernoullia_lm`. Os testes de 64×32 e 96×48 saíram do jogo (o Victor apaga as pastas `art/carros/bernoullia_lm_80`, `art/carros/bernoullia_lm_96` e os arquivos `src/data/cars/bernoullia_lm_80.ts` e `_96.ts`).
+  - **Mundo 25% maior, para combinar com o carro (pedido do Victor):** a câmera desceu de 1000 para 800 (`CAM_H` em `core/config.ts`). Pista, objetos, muros, relevo e oponentes aparecem 25% maiores, na escala do carro de 80 px; a física e a colisão não mudam (oponentes no difícil: Victory Bay 34,5 s; Oito 33,6 s).
+  - **Nitro alinhado (relato do Victor):** as labaredas (partículas) ainda saíam das posições do carro antigo de 64 px; agora saem dos escapamentos do modelo, como o miolo do fogo.
+- **P103, ponto B: modelo guia v2, mais anguloso:**
+  - ombros mais marcados (vinco da cintura) e laterais retas embaixo;
+  - alargamentos dos para-lamas com platô e borda viva, como os para-lamas aparafusados dos GT;
+  - cabine, traseira, bico e arcos das rodas com cantos mais vivos;
+  - lábio na tampa traseira (ducktail);
+  - vincos de painel (porta, tampa traseira e capô) como material próprio; nas fatias viram a letra `L` (vinco), um tom abaixo da sombra.
+  - Folha de vistas, `.glb`, fatias 80×40 e o visualizador 3D atualizados.
+- **Pendente:** céu e nuvens no estilo do guia; depois, objetos de pista.
+
+## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
+- **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.
+- **O carro:** Bernoullia LM Coupe (Bernoullia é a montadora). Cupê esportivo inspirado no Alpine A110 e no conceito GTA, no Alfa Romeo 4C, no Mole 001 e um pouco no Peugeot RCZ, preparado como GT3 ou JGTC/Super GT da era JAF-GT (antes do Class 1).
+- **Caminho escolhido pelo Victor:** os dois. Modelo 3D com fatias guia e uma primeira versão das fatias já no jogo, para comparar.
+- **Modelo guia v1:**
+  - forma descrita por funções em Python (`tools/carro3d/`, com LEIA.md);
+  - medidas: 4,45 m de carroceria (4,72 m com asa e splitter), 1,99 m de largura, teto a 1,19 m, asa a 1,37 m, entre-eixos 2,45 m;
+  - elementos: para-lamas alargados com picos acima do capô, cabine em bolha, faróis ovais inclinados, entradas de ar grandes, splitter, saias, difusor, lanternas ovais horizontais, dois escapamentos, asa pescoço de cisne, faixas duplas na cor de detalhe;
+  - arquivos em `art/carros/bernoullia_lm/guia/`: `.glb`, folha de vistas, fatias ampliadas com grade e paleta-chave;
+  - visualizador 3D (página privada): https://claude.ai/artifact/MgR5GdMvyZprenZ4CXmc6G — gira, troca de câmera (inclusive a do jogo) e de cores.
+- **Fatias no jogo:**
+  - mesmo formato do carro antigo: 10 fatias de 64×32 vistas de trás e a fatia dos pneus, que agora ficam atrás das fatias 2 e 7;
+  - altura achatada para 74% (estilo do jogo), para a asa caber nos 32 px;
+  - cada pixel é uma letra (carroceria clara/normal/escura, detalhe claro/escuro, preto, cinza, vidro, farol, cromado, lanterna). A carroceria e o detalhe viram as cores de cada carro, então os oponentes usam o mesmo desenho com as cores deles; o tráfego civil continua com o desenho antigo;
+  - as luzes de freio acendem sobre as lanternas do modelo.
+- **Fluxo de arte:** o Victor redesenha `art/carros/bernoullia_lm/fatias.png` com as cores-chave e roda `npm run carros` (`tools/car-sheet.mjs`), que gera `src/data/cars/bernoullia_lm.ts`.
+- **Ajustes:** "Desenho do carro (corrida)" alterna entre o Bernoullia LM Coupe (padrão) e o clássico. Fica salvo em `finaldrive.carModel`.
+- **Ainda não muda:** o modelo da tela de acerto (`render/car3d.ts`) continua o antigo.
+- **P101.1, acabamento estilo Top Gear 3000 (ponto A, pedido do Victor):** referência: a traseira do carro roxo do Top Gear 3000, com linhas, sombras e reflexos bem definidos.
+  - **Contorno preto de 1 px** em volta do carro inteiro, em qualquer ângulo: as silhuetas das fatias são desenhadas em preto 1 px para os lados e para cima, por baixo do carro. Vale para o jogador e os oponentes (de perto).
+  - **5 tons na carroceria:** reflexo (quase branco, nas bordas que espelham a luz para a câmera, como a borda da tampa traseira), claro, normal, escuro e sombra (superfícies voltadas para baixo). Letras novas `S` e `O` na paleta-chave.
+  - **Linhas internas:** preto entre a carroceria e as outras partes da traseira (lanternas, difusor, escapamentos) e acima e abaixo dos vidros.
+  - **Traseira:** lanternas mais altas e em barras (vermelho, linha preta, vermelho); sombra preta sob o para-choque; difusor em xadrez.
+  - **Freio:** acende os próprios pixels das lanternas, em vez de um retângulo.
+  - **Pendente:** o Victor avaliar e editar; depois, ponto B (modelo mais anguloso) e ponto C (fatias maiores, se precisar).
+
 ## Etapa 2 do roteiro: potência, gravidade e peso (P100, baseline aprovado pelo Victor)
 - **Curva de potência (`tuning.json > potencia`):**
   - pontos [velocidade, força]: [0; 0,32], [0,1; 0,62], [0,3; 1], [0,55; 0,95], [0,8; 0,62], [1; 0,36]. Antes era uma reta de 1 (parado) a 0,4 (na máxima).
@@ -71,6 +117,9 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Gravidade gradual:** nova chave `gravidade.resposta` (0,8 s). A inclinação "sentida" pelo carro (jogador e oponentes) se aproxima da real nesse tempo, então a perda e o ganho entram aos poucos. `kmhPorPorcento` subiu para 4,5 para a subida continuar pesando.
   - **Medido:** subida de 16%, de 333 para ~300 km/h em ~2,5 s; descida de volta a 353 em ~2 s. Oponentes no difícil: Nuuvem 34,1 s; Oito 33,9 s.
   - **Vácuo (`fisica`):** alcance `vacLen` 14 → 40 segmentos (~54 m); força total até 35% do alcance (`vacCheio`) e depois enfraquece até o fim; desalinhamento aceito 0,4 → 0,5 (`vacLargura`); entra em ~1,7 s (`vacSubida` 0,6/s) e sai em ~0,8 s (`vacQueda` 1,2/s). Antes entrava em 0,5 s e só funcionava colado. O ganho (`vac`, +8%) não mudou. O controle de alcance em Ajustes vai até 80.
+- **P101.2, correção urgente (relato do Victor):** parado numa subida, o carro não saía do lugar sem nitro. Na arrancada o motor tem só 32% da força (curva de potência), e a gravidade de uma rampa de 16% (72 km/h por segundo) era maior que isso.
+  - **Correção (`gravidade.arrancada`, 0,4):** em baixa velocidade numa subida, o carro sempre mantém pelo menos 40% da aceleração que teria no plano. Vale até 20% da velocidade máxima e some aos poucos até 40%, então a perda de velocidade nas subidas em alta continua igual. Mesma regra para os oponentes.
+  - **Medido na rampa de 16%, saindo parado:** 14, 35, 62 e 92 km/h em 1, 2, 3 e 4 s (no plano: 47, 130, 219 e 284).
 - **Pendente:** recalibração pelo Victor (oponentes e folga do infinito).
 
 ## Etapa 1 do roteiro (P99)

@@ -9,7 +9,8 @@ export const STEP = 1 / 60;
 export const SEG = 200;
 export const LANES = 3;
 export const ROAD_W = 1100;
-export const CAM_H = 1000;
+/** Altura da câmera. 800 (era 1000): o mundo aparece 25% maior, na escala do carro de 80x40 (antes 64x32). */
+export const CAM_H = 800;
 export const DRAW_DIST = 260;
 export const CENTRIFUGAL = 0.3;
 export const KMH_BASE = 290;

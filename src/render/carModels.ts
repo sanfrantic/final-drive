@@ -1,0 +1,119 @@
+// Carros desenhados em fatias (art/carros/<id>/fatias.png, convertidos por "npm run carros").
+// Cada pixel é uma letra: as letras da carroceria e do detalhe viram as cores de cada carro; as outras são cores fixas.
+import { P, mixHex } from "./palette";
+import { BERNOULLIA_LM } from "../data/cars/bernoullia_lm";
+
+export interface CarModel {
+  id: string;
+  name: string;
+  w: number;
+  h: number;
+  /** índice da fatia que tem os pneus traseiros / dianteiros logo atrás */
+  wheelR: number;
+  wheelF: number;
+  /** luzes de freio na fatia traseira: [x, y, largura, altura] */
+  brake: number[][];
+  /** bocas do escapamento na fatia traseira: [x, y] */
+  exhaust: number[][];
+  slices: string[][];
+  wheels: string[];
+}
+
+export const CAR_MODELS: Record<string, CarModel> = { bernoullia_lm: BERNOULLIA_LM };
+/** 'classico' = o carro desenhado por código (o antigo) */
+export const CAR_CHOICES = ['bernoullia_lm', 'classico'];
+const KEY = 'finaldrive.carModel';
+let choice = 'bernoullia_lm';
+try { const s = localStorage.getItem(KEY); if (s && CAR_CHOICES.includes(s)) choice = s; } catch (_) { /* sem armazenamento */ }
+export const carChoice = () => choice;
+export function setCarChoice(id: string) {
+  choice = CAR_CHOICES.includes(id) ? id : 'bernoullia_lm';
+  try { localStorage.setItem(KEY, choice); } catch (_) { /* sem armazenamento */ }
+}
+/** Modelo em uso (null = carro antigo). */
+export const curModel = (): CarModel | null => CAR_MODELS[choice] || null;
+
+/** Cor de cada letra. c1/c2/hl: carroceria (meio, escura, clara; S = reflexo, O = sombra, misturas delas); w1/w2: detalhe (claro, escuro). */
+function colorOf(ch: string, c1: string, c2: string, hl: string, w1: string, w2: string): string | null {
+  switch (ch) {
+    case 'S': return mixHex(hl, '#ffffff', 0.55);
+    case 'A': return hl;
+    case 'B': return c1;
+    case 'C': return c2;
+    case 'O': return mixHex(c2, P.black, 0.45);
+    case 'L': return mixHex(c2, P.black, 0.62);
+    case 'D': return w1;
+    case 'E': return w2;
+    case 'k': return P.black;
+    case 'd': return P.dark;
+    case 'g': return P.glassD;
+    case 'G': return P.glass;
+    case 'w': return P.white;
+    case 'r': return P.rock;
+    case 't': return P.tail;
+    case 'T': return P.tailL;
+    default: return null;
+  }
+}
+function mk(w: number, h: number, fn: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d')!;
+  g.imageSmoothingEnabled = false;
+  fn(g);
+  return c;
+}
+function paint(rows: string[], w: number, h: number, c1: string, c2: string, hl: string, w1: string, w2: string) {
+  return mk(w, h, g => {
+    rows.forEach((row, y) => {
+      // junta pixels vizinhos da mesma letra num retângulo só
+      let x = 0;
+      while (x < row.length) {
+        const ch = row[x];
+        let e = x + 1;
+        while (e < row.length && row[e] === ch) e++;
+        const col = colorOf(ch, c1, c2, hl, w1, w2);
+        if (col) { g.fillStyle = col; g.fillRect(x, y, e - x, 1); }
+        x = e;
+      }
+    });
+  });
+}
+export function modelSlices(m: CarModel, c1: string, c2: string, hl: string, w1: string, w2: string) {
+  return m.slices.map(s => paint(s, m.w, m.h, c1, c2, hl, w1, w2));
+}
+export const modelWheels = (m: CarModel) => paint(m.wheels, m.w, m.h, P.black, P.black, P.black, P.black, P.black);
+/**
+ * Deslocamento por fatia ao empilhar, em pixels do sprite: o carro de 64 px usa 0,55 px para cima e 1,7 px de lado
+ * por unidade de guinada, em 10 fatias; tamanhos maiores e mais fatias mantêm a mesma profundidade total, em escala.
+ */
+export function sliceStep(m: CarModel) {
+  const k = (m.w / 64) * 9 / Math.max(1, m.slices.length - 1);
+  return { up: 0.55 * k, side: 1.7 * k, k };
+}
+/** Sombra no chão em xadrez (50%), uma elipse um pouco mais larga que o carro. */
+export function modelShadow(m: CarModel) {
+  const w = m.w + 4, h = Math.max(4, Math.round(m.h / 8));
+  return mk(w, h, g => {
+    g.fillStyle = P.black;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = (x + 0.5 - w / 2) / (w / 2), v = (y + 0.5 - h / 2) / (h / 2);
+      if ((x + y) % 2 === 0 && u * u + v * v < 1) g.fillRect(x, y, 1, 1);
+    }
+  });
+}
+/** Lanternas acesas (freio): só os pixels de lanterna da fatia traseira, em vermelho vivo com brilho na linha de cima. */
+export function modelBrake(m: CarModel) {
+  return mk(m.w, m.h, g => {
+    const rows = m.slices[0];
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] !== 't' && row[x] !== 'T') continue;
+        const top = y === 0 || (rows[y - 1][x] !== 't' && rows[y - 1][x] !== 'T');
+        g.fillStyle = top ? '#ffb4a0' : '#ff8466';
+        g.fillRect(x, y, 1, 1);
+      }
+    });
+  });
+}

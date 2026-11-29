@@ -6,6 +6,7 @@ import { clamp, rng } from "../core/util";
 import { drawStr, text, textW } from "./font";
 import { CAP, P, mixHex, setPalette } from "./palette";
 import { captureSheet, captureSprites, recolorSprites } from "./indexed";
+import { curModel, modelBrake, modelShadow, modelSlices, modelWheels } from "./carModels";
 
 // ================= Sprites provisórios (desenhados por código) =================
 export const hashN = (a: number, b: number) => ((Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) >>> 0) % 1000 / 1000;
@@ -140,6 +141,12 @@ export interface ImageBank {
   /** fatias do carro do jogador (de trás para a frente) */
   slices: Canvas[];
   wheelSlice: Canvas;
+  /** pneus do carro antigo (tráfego civil) */
+  wheelClassic: Canvas;
+  /** sombra em xadrez do carro em fatias (null no carro clássico) */
+  carShadow: Canvas | null;
+  /** lanternas acesas do carro em fatias */
+  brakeLit: Canvas | null;
   /** [cor][fatia] */
   trafficSlices: Canvas[][];
   rivalSlices: Canvas[][];
@@ -253,10 +260,14 @@ export function signImg(label: string) {
 // cada vez mais à frente (cabine, capô, bico). Desenhadas de trás para a frente com pequenos deslocamentos, as bordas
 // das fatias formam a lateral e o teto do carro quando ele gira (guinada) ou inclina.
 export const SLICES = 10;
+/** carro antigo: fatias com os pneus traseiros/dianteiros logo atrás (os modelos trazem os seus) */
 export const WHEEL_R = 1;
 export const WHEEL_F = 7;
 export const RIVAL_N = 10;
 export function carSlices(c1: string, c2: string, hl: string, spoiler = true, w1 = c1, w2 = c2) {
+  // carros de corrida (com aerofólio) usam o modelo escolhido em Ajustes; o tráfego civil continua com o desenho antigo
+  const m = curModel();
+  if (spoiler && m) return modelSlices(m, c1, c2, hl, w1, w2);
   const out = [carBody(c1, c2, 0, spoiler, w1, w2)];
   for (let i = 1; i < SLICES; i++) out.push(mk(64, 32, g => {
     const taper = i >= 8 ? (i - 7) * 2 : 0,
@@ -292,7 +303,10 @@ export function carSlices(c1: string, c2: string, hl: string, spoiler = true, w1
   }));
   return out;
 }
-export function wheelSlice() {
+/** Pneus do carro em fatias: os do modelo escolhido, ou os antigos (classic = sempre os antigos, para o tráfego). */
+export function wheelSlice(classic = false) {
+  const m = classic ? null : curModel();
+  if (m) return modelWheels(m);
   return mk(64, 32, g => {
     for (const x of [3, 49]) {
       R(g, P.black, x, 20, 12, 10);
@@ -621,6 +635,12 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
   out.driftR = driftParts(1);
   out.slices = carSlices(P.carC, P.carCD, P.carCL, true, P.carS, P.carSD);
   out.wheelSlice = wheelSlice();
+  out.wheelClassic = wheelSlice(true);
+  {
+    const m = curModel();
+    out.carShadow = m ? modelShadow(m) : null;
+    out.brakeLit = m ? modelBrake(m) : null;
+  }
   yield;
   out.trafficSlices = [[P.red, P.redD], [P.yel, P.yelD], [P.blu, P.bluD], [P.grn, P.grnD]].map(([a, b]) => carSlices(a, b, mixHex(a, '#ffffff', 0.35), false));
   yield;

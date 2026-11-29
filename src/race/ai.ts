@@ -1,5 +1,5 @@
 // Oponentes: traçado, frenagem, ultrapassagem, nitro, box, colisões e classificação.
-import { easeSlope, gravAcc, powerAt, slopePct, weightK } from "../game/power";
+import { climbG, easeSlope, gravAcc, powerAt, slopePct, weightK } from "../game/power";
 import { T } from "../core/tuning";
 import { t } from "../core/i18n";
 import type { GpState, Rival, Standing, TimeOfDay } from "../core/types";
@@ -531,8 +531,9 @@ export function updateRacers(dt: number) {
     }
     // gravidade: a mesma regra do jogador (subindo perde; descendo ganha, até um pouco acima do teto)
     c.gs = easeSlope(c.gs || 0, c.pit ? 0 : slopePct(seg), dt);
-    if (!c.pit && c.speed > 0) {
-      const g = gravAcc(c.gs);
+    const engAI = ST.ACCEL_NEW * powerAt(c.speed / ST.MAX_SPEED) * WK.acc * c.accK;
+    if (!c.pit && (c.speed > 0 || engAI > 0)) {
+      const g = climbG(gravAcc(c.gs), engAI, c.speed / ST.MAX_SPEED);
       if (g < 0) c.speed = Math.max(0, c.speed + g * dt);else {
         const hi = top * ef * ST.MAX_SPEED * (1 + WK.down);
         if (c.speed < hi) c.speed = Math.min(hi, c.speed + g * dt);

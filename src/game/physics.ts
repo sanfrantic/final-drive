@@ -1,4 +1,5 @@
 // Física do carro e colisões com o cenário.
+import { curModel } from "../render/carModels";
 import { t } from "../core/i18n";
 import { SIDES, type Segment, type SpriteInst } from "../core/types";
 import { SEA_OFF } from "../render/road";
@@ -13,7 +14,7 @@ import { input } from "../input/input";
 import { testTrack } from "../modes/testTrack";
 import { fuelActive, fuelDurNow, tireActive, tireDurNow } from "../race/rules";
 import { curK } from "./setup";
-import { PSLOPE, easeSlope, gravAcc, powerAt, slopePct, weightK } from "./power";
+import { PSLOPE, climbG, easeSlope, gravAcc, powerAt, slopePct, weightK } from "./power";
 import { isPractice } from "./pit";
 import { spawnGrass, spawnSmoke, spawnSparks } from "../render/render";
 import { WALL_GAP } from "../render/road";
@@ -84,6 +85,8 @@ export function update(dt: number) {
   const K = curK(), // acerto do carro (game/setup.ts)
     W = weightK(); // peso (game/power.ts)
   const capN = ST.MAX_SPEED * K.top * (1 + ST.phys.vac * ST.draft);
+  /** aceleração do motor neste quadro (0 sem acelerador): a subida nunca tira mais que parte dela em baixa velocidade */
+  let engNow = 0;
   if (ST.loop) {
     const np = ST.pos + dt * ST.speed;
     if (np >= ST.trackLength && drive && ST.mode === 'test') {
@@ -164,7 +167,8 @@ export function update(dt: number) {
     };
     if (drive && inp.brake) ST.speed += ST.BRAKE_NEW * (0.7 + 0.3 * tg) * dt;else if (drive && inp.gas) {
       // curva de potência (tuning.json > potencia)
-      if (ST.speed < capN) ST.speed = Math.min(capN, ST.speed + ST.ACCEL_NEW * K.acc * W.acc * powerAt(sp) * dt);
+      engNow = ST.ACCEL_NEW * K.acc * W.acc * powerAt(sp);
+      if (ST.speed < capN) ST.speed = Math.min(capN, ST.speed + engNow * dt);
     } else ST.speed += (ST.state === 'finished' ? ST.LIFT_NEW * 0.5 : ST.LIFT_NEW) * dt;
     // depois da chegada o carro segue sozinho pela pista, sem centrífuga, voltando aos poucos para o meio
     if (ST.state === 'finished' || ST.state === 'results') {
@@ -175,8 +179,8 @@ export function update(dt: number) {
   }
   // gravidade (tuning.json > gravidade): subindo perde velocidade; descendo ganha e pode passar um pouco da máxima
   PSLOPE.v = easeSlope(PSLOPE.v, ST.state === 'pit' ? 0 : slopePct(pSeg), dt);
-  if (ST.state !== 'pit' && ST.speed > 0) {
-    const g = gravAcc(PSLOPE.v);
+  if (ST.state !== 'pit' && (ST.speed > 0 || engNow > 0)) {
+    const g = climbG(gravAcc(PSLOPE.v), engNow, ST.speed / ST.MAX_SPEED);
     if (g < 0) ST.speed = Math.max(0, ST.speed + g * dt);else {
       const hi = capN * (1 + W.down);
       if (ST.speed < hi) ST.speed = Math.min(hi, ST.speed + g * dt);
@@ -482,11 +486,15 @@ export function update(dt: number) {
     ST.lastGas = drive && inp.gas;
     ST.brakeOn = drive && inp.brake;
   }
-  if (nitro.active) for (const ex of [21, 42]) for (let n = 0; n < 3; n++) ST.parts.push({
+  // fogo do nitro: das bocas do escapamento do desenho em uso (modelo em fatias) ou do carro antigo
+  const mdl = ST.cfg.stack ? curModel() : null,
+    exs = mdl && mdl.exhaust.length ? mdl.exhaust : [[21, 24], [42, 24]],
+    half = mdl ? mdl.w / 2 : 32;
+  if (nitro.active) for (const [ex, ey] of exs) for (let n = 0; n < 3; n++) ST.parts.push({
     t: 'flame',
     x: ST.lastBX + ex + (Math.random() - 0.5) * 2,
-    y: ST.lastBY + 25,
-    vx: (Math.random() - 0.5) * 34 + (ex < 32 ? -7 : 7),
+    y: ST.lastBY + ey + 1,
+    vx: (Math.random() - 0.5) * 34 + (ex < half ? -7 : 7),
     vy: 16 + Math.random() * 30,
     life: 0.12 + Math.random() * 0.1,
     max: 0.22,

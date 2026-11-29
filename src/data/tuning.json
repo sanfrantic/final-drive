@@ -7,7 +7,7 @@
     "acerto": "Efeito de cada passo (-2 a +2) da tela de acerto. downVelocidade: perda de velocidade máxima por passo de downforce; downCentrifuga: redução da força centrífuga; downVolante: ganho na força do volante. combAceleracao, combVelocidade: ganhos por passo do mapa forte; combConsumoMais/combConsumoMenos: consumo a mais (mapa forte) e a menos (econômico) por passo. nitroForca: ganho de força por passo; nitroDuracao: perda de duração por passo.",
     "infinito": "Modo infinito. trecho: tamanho de cada trecho (segmentos, ~1,34 m cada). nivelMaximo: checkpoint em que a dificuldade para de subir. horarioCheckpoints: checkpoints para um ciclo de horário. folgaInicio/folgaFim: tempo dado em cada trecho sobre o tempo de referência, no começo e no nível máximo. arrancada: segundos a mais no 1º trecho. trafegoInicial, trafegoPorCheckpoint, trafegoMaximo: carros civis. trafegoVelMin/trafegoVelMax: velocidade dos civis (fração da máxima).",
     "potencia": "Curva de potência do motor (jogador e oponentes): pontos [velocidade, força]. Velocidade: 0 = parado, 1 = máxima. Força: 1 = a força cheia de antes (a curva antiga ia de 1 parado a 0,4 na máxima). Entre os pontos a força é interpolada em linha reta.",
-    "gravidade": "Subidas e descidas (jogador e oponentes). kmhPorPorcento: quanto a velocidade muda por segundo a cada 1% de inclinação da pista (4,5 = numa rampa de 16% a gravidade tira 72 km/h por segundo, menos o que o motor compensa). resposta: tempo em segundos para o efeito chegar ao total depois que a inclinação muda (maior = perda e ganho mais graduais). descidaExtra: quanto o carro pode passar da velocidade máxima embalado numa descida (0,06 = +6%); depois o excesso some aos poucos, como depois do nitro.",
+    "gravidade": "Subidas e descidas (jogador e oponentes). kmhPorPorcento: quanto a velocidade muda por segundo a cada 1% de inclinação da pista (4,5 = numa rampa de 16% a gravidade tira 72 km/h por segundo, menos o que o motor compensa). resposta: tempo em segundos para o efeito chegar ao total depois que a inclinação muda (maior = perda e ganho mais graduais). arrancada: em baixa velocidade numa subida, a parte da aceleração do plano que o carro sempre mantém (0,4 = acelera no mínimo 40% do que aceleraria no plano; nunca fica preso). Vale até ~20% da velocidade máxima e some aos poucos até ~40%. descidaExtra: quanto o carro pode passar da velocidade máxima embalado numa descida (0,06 = +6%); depois o excesso some aos poucos, como depois do nitro.",
     "peso": "Peso dos carros (todos iguais por enquanto). carro: peso em kg; referencia: peso em que os efeitos são zero. A cada 100 kg acima da referência: aceleracao (fração a menos), volante (força a menos), centrifuga (força a mais), descida (pontos a mais no excesso da descida: 0,005 = +0,5 ponto) e retorno (o excesso demora essa fração a mais para sumir). Abaixo da referência, o efeito se inverte.",
     "relevo": "Sensação visual do relevo. horizontePorPorcento: quanto o horizonte (céu, montanhas e morros) desce na subida e sobe na descida, em pixels por 1% de inclinação (numa tela de 180 px de altura). 0 = desligado. suavizacao: tempo em segundos para o horizonte acompanhar a mudança de inclinação."
   },
@@ -57,6 +57,7 @@
   "gravidade": {
     "kmhPorPorcento": 4.5,
     "resposta": 0.8,
+    "arrancada": 0.4,
     "descidaExtra": 0.06
   },
   "relevo": {
@@ -124,7 +125,7 @@
     "horarioCheckpoints": 16,
     "folgaInicio": 1.1,
     "folgaFim": 0.95,
-    "arrancada": 4,
+    "arrancada": 0.4,
     "trafegoInicial": 7,
     "trafegoPorCheckpoint": 2,
     "trafegoMaximo": 27,
