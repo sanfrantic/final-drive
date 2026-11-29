@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Final Drive — Protótipo 98</title>
+<title>Final Drive — Protótipo 100</title>
 <style>
 /* VOICE: arcade 16-bit, direto ao jogo
    IDEA: um gabinete de fliperama — a tela do jogo é a peça principal
@@ -64,7 +64,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 
   <div id="menu" class="overlay"><div class="panel">
     <h1>FINAL DRIVE</h1>
-    <div class="small">Protótipo 98 · calibração em JSON · arte provisória</div>
+    <div class="small">Protótipo 100 · potência, gravidade e peso · arte provisória</div>
     <p id="mCamp" class="hidden">Chegue ao fim da pista em menos de <b id="mTarget">--</b>.<br>Pegue os 3 itens <b style="color:#f8d838">N</b> pelo caminho.</p>
     <p id="mFree" data-i18n="h.menuDesc">Corrida única contra até 19 oponentes ou treino livre nos circuitos.</p>
     <div class="keys kbonly">
@@ -76,7 +76,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
       <span><kbd>M</kbd></span><span data-i18n="h.kSound">som liga/desliga</span>
       <span><kbd>N</kbd></span><span data-i18n="h.kMusic">música liga/desliga</span>
     </div>
-    <div class="row" style="justify-content:center;gap:8px"><label for="mName" data-i18n="h.name">Seu nome</label><input type="text" id="mName" maxlength="10" placeholder="JOGADOR" data-i18n-ph="player" style="width:120px;font:inherit;text-transform:uppercase;background:#2a2540;color:#fff;border:1px solid #555;padding:6px"></div>
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><label for="mName" data-i18n="h.name">Piloto</label><input type="text" id="mName" maxlength="12" placeholder="NOME" data-i18n-ph="ph.first" aria-label="Nome" style="width:120px;font:inherit;text-transform:uppercase;background:#2a2540;color:#fff;border:1px solid #555;padding:6px"><input type="text" id="mSurname" maxlength="12" placeholder="SOBRENOME" data-i18n-ph="ph.last" aria-label="Sobrenome" style="width:140px;font:inherit;text-transform:uppercase;background:#2a2540;color:#fff;border:1px solid #555;padding:6px"></div>
     <div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap"><span data-i18n="h.lang">Idioma</span><span id="mLang" style="display:flex;gap:4px"></span></div>
     <button id="btnStart" class="hidden">CAMPANHA</button><button id="btnGp" data-i18n="h.btnGp">CORRIDA ÚNICA</button><button class="sec" id="btnPractice" data-i18n="h.btnPractice">TREINO LIVRE</button><button class="sec" id="btnEndless" data-i18n="h.btnEndless">INFINITO</button><button class="sec" id="btnTest" data-i18n="h.btnTest">PISTA DE TESTES</button>
     <div class="small kbonly" data-i18n="h.menuHint">Enter, Espaço ou botão A do controle</div>
@@ -119,7 +119,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
     <div class="row"><label for="gFuel" data-i18n="h.fuelUse">Consumo de combustível</label><select id="gFuel"><option value="0" data-i18n="h.off">Desligado</option><option value="0.5" data-i18n="h.mul05">Baixo (0,5×)</option><option value="1" selected data-i18n="h.mul1">Normal (1×)</option><option value="2" data-i18n="h.mul2">Alto (2×)</option><option value="4" data-i18n="h.mul4">Muito alto (4×)</option></select></div>
     <div class="row"><label for="gTire" data-i18n="h.tireWear">Desgaste dos pneus</label><select id="gTire"><option value="0" data-i18n="h.off">Desligado</option><option value="0.5" data-i18n="h.mul05">Baixo (0,5×)</option><option value="1" selected data-i18n="h.mul1">Normal (1×)</option><option value="2" data-i18n="h.mul2">Alto (2×)</option><option value="4" data-i18n="h.mul4">Muito alto (4×)</option></select></div>
     <details style="text-align:left;margin:8px 0"><summary style="cursor:pointer" data-i18n="h.rivalNames">Nomes dos adversários</summary>
-      <p class="small" data-i18n="h.rivalNote">Até 10 caracteres, sem acentos. Com menos oponentes, vale a ordem da lista.</p>
+      <p class="small" data-i18n="h.rivalNote">Nome e sobrenome, até 25 caracteres, sem acentos. Com menos oponentes, vale a ordem da lista.</p>
       <div id="gNames" style="display:grid;grid-template-columns:1fr 1fr;gap:4px"></div></details>
     <button id="btnGpGo" data-i18n="h.go">LARGAR</button><button class="sec" id="btnGpBack" data-i18n="h.back">VOLTAR</button>
   </div></div>
@@ -141,6 +141,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
   <div id="settings" class="overlay hidden"><div class="panel">
     <h1>AJUSTES DO PROTÓTIPO</h1>
     <div class="row"><label for="sLang">Idioma · Language · 言語</label><select id="sLang"></select></div>
+    <div class="row"><label for="sUSpeed">Velocidade · Speed · 速度</label><select id="sUSpeed"><option value="kmh">km/h</option><option value="mph">mph</option></select></div>
+    <div class="row"><label for="sUDist">Distância · Distance · 距離</label><select id="sUDist"><option value="km">km · m</option><option value="mi">mi · ft</option></select></div>
+    <div class="row"><label for="sUWeight">Peso · Weight · 重量</label><select id="sUWeight"><option value="kg">kg</option><option value="lb">lb</option></select></div>
     <h1 style="font-size:16px;margin-top:14px">CALIBRAÇÃO</h1>
     <p class="small">Os valores padrão ficam no arquivo <b>src/data/tuning.json</b>. Copie os valores em uso para guardar ou mandar; cole um JSON (inteiro ou só uma parte) e aplique para testar. Os valores aplicados ficam salvos neste navegador até voltar ao arquivo.</p>
     <p class="small" id="tunStatus"></p>
@@ -214,7 +217,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
     <div class="row"><label for="nDur">Duração do tanque cheio (s) <b id="vnDur"></b></label><input type="range" id="nDur" min="1" max="10" step="0.1"></div>
     <div class="row"><label for="nRech">Tempo para recarregar do zero (s) <b id="vnRech"></b></label><input type="range" id="nRech" min="2" max="40" step="0.5"></div>
     <div class="row"><label for="vac">Vácuo: ganho na velocidade máxima atrás de outro carro (0,08 = +8%) <b id="vvac"></b></label><input type="range" id="vac" min="0" max="0.25" step="0.01"></div>
-    <div class="row"><label for="vacLen">Vácuo: alcance atrás do carro (segmentos) <b id="vvacLen"></b></label><input type="range" id="vacLen" min="4" max="30" step="1"></div>
+    <div class="row"><label for="vacLen">Vácuo: alcance atrás do carro (segmentos) <b id="vvacLen"></b></label><input type="range" id="vacLen" min="4" max="80" step="1"></div>
     <div class="row"><label for="nDelay">Espera para a recarga começar depois de usar (s) <b id="vnDelay"></b></label><input type="range" id="nDelay" min="0" max="5" step="0.1"></div>
     <div class="row"><label for="nWait">Espera após esgotar (s) <b id="vnWait"></b></label><input type="range" id="nWait" min="0" max="8" step="0.1"></div>
     <div class="row"><label for="nMin">Carga mínima para voltar a usar (0,30 = 30%) <b id="vnMin"></b></label><input type="range" id="nMin" min="0.05" max="1" step="0.01"></div>

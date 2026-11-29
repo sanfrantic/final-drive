@@ -1,6 +1,7 @@
 // Modo infinito: pista gerada trecho a trecho à frente do carro, com tráfego civil. Cada checkpoint soma tempo ao relógio
 // (o que sobra continua valendo, como no OutRun). A pista fica mais difícil até o 10º checkpoint e depois se mantém.
 // O objetivo é ir o mais longe possível antes de o tempo acabar.
+import { fmtDist } from "../core/units";
 import { T as TU } from "../core/tuning";
 import { t } from "../core/i18n";
 import { ST } from "../core/state";
@@ -13,7 +14,7 @@ import { findSeg, resetRace } from "../game/world";
 import { cornerLimit } from "../race/ai";
 import { applyTOD } from "../render/palette";
 import { BOARDS, IMG, T } from "../render/sprites";
-import { RAIL_EXT, addRoad, addSegment, addSprite, lastY, recolor, setTunnel, setWidth, setZone } from "../track/build";
+import { RAIL_EXT, addRamp, addRoad, addSegment, addSprite, lastY, recolor, setTunnel, setWidth, setZone } from "../track/build";
 import { SEA_OFF } from "../render/road";
 import { $ } from "../ui/dom";
 import { el, fit, show } from "../ui/screens";
@@ -53,7 +54,7 @@ export const meters = (z: number) => z * (KMH_BASE / 3.6) / ST.BASE_SPEED;
 /** Recuo da largada: a câmera da introdução começa INTRO_Z atrás do carro e não pode sair do começo da pista. */
 export const START_SEGS = 30;
 export const distNow = () => meters(Math.max(0, ST.pos - START_SEGS * SEG));
-export const fmtKm = (m: number) => (m / 1000).toFixed(2) + ' KM'; // a fonte do jogo não tem vírgula
+export const fmtKm = (m: number) => fmtDist(m); // km ou milhas, conforme as unidades escolhidas
 
 /** Tempo de referência para percorrer os segmentos [a, b): limite de curva com frenagem antecipada, sem nitro. */
 function parTime(a: number, b: number) {
@@ -95,7 +96,16 @@ function* genChunk(): Generator<void, void, void> {
   while (ST.segs.length < end - 40) {
     const left = end - 40 - ST.segs.length,
       kind = r();
-    if (kind < 0.3 - 0.12 * lv - curvy) {
+    if (kind < 0.12 + 0.1 * lv && scene !== 'praia' && left > 520) {
+      // rampa + platô: subida (ou descida) longa e constante, trecho plano e volta (mais íngreme com a dificuldade)
+      const up = Math.round(140 + r() * 100), hold = Math.round(80 + r() * 120), down = Math.round(140 + r() * 100),
+        slope = (7 + r() * (5 + 6 * lv)) * (r() < 0.75 ? 1 : -1), rise = slope / 100 * up * 0.85,
+        s0 = ST.segs.length;
+      addRamp(up, rise);
+      for (let k = 0; k < hold; k++) addSegment(0, lastY());
+      addRamp(down, -rise);
+      straights.push([s0, ST.segs.length]);
+    } else if (kind < 0.3 - 0.12 * lv - curvy) {
       const n = Math.min(left, Math.round(60 + r() * (150 - 80 * lv))),
         s0 = ST.segs.length;
       addRoad(Math.round(n / 3), Math.round(n / 3), n - 2 * Math.round(n / 3), 0, (r() - 0.5) * (scene === 'praia' ? 8 : 20 + 30 * lv));

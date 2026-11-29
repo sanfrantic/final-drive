@@ -1,10 +1,11 @@
 // Montagem de cada quadro, partículas e faróis.
+import { slopePct } from "../game/power";
 import { ST } from "../core/state";
 import { CAM_H, DRAW_DIST, ROAD_W, SEG } from "../core/config";
 import { clamp, expFog, lerp, pctRem } from "../core/util";
 import { INTRO_MOVE, introCam } from "../game/camera";
 import { findSeg } from "../game/world";
-import { drawBG } from "./background";
+import { drawBG, horizonUpdate } from "./background";
 import { drawPlayer, hud } from "./hud";
 import { P, toHex } from "./palette";
 import { renderPit } from "./pitScene";
@@ -32,6 +33,8 @@ export function render() {
     dx = -(base.curve * basePct);
   const pAhead = Math.floor((ST.pos + ST.PLAYER_Z) / SEG) - Math.floor(camPos / SEG);
   ST.beamMaxY = ST.H - 32 - Math.round(ST.H * 0.03) + 10 + Math.round(ST.susp);
+  // horizonte acompanha a inclinação sob o carro (só em jogo; menus e box ficam no lugar)
+  horizonUpdate(ST.state === 'race' || ST.state === 'countdown' || ST.state === 'finished' || ST.state === 'intro' ? slopePct(pSeg) : 0);
   drawBG();
   const NS = ST.segs.length;
   for (let n = 0; n < DRAW_DIST; n++) {

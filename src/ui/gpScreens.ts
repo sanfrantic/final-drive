@@ -13,7 +13,7 @@ import { text, textW } from "../render/font";
 import { P } from "../render/palette";
 import { R, disc } from "../render/sprites";
 import { drawMinimap } from "../track/plan";
-import { CAR_COLORS, applyCarColor, cleanName, playerName, saveProfile } from "./profile";
+import { CAR_COLORS, FULL_MAX, NAME_MAX, applyCarColor, cleanName, playerName, saveProfile } from "./profile";
 import { el, show } from "./screens";
 import { openSetup } from "./setupScreen";
 
@@ -180,12 +180,12 @@ export function init() {
     ST.state = 'menu';
     show(el.menu, true);
   };
-  // nome e cor no menu principal
-  {
-    const inp = $('mName');
-    inp.value = ST.profile.name;
+  // nome e sobrenome no menu principal
+  for (const [id, key] of [['mName', 'name'], ['mSurname', 'surname']] as const) {
+    const inp = $(id);
+    inp.value = ST.profile[key];
     inp.addEventListener('input', () => {
-      ST.profile.name = cleanName(inp.value);
+      ST.profile[key] = cleanName(inp.value, NAME_MAX);
       saveProfile();
     });
     inp.addEventListener('keydown', e => {
@@ -206,11 +206,11 @@ export function init() {
       w.textContent = i + 1 + '. ';
       const t = document.createElement('input');
       t.type = 'text';
-      t.maxLength = 10;
+      t.maxLength = FULL_MAX;
       t.value = n;
       t.style.cssText = 'width:100%;font:inherit;text-transform:uppercase;background:#2a2540;color:#fff;border:1px solid #555;padding:3px';
       t.addEventListener('input', () => {
-        ST.profile.rivals[i] = cleanName(t.value) || RIVALS[i];
+        ST.profile.rivals[i] = cleanName(t.value, FULL_MAX) || RIVALS[i];
         saveProfile();
       });
       t.addEventListener('keydown', e => e.stopPropagation());

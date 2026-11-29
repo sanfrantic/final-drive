@@ -7,7 +7,7 @@ import { buildEnv } from "../race/ai";
 import { ghostPos } from "../race/ghost";
 import { rc } from "../race/rules";
 import { BOARDS, IMG, R, T, mk, signImg } from "../render/sprites";
-import { addArch, addPosts, addSegment, addSprite, addStands, finalizeTrack } from "./build";
+import { addArch, addPosts, addSegment, addSprite, addStands, finalizeTrack, rampProfile } from "./build";
 
 // ---------- circuito desenhado a partir de uma planta ----------
 // A pista é um polígono fechado visto de cima. Cada vértice [x, y, raio, altura] vira uma curva circular (raio em segmentos)
@@ -22,6 +22,8 @@ export const CIRCUIT: TrackPlan = {
   // para a reta principal continuar com espaço para o box (~380 segmentos antes da linha)
   pts: [[0, 0, 0, 0], [320, 0, 40, 0, 18], [360, 200, 55, 9], [430, 250, 0, 26], [500, 300, 55, 15], [520, 450, 120, -3], [380, 640, 22, 3], [300, 610, 20, 0], [330, 480, 40, 0], [200, 400, 30, -6], [100, 400, 15, -6], [50, 425, 15, -6], [-150, 425, 35, 0], [-150, 300, 150, 12], [-180, 180, 40, 21], [-490, 180, 40, 9], [-510, 0, 40, 0]],
   hairpin: 6,
+  // teste (P100): subida longa de 16% depois da curva 1, platô curto e descida até a curva grande da direita (no lugar da crista)
+  ramps: [{ a: [1, 21], up: 180, slope: 16, hold: 60, down: 180 }],
   // trechos: a/b = [vértice, deslocamento em segmentos]; lado -1 esquerda, 1 direita, 0 os dois
   zones: [{
     type: 'width',
@@ -245,6 +247,16 @@ export function buildPlan(plan: TrackPlan) {
     for (let i = ia; i < ib; i++) {
       const t = (i - ia) / Math.max(1, ib - ia);
       elev[i % N] = ha + (hb - ha) * (t * t * (3 - 2 * t));
+    }
+  }
+  // relevo "rampa + platô" (plan.ramps): substitui o relevo suave naquele trecho
+  for (const rp of plan.ramps || []) {
+    const i0 = vMid[rp.a[0]] + rp.a[1], L = rp.up + rp.hold + rp.down,
+      h0 = elev[(i0 % N + N) % N], h1 = elev[((i0 + L) % N + N) % N],
+      H = h0 + rp.slope / 100 * rp.up * (1 - 0.15); // altura do platô: inclinação máxima 'slope' com o perfil de rampa
+    for (let k = 0; k <= L; k++) {
+      const i = ((i0 + k) % N + N) % N;
+      elev[i] = k <= rp.up ? h0 + (H - h0) * rampProfile(k / rp.up) : k <= rp.up + rp.hold ? H : H + (h1 - H) * rampProfile((k - rp.up - rp.hold) / rp.down);
     }
   }
   // mapa: integra a direção (o erro de fechamento é de poucos segmentos e é distribuído)

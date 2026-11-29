@@ -1,11 +1,15 @@
 {
   "_leia": "Valores de calibração do Final Drive. Edite e salve: com 'npm run dev' o jogo recarrega sozinho. Em Ajustes > Calibração dá para copiar os valores em uso e colar valores para testar sem mexer neste arquivo. Os textos em '_ajuda' explicam cada grupo.",
   "_ajuda": {
-    "fisica": "Física do carro do jogador (os mesmos controles da janela de Ajustes). resp: resposta do volante; auth: força da direção; fall: perda de direção na máxima; out: força centrífuga; grip: aderência extra ao frear/aliviar; wallDrag: perda ao raspar; nTop: velocidade máxima com nitro (1,45 = 145% da base); nAcc: força do nitro; nDur: duração do tanque de nitro (s); nRech: recarga do zero (s); nWait: espera após esgotar (s); nMin: carga mínima para voltar a usar; nDelay: espera para a recarga começar após soltar (s); nDecay: volta ao normal depois do nitro; vac: ganho do vácuo (0,08 = +8%); vacLen: alcance do vácuo (segmentos); fuelDur: tanque (s acelerando); fuelLift: consumo sem acelerar; pitLim: velocidade na saída do box (km/h); tireDur: vida dos pneus (s); tireSlip: desgaste extra ao derrapar; tireLoss: aderência perdida no fim; tireT: tempo da troca de pneus (s); slipTh, sparkF, susp, yaw: efeitos visuais.",
+    "fisica": "Física do carro do jogador (os mesmos controles da janela de Ajustes). resp: resposta do volante; auth: força da direção; fall: perda de direção na máxima; out: força centrífuga; grip: aderência extra ao frear/aliviar; wallDrag: perda ao raspar; nTop: velocidade máxima com nitro (1,45 = 145% da base); nAcc: força do nitro; nDur: duração do tanque de nitro (s); nRech: recarga do zero (s); nWait: espera após esgotar (s); nMin: carga mínima para voltar a usar; nDelay: espera para a recarga começar após soltar (s); nDecay: volta ao normal depois do nitro; vac: ganho do vácuo (0,08 = +8%); vacLen: alcance do vácuo (segmentos, ~1,34 m cada); vacCheio: fração do alcance com o vácuo em força total (depois enfraquece até o fim do alcance); vacLargura: quanto pode estar desalinhado (fração da largura da pista); vacSubida e vacQueda: rapidez com que o vácuo entra e sai (por segundo; 0,6 = ~1,7 s até a força total); fuelDur: tanque (s acelerando); fuelLift: consumo sem acelerar; pitLim: velocidade na saída do box (km/h); tireDur: vida dos pneus (s); tireSlip: desgaste extra ao derrapar; tireLoss: aderência perdida no fim; tireT: tempo da troca de pneus (s); slipTh, sparkF, susp, yaw: efeitos visuais.",
     "dificuldade": "Oponentes por dificuldade. ritmoMin/ritmoMax: ritmo em reta (fração da máxima do jogador, até 1). curvaMin/curvaMax: habilidade nas curvas sobre o limite calculado (~1,17 = jogador muito bom). nitro: vontade de usar nitro (0 a 1).",
     "elastico": "Elástico da corrida única. niveis: força de cada opção do menu. comeca/maximo: diferença (fração da volta) em que começa a agir e chega ao máximo. ganhoAtras: quanto o oponente atrás anda a mais (× força). alivioFrente: quanto o da frente alivia (× força). ultimaVolta: fração do alívio na última volta.",
     "acerto": "Efeito de cada passo (-2 a +2) da tela de acerto. downVelocidade: perda de velocidade máxima por passo de downforce; downCentrifuga: redução da força centrífuga; downVolante: ganho na força do volante. combAceleracao, combVelocidade: ganhos por passo do mapa forte; combConsumoMais/combConsumoMenos: consumo a mais (mapa forte) e a menos (econômico) por passo. nitroForca: ganho de força por passo; nitroDuracao: perda de duração por passo.",
-    "infinito": "Modo infinito. trecho: tamanho de cada trecho (segmentos, ~1,34 m cada). nivelMaximo: checkpoint em que a dificuldade para de subir. horarioCheckpoints: checkpoints para um ciclo de horário. folgaInicio/folgaFim: tempo dado em cada trecho sobre o tempo de referência, no começo e no nível máximo. arrancada: segundos a mais no 1º trecho. trafegoInicial, trafegoPorCheckpoint, trafegoMaximo: carros civis. trafegoVelMin/trafegoVelMax: velocidade dos civis (fração da máxima)."
+    "infinito": "Modo infinito. trecho: tamanho de cada trecho (segmentos, ~1,34 m cada). nivelMaximo: checkpoint em que a dificuldade para de subir. horarioCheckpoints: checkpoints para um ciclo de horário. folgaInicio/folgaFim: tempo dado em cada trecho sobre o tempo de referência, no começo e no nível máximo. arrancada: segundos a mais no 1º trecho. trafegoInicial, trafegoPorCheckpoint, trafegoMaximo: carros civis. trafegoVelMin/trafegoVelMax: velocidade dos civis (fração da máxima).",
+    "potencia": "Curva de potência do motor (jogador e oponentes): pontos [velocidade, força]. Velocidade: 0 = parado, 1 = máxima. Força: 1 = a força cheia de antes (a curva antiga ia de 1 parado a 0,4 na máxima). Entre os pontos a força é interpolada em linha reta.",
+    "gravidade": "Subidas e descidas (jogador e oponentes). kmhPorPorcento: quanto a velocidade muda por segundo a cada 1% de inclinação da pista (4,5 = numa rampa de 16% a gravidade tira 72 km/h por segundo, menos o que o motor compensa). resposta: tempo em segundos para o efeito chegar ao total depois que a inclinação muda (maior = perda e ganho mais graduais). descidaExtra: quanto o carro pode passar da velocidade máxima embalado numa descida (0,06 = +6%); depois o excesso some aos poucos, como depois do nitro.",
+    "peso": "Peso dos carros (todos iguais por enquanto). carro: peso em kg; referencia: peso em que os efeitos são zero. A cada 100 kg acima da referência: aceleracao (fração a menos), volante (força a menos), centrifuga (força a mais), descida (pontos a mais no excesso da descida: 0,005 = +0,5 ponto) e retorno (o excesso demora essa fração a mais para sumir). Abaixo da referência, o efeito se inverte.",
+    "relevo": "Sensação visual do relevo. horizontePorPorcento: quanto o horizonte (céu, montanhas e morros) desce na subida e sobe na descida, em pixels por 1% de inclinação (numa tela de 180 px de altura). 0 = desligado. suavizacao: tempo em segundos para o horizonte acompanhar a mudança de inclinação."
   },
   "fisica": {
     "resp": 16,
@@ -21,7 +25,11 @@
     "nWait": 2,
     "nMin": 0.3,
     "vac": 0.08,
-    "vacLen": 14,
+    "vacLen": 40,
+    "vacCheio": 0.35,
+    "vacLargura": 0.5,
+    "vacSubida": 0.6,
+    "vacQueda": 1.2,
     "nDelay": 2,
     "nDecay": 0.05,
     "slipTh": 0.8,
@@ -35,6 +43,34 @@
     "tireSlip": 1.25,
     "tireLoss": 0.25,
     "tireT": 2.4
+  },
+  "potencia": {
+    "pontos": [
+      [0, 0.32],
+      [0.1, 0.62],
+      [0.3, 1],
+      [0.55, 0.95],
+      [0.8, 0.62],
+      [1, 0.36]
+    ]
+  },
+  "gravidade": {
+    "kmhPorPorcento": 4.5,
+    "resposta": 0.8,
+    "descidaExtra": 0.06
+  },
+  "relevo": {
+    "horizontePorPorcento": 1,
+    "suavizacao": 0.3
+  },
+  "peso": {
+    "carro": 1100,
+    "referencia": 1100,
+    "aceleracao": 0.04,
+    "volante": 0.02,
+    "centrifuga": 0.02,
+    "descida": 0.005,
+    "retorno": 0.05
   },
   "dificuldade": {
     "facil": {

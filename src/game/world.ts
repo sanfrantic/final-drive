@@ -64,15 +64,17 @@ export function draftAt(z: number, x: number, self: Car | null) {
   const look = (oz: number, ox: number) => {
     let d = oz - z;
     if (ST.loop) d = (d % L + L) % L;
-    if (d <= SEG * 0.5 || d >= R || Math.abs(ox - x) > 0.4) return;
-    best = Math.max(best, 1 - d / R);
+    if (d <= SEG * 0.5 || d >= R || Math.abs(ox - x) > ST.phys.vacLargura) return;
+    // força total até 'vacCheio' do alcance; depois enfraquece em linha reta até o fim do alcance
+    const full = R * ST.phys.vacCheio;
+    best = Math.max(best, d <= full ? 1 : 1 - (d - full) / Math.max(1, R - full));
   };
   for (const c of ST.cars) if (c !== self) look(c.z, c.offset * (findSeg(c.z).p1.world.w || 1));
   if (self) look(ST.pos + ST.PLAYER_Z, ST.playerX);
   return best;
 }
-/** Aproxima o valor atual do vácuo do alvo: sobe em ~0,5 s e some em ~0,3 s. */
-export const draftEase = (cur: number, want: number, dt: number) => want > cur ? Math.min(want, cur + dt * 2) : Math.max(want, cur - dt * 3.5);
+/** Aproxima o valor atual do vácuo do alvo (tuning.json > fisica.vacSubida / vacQueda, por segundo). */
+export const draftEase = (cur: number, want: number, dt: number) => want > cur ? Math.min(want, cur + dt * ST.phys.vacSubida) : Math.max(want, cur - dt * ST.phys.vacQueda);
 export function resetRace() {
   ST.draft = 0;
   ST.fuel = 1;

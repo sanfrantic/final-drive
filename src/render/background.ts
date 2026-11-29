@@ -1,4 +1,5 @@
 // Fundo com camadas de parallax.
+import { T } from "../core/tuning";
 import { ST } from "../core/state";
 import { clamp, rng } from "../core/util";
 import { P } from "./palette";
@@ -95,11 +96,21 @@ export function layer(img: HTMLCanvasElement, off: number, y: number) {
   ST.ctx.drawImage(img, Math.round(x), y);
   ST.ctx.drawImage(img, Math.round(x) + w, y);
 }
+/** Deslocamento vertical do fundo (px): o horizonte desce nas subidas e sobe nas descidas (tuning.json > relevo). */
+export const HZ = { d: 0, t: -1 };
+export function horizonUpdate(slopePctNow: number) {
+  const now = ST.tGlobal, dt = HZ.t < 0 ? 0 : Math.max(0, Math.min(0.1, now - HZ.t));
+  HZ.t = now;
+  const target = slopePctNow * T.relevo.horizontePorPorcento * ST.H / 180;
+  HZ.d += (target - HZ.d) * (T.relevo.suavizacao > 0 ? Math.min(1, dt / T.relevo.suavizacao) : 1);
+}
 export function drawBG() {
-  const hz = Math.round(ST.H * 0.5);
-  ST.ctx.drawImage(bg.sky, 0, 0);
-  layer(bg.celes, ST.offs.sky * 0.5, 0);
-  layer(bg.clouds, ST.offs.sky, Math.round(ST.H * 0.04));
+  const d = Math.round(HZ.d),
+    hz = Math.round(ST.H * 0.5) + d;
+  if (d > 0) R(ST.ctx, P.sky0, 0, 0, ST.W, d);
+  ST.ctx.drawImage(bg.sky, 0, d);
+  layer(bg.celes, ST.offs.sky * 0.5, d);
+  layer(bg.clouds, ST.offs.sky, Math.round(ST.H * 0.04) + d);
   layer(bg.mtn, ST.offs.mtn, hz - bg.mtn.height);
   layer(bg.hills, ST.offs.hill, hz - bg.hills.height + 1);
   R(ST.ctx, P.grassD, 0, hz + 1, ST.W, ST.H - hz);

@@ -1,4 +1,5 @@
 // Oponentes: traçado, frenagem, ultrapassagem, nitro, box, colisões e classificação.
+import { easeSlope, gravAcc, powerAt, slopePct, weightK } from "../game/power";
 import { T } from "../core/tuning";
 import { t } from "../core/i18n";
 import type { GpState, Rival, Standing, TimeOfDay } from "../core/types";
@@ -13,7 +14,7 @@ import { applyTOD } from "../render/palette";
 import { RIVAL_N } from "../render/sprites";
 import { ghostDiscard, ghostLapDone, ghostStart, ghostTick, practiceBest } from "./ghost";
 import { buildCircuit } from "../track/plan";
-import { cleanName } from "../ui/profile";
+import { FULL_MAX, cleanName, shortName } from "../ui/profile";
 import { $ } from "../ui/dom";
 import { el, fit, show } from "../ui/screens";
 
@@ -84,7 +85,7 @@ export function startGp(practice?: boolean) {
   const paces = [];
   for (let i = 0; i < n; i++) paces.push(Math.min(1, n > 1 ? d.hi - (d.hi - d.lo) * (i / (n - 1)) + (r() - 0.5) * 0.015 : (d.lo + d.hi) / 2));
   paces.sort((a, b) => b - a);
-  const names = ST.profile.rivals.slice(0, n).map((v, i) => cleanName(v) || RIVALS[i]).sort(() => r() - 0.5);
+  const names = ST.profile.rivals.slice(0, n).map((v, i) => cleanName(v, FULL_MAX) || RIVALS[i]).sort(() => r() - 0.5);
   const slot = (k: number) => ({
     dist: SEG * (3 + k * 4),
     x: k % 2 ? 0.42 : -0.42
@@ -279,7 +280,7 @@ export function gpTick(dt: number) {
       const o = gp.order || [],
         a = o[gp.place - 2],
         ta = a && a.c ? a.c.secT[k] : undefined;
-      gp.split.ahead = a && a.c && ta !== undefined ? { name: a.c.name, g: gp.secT[k] - ta, t: SPLIT_SHOW } : null;
+      gp.split.ahead = a && a.c && ta !== undefined ? { name: shortName(a.c.name), g: gp.secT[k] - ta, t: SPLIT_SHOW } : null;
       gp.split.behind = null;
     });
   }
@@ -368,7 +369,8 @@ export function updateRacers(dt: number) {
     xs.set(c, c.offset * w);
   }
   // cada carro tem a sua vaga no box; parado, ele encosta na vaga (à direita) e libera a faixa para quem passa
-  const pitV = ST.MAX_SPEED * 0.6;
+  const pitV = ST.MAX_SPEED * 0.6,
+    WK = weightK(); // peso (todos os carros iguais por enquanto)
   for (const c of rivals()) {
     const seg = findSeg(c.z),
       i = seg.index,
@@ -522,10 +524,19 @@ export function updateRacers(dt: number) {
     // ---- aceleração ----
     if (c.speed < tgt) {
       const cap = top * ef * ST.MAX_SPEED;
-      c.speed = Math.min(tgt, c.speed + (ST.ACCEL_NEW * (1 - 0.6 * Math.min(1, c.speed / ST.MAX_SPEED)) * c.accK + (nn.active ? ST.MAX_SPEED * ST.phys.nAcc * (1 - 0.5 * c.speed / cap) : 0)) * dt);
+      c.speed = Math.min(tgt, c.speed + (ST.ACCEL_NEW * powerAt(c.speed / ST.MAX_SPEED) * WK.acc * c.accK + (nn.active ? ST.MAX_SPEED * ST.phys.nAcc * (1 - 0.5 * c.speed / cap) : 0)) * dt);
     } else {
       const onlyTop = tCurve * ef * ST.MAX_SPEED >= c.speed && !c.pit && !(fOn && c.fuel <= 0) && tgt > ST.MAX_SPEED * 0.5;
-      c.speed = Math.max(tgt, c.speed - (onlyTop ? ST.MAX_SPEED * ST.phys.nDecay : Math.abs(ST.BRAKE_NEW) * 0.8) * dt);
+      c.speed = Math.max(tgt, c.speed - (onlyTop ? ST.MAX_SPEED * ST.phys.nDecay * WK.decay : Math.abs(ST.BRAKE_NEW) * 0.8) * dt);
+    }
+    // gravidade: a mesma regra do jogador (subindo perde; descendo ganha, até um pouco acima do teto)
+    c.gs = easeSlope(c.gs || 0, c.pit ? 0 : slopePct(seg), dt);
+    if (!c.pit && c.speed > 0) {
+      const g = gravAcc(c.gs);
+      if (g < 0) c.speed = Math.max(0, c.speed + g * dt);else {
+        const hi = top * ef * ST.MAX_SPEED * (1 + WK.down);
+        if (c.speed < hi) c.speed = Math.min(hi, c.speed + g * dt);
+      }
     }
     // ---- movimento lateral ----
     if (c.dodgeT > 0) {
@@ -544,7 +555,7 @@ export function updateRacers(dt: number) {
     if (!gp.practice) crossSectors(gp, c.secT, c.prog, dz, dt, k => {
       // o carro logo atrás do jogador passou pela divisa: mostra quanto tempo depois dele
       const o = gp.order || [];
-      if (o[gp.place] && o[gp.place].c === c && gp.secT[k] !== undefined) gp.split.behind = { name: c.name, g: c.secT[k] - gp.secT[k], t: SPLIT_SHOW };
+      if (o[gp.place] && o[gp.place].c === c && gp.secT[k] !== undefined) gp.split.behind = { name: shortName(c.name), g: c.secT[k] - gp.secT[k], t: SPLIT_SHOW };
     });
     if (fOn) c.fuel = Math.max(0, c.fuel - dt * (c.speed / ST.MAX_SPEED) * 0.92 * (nn.active ? 2.2 : 1) / fd);
     if (tOn) c.tire = Math.max(0, c.tire - dt * (c.speed / ST.MAX_SPEED) * 1.15 / td);

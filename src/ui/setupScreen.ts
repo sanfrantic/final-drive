@@ -1,6 +1,8 @@
 // Tela de acerto do carro (antes da corrida única e do treino, e no box do treino).
 // Desenhada no próprio canvas do jogo, em 320×180: menu à esquerda, carro em polígonos com a peça em destaque,
 // régua do ajuste com descrição e barras de atributos embaixo.
+import { T } from "../core/tuning";
+import { fmtWeight } from "../core/units";
 import { t } from "../core/i18n";
 import type { CarSetup } from "../core/types";
 import { ST } from "../core/state";
@@ -265,6 +267,8 @@ function draw(g: CanvasRenderingContext2D) {
     colors: { c: P.carC, cd: P.carCD, cl: P.carCL, s: P.carS, sd: P.carSD }
   });
   g.restore();
+  // peso do carro (informativo; tuning.json > peso)
+  text(g, t('weight') + ' ' + fmtWeight(T.peso.carro), 113, 23, '#8a86a0', 1, null);
   // ---- régua e descrição ----
   panel(g, 108, 101, 208, 40);
   if (cur === 'down' || cur === 'fuel' || cur === 'nitro') {

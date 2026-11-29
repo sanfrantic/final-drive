@@ -1,4 +1,5 @@
 // Menus, pausa, ajustes, painel de testes e escala da tela.
+import { U, setUnits } from "../core/units";
 import { applyTuning, resetTuning, tuningChanged, tuningText } from "../core/tuning";
 import type { GameMode, SpriteDef, TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
@@ -375,6 +376,12 @@ export function init() {
     Object.assign(ST.phys, PHYS_DEF);
     syncPhys();
   };
+  // unidades de medida (km/h ou mph...), salvas no navegador
+  // unidades: cada uma escolhida livremente (salvas no navegador)
+  for (const [id, key] of [['sUSpeed', 'speed'], ['sUDist', 'dist'], ['sUWeight', 'weight']] as const) {
+    ($(id) as unknown as HTMLSelectElement).value = U[key];
+    $(id).onchange = e => setUnits({ [key]: field(e).value });
+  }
   // ---------- calibração (src/data/tuning.json): copiar os valores em uso, colar e aplicar, voltar ao arquivo ----------
   const tunStatus = (msg?: string) => {
     $('tunStatus').textContent = (msg ? msg + ' ' : '') + (tuningChanged() ? 'Em uso: valores aplicados aqui (diferentes do arquivo).' : 'Em uso: valores do arquivo.');

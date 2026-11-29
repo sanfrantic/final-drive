@@ -13,6 +13,7 @@ import { input } from "../input/input";
 import { testTrack } from "../modes/testTrack";
 import { fuelActive, fuelDurNow, tireActive, tireDurNow } from "../race/rules";
 import { curK } from "./setup";
+import { PSLOPE, easeSlope, gravAcc, powerAt, slopePct, weightK } from "./power";
 import { isPractice } from "./pit";
 import { spawnGrass, spawnSmoke, spawnSparks } from "../render/render";
 import { WALL_GAP } from "../render/road";
@@ -80,7 +81,8 @@ export function update(dt: number) {
   if (ST.mode !== 'gp') updateCars(dt);
   // vácuo: só em alta velocidade e com o acelerador
   ST.draft = draftEase(ST.draft, drive && inp.gas && ST.speed > ST.MAX_SPEED * 0.5 ? draftAt(oldZ, ST.playerX, null) : 0, dt);
-  const K = curK(); // acerto do carro (game/setup.ts)
+  const K = curK(), // acerto do carro (game/setup.ts)
+    W = weightK(); // peso (game/power.ts)
   const capN = ST.MAX_SPEED * K.top * (1 + ST.phys.vac * ST.draft);
   if (ST.loop) {
     const np = ST.pos + dt * ST.speed;
@@ -150,10 +152,10 @@ export function update(dt: number) {
     // direção perde força progressivamente com a velocidade (curva suave: quase nada em baixa, 'fall' na máxima)
     const authority = Math.min(1, sp * 4) * (1 - ST.phys.fall * sp * sp);
     // 3) força centrífuga proporcional à curva e ao quadrado da velocidade, com inércia
-    const outT = pSeg.curve * sp * sp * ST.phys.out * K.out * (1 + (1 - tg) * 0.8);
+    const outT = pSeg.curve * sp * sp * ST.phys.out * K.out * W.out * (1 + (1 - tg) * 0.8);
     const tau = Math.abs(outT) > Math.abs(ST.outF) ? 0.35 : 0.12;
     ST.outF += (outT - ST.outF) * Math.min(1, dt / tau);
-    const auth = ST.phys.auth * K.auth;
+    const auth = ST.phys.auth * K.auth * W.auth;
     ST.playerX += (ST.steer * auth * authority * grip - ST.outF) * dt;
     ST.tele = {
       steerF: ST.steer * auth * authority * grip,
@@ -161,13 +163,23 @@ export function update(dt: number) {
       outF: ST.outF
     };
     if (drive && inp.brake) ST.speed += ST.BRAKE_NEW * (0.7 + 0.3 * tg) * dt;else if (drive && inp.gas) {
-      if (ST.speed < capN) ST.speed = Math.min(capN, ST.speed + ST.ACCEL_NEW * K.acc * (1 - 0.6 * Math.min(1, sp)) * dt);
+      // curva de potência (tuning.json > potencia)
+      if (ST.speed < capN) ST.speed = Math.min(capN, ST.speed + ST.ACCEL_NEW * K.acc * W.acc * powerAt(sp) * dt);
     } else ST.speed += (ST.state === 'finished' ? ST.LIFT_NEW * 0.5 : ST.LIFT_NEW) * dt;
     // depois da chegada o carro segue sozinho pela pista, sem centrífuga, voltando aos poucos para o meio
     if (ST.state === 'finished' || ST.state === 'results') {
       ST.outF = 0;
       ST.steer = 0;
       ST.playerX += (0 - ST.playerX) * Math.min(1, dt * 0.6);
+    }
+  }
+  // gravidade (tuning.json > gravidade): subindo perde velocidade; descendo ganha e pode passar um pouco da máxima
+  PSLOPE.v = easeSlope(PSLOPE.v, ST.state === 'pit' ? 0 : slopePct(pSeg), dt);
+  if (ST.state !== 'pit' && ST.speed > 0) {
+    const g = gravAcc(PSLOPE.v);
+    if (g < 0) ST.speed = Math.max(0, ST.speed + g * dt);else {
+      const hi = capN * (1 + W.down);
+      if (ST.speed < hi) ST.speed = Math.min(hi, ST.speed + g * dt);
     }
   }
   const wmP = pSeg.p1.world.w || 1;
@@ -501,7 +513,7 @@ export function update(dt: number) {
   } else {
     nitroRecharge(nitro, dt);
     // sem nitro, volta aos poucos para a velocidade máxima normal
-    if (ST.speed > capN) ST.speed = Math.max(capN, ST.speed - ST.MAX_SPEED * ST.phys.nDecay * dt);
+    if (ST.speed > capN) ST.speed = Math.max(capN, ST.speed - ST.MAX_SPEED * ST.phys.nDecay * W.decay * dt);
   }
   ST.playerX = clamp(ST.playerX, -3, 3);
   ST.speed = clamp(ST.speed, 0, Math.max(capN, nitro.active ? boostCap : ST.speed));

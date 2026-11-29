@@ -38,7 +38,10 @@ export const pc: PracticeConfig = {
   tireOn: false,
   nitroLap: false
 };
-export const RIVALS = ['ALVES', 'BRUNO', 'COSTA', 'DUARTE', 'ESTEVES', 'FARIAS', 'GOMES', 'HORTA', 'IKEDA', 'JARDIM', 'KLEIN', 'LIMA', 'MOURA', 'NUNES', 'OTTO', 'PRADO', 'QUEIROZ', 'RIBAS', 'SALLES'];
+/** Nomes padrão dos adversários (nome e sobrenome). */
+export const RIVALS = ['MARCOS ALVES', 'LUCAS BRUNO', 'RENATA COSTA', 'PAULO DUARTE', 'HELENA ESTEVES', 'DIEGO FARIAS', 'CARLA GOMES', 'TIAGO HORTA', 'KENJI IKEDA', 'JULIA JARDIM', 'ERIK KLEIN', 'SOFIA LIMA', 'ANDRE MOURA', 'LARA NUNES', 'HANS OTTO', 'FELIPE PRADO', 'BEATRIZ QUEIROZ', 'RUI RIBAS', 'NINA SALLES'];
+/** Nomes padrão antigos (só sobrenome, até o P98): perfis salvos com eles passam para os nomes completos. */
+export const RIVALS_OLD = ['ALVES', 'BRUNO', 'COSTA', 'DUARTE', 'ESTEVES', 'FARIAS', 'GOMES', 'HORTA', 'IKEDA', 'JARDIM', 'KLEIN', 'LIMA', 'MOURA', 'NUNES', 'OTTO', 'PRADO', 'QUEIROZ', 'RIBAS', 'SALLES'];
 export function fuelActive() {
   return ST.mode === 'test' ? ST.cfg.fuelOn : ST.mode === 'gp' ? ST.gp && ST.gp.practice ? pc.fuelOn : rc.fuelOn : false;
 }

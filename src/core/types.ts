@@ -132,6 +132,8 @@ export interface TrafficCar {
 }
 /** Oponente da corrida única. */
 export interface Rival {
+  /** inclinação sentida (gravidade gradual) */
+  gs?: number;
   ai: true;
   z: number;
   offset: number;
@@ -251,6 +253,9 @@ export interface TrackPlan {
   stands?: PlanStands[];
   /** fim de cada setor, em fração da volta (até 3 setores; padrão [1/3, 2/3]). Não aparece na pista. */
   sectors?: number[];
+  /** relevo "rampa + platô": a partir de a = [vértice, deslocamento], sobe por 'up' segmentos até a inclinação máxima
+   *  'slope' (%), fica plano por 'hold' segmentos e desce por 'down' até a altura que a pista já tinha ali. */
+  ramps?: { a: [number, number]; up: number; slope: number; hold: number; down: number }[];
 }
 
 // ---------- jogador e efeitos ----------
@@ -322,6 +327,8 @@ export interface Physics {
   nTop: number; nAcc: number; nDur: number; nRech: number; nWait: number; nMin: number; nDecay: number; nDelay: number;
   /** vácuo: ganho na velocidade máxima atrás de outro carro (0,08 = +8%) e alcance em segmentos */
   vac: number; vacLen: number;
+  /** vácuo: fração do alcance em força total, desalinhamento aceito, rapidez de entrada e saída (por segundo) */
+  vacCheio: number; vacLargura: number; vacSubida: number; vacQueda: number;
   slipTh: number; sparkF: number; susp: number; yaw: number;
   fuelDur: number; fuelLift: number; pitLim: number;
   tireDur: number; tireSlip: number; tireLoss: number; tireT: number;
@@ -330,6 +337,7 @@ export interface Physics {
 /** Acerto do carro: cada ajuste de -2 a +2 (0 = padrão). */
 export interface CarSetup { down: number; fuel: number; nitro: number }
 /** color/color2: índices em CAR_COLORS (cor principal e secundária); setup: acerto do carro. */
-export interface Profile { name: string; color: number; color2: number; rivals: string[]; setup: CarSetup }
+/** name/surname: nome e sobrenome do jogador. */
+export interface Profile { name: string; surname: string; color: number; color2: number; rivals: string[]; setup: CarSetup }
 /** Paleta: nome da cor → '#rrggbb'. */
 export type Palette = Record<string, string>;

@@ -34,7 +34,7 @@ check(await page.evaluate(() => JSON.parse(localStorage.getItem('finaldrive.prof
 await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await wait(2700);
 check(await st() === 'intro' || await st() === 'countdown' || await st() === 'race', 'acerto sai para a pista com a passagem do carro');
 await page.evaluate(() => { const g = window.__game, L = g.trackLength; g.keys.gas = true; g.gp.prog = L - 60 * 200; g.posv = ((L - 60 * 200 - g.PLAYER_Z_()) % L + L) % L; g.gp.lastPos = g.posv; });
-await wait(3000);
+await wait(5000);
 check(await page.evaluate(() => window.__game.gp.lapsDone) >= 1, 'treino livre conta voltas');
 await page.keyboard.press('Escape'); await page.click('#btnMenu'); await wait(200);
 // corrida única no Oito

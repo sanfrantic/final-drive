@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 98** (28/11/2026)
+Última versão: **Protótipo 100.2** (28/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -38,6 +38,60 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   1. Separar o `ST` em estados por área.
   2. Se ainda houver engasgos: levar a paleta indexada também ao fundo (céu, montanhas) e descartar os segmentos do infinito que já ficaram para trás.
   3. Rust/WebAssembly só para o desenho, se as medições indicarem.
+
+## Etapa 2 do roteiro: potência, gravidade e peso (P100, baseline aprovado pelo Victor)
+- **Curva de potência (`tuning.json > potencia`):**
+  - pontos [velocidade, força]: [0; 0,32], [0,1; 0,62], [0,3; 1], [0,55; 0,95], [0,8; 0,62], [1; 0,36]. Antes era uma reta de 1 (parado) a 0,4 (na máxima).
+  - 0–100 km/h: 1,16 s → 1,65 s; 0–200: 2,60 → 2,75 s; 0 a 90% da máxima: 4,53 → 4,32 s.
+  - Vale para o jogador e para os oponentes.
+- **Gravidade (`tuning.json > gravidade`):**
+  - 4 km/h por segundo a cada 1% de inclinação;
+  - na descida o carro pode passar até +6% da máxima (~354 km/h), e o excesso some como depois do nitro;
+  - mesma regra para os oponentes (`game/power.ts`).
+- **Peso (`tuning.json > peso`):**
+  - 1.100 kg para todos os carros;
+  - a cada +100 kg: −4% de aceleração, −2% de volante, +2% de centrífuga, +0,5 ponto de excesso na descida e 5% mais tempo para o excesso sumir;
+  - a tela de acerto mostra "PESO 1100 KG" (ou lb).
+  - Com todos iguais, o peso ainda não muda nada.
+- **Relevo "rampa + platô":**
+  - a planta aceita `ramps` (subida com inclinação máxima, platô e descida até a altura que a pista já tinha);
+  - **Victory Bay (Nuuvem), teste:** subida de 10% por 150 segmentos depois da curva 1, platô de 120 e descida de ~12% até a curva grande da direita, no lugar da crista;
+  - **Infinito:** rampas de 4% a 11%, com platô (menos na praia), mais íngremes com a dificuldade.
+- **Medição:**
+  - Na velocidade máxima, uma subida de 6% não tira velocidade, porque a força do motor na máxima (0,36) ainda vence a gravidade. Por isso a rampa de teste ficou em 10%, e mesmo assim o carro só cai de 334 para ~327 km/h. Na descida chega a 353 km/h.
+  - Para as subidas pesarem mais: `gravidade.kmhPorPorcento` em 6–8, ou baixar o fim da curva de potência.
+  - Oponentes no difícil (melhor volta, sem elástico): Nuuvem 33,4 → 33,9 s; Oito 34,3 → 34,4 s. O "limite sem nitro" ficou igual (~35,9 s).
+- **P100.1, relevo visível (pedido do Victor):** no P100 o relevo quase não aparecia; só se percebia pela velocidade.
+  - **Causa:** no pseudo-3D, uma rampa de inclinação constante só desloca a pista inteira alguns pixels; o que se vê é a mudança de inclinação.
+  - **Correção 1, rampas mais íngremes:** Victory Bay com 25% (descida de ~27%) e infinito de 10% a 28%. A gravidade caiu para 1,6 km/h/s por 1%, para manter a mesma perda de velocidade (25% × 1,6 = 40 km/h/s, como 10% × 4). As lombadas antigas passam a frear menos.
+  - **Correção 2, horizonte que acompanha o relevo (`tuning.json > relevo`):** céu, montanhas e morros descem na subida e sobem na descida. São 1 px por 1% de inclinação (numa tela de 180 px), com suavização de 0,3 s.
+  - **Medido:** subindo a 25%, de ~300 para ~265 km/h; descendo, até ~354. Oponentes no difícil: Nuuvem 33,7 s; Oito 34,6 s.
+- **P100.2, relevo mais suave e vácuo novo (pedido do Victor):**
+  - **Rampas:** Victory Bay em 16% (subida 180 segmentos, platô 60, descida 180); infinito de 7% a 18% (antes 10–28%).
+  - **Gravidade gradual:** nova chave `gravidade.resposta` (0,8 s). A inclinação "sentida" pelo carro (jogador e oponentes) se aproxima da real nesse tempo, então a perda e o ganho entram aos poucos. `kmhPorPorcento` subiu para 4,5 para a subida continuar pesando.
+  - **Medido:** subida de 16%, de 333 para ~300 km/h em ~2,5 s; descida de volta a 353 em ~2 s. Oponentes no difícil: Nuuvem 34,1 s; Oito 33,9 s.
+  - **Vácuo (`fisica`):** alcance `vacLen` 14 → 40 segmentos (~54 m); força total até 35% do alcance (`vacCheio`) e depois enfraquece até o fim; desalinhamento aceito 0,4 → 0,5 (`vacLargura`); entra em ~1,7 s (`vacSubida` 0,6/s) e sai em ~0,8 s (`vacQueda` 1,2/s). Antes entrava em 0,5 s e só funcionava colado. O ganho (`vac`, +8%) não mudou. O controle de alcance em Ajustes vai até 80.
+- **Pendente:** recalibração pelo Victor (oponentes e folga do infinito).
+
+## Etapa 1 do roteiro (P99)
+- **Nome e sobrenome do jogador:**
+  - no menu principal, dois campos de até 12 letras cada;
+  - o nome completo aparece na apresentação ("PILOTO"; se for comprido, em tamanho normal) e nos resultados.
+- **Adversários:**
+  - nome e sobrenome, até 25 caracteres, editáveis na lista;
+  - nomes padrão novos (MARCOS ALVES, LUCAS BRUNO...); perfis com os sobrenomes padrão antigos passam para eles, e nomes editados ficam;
+  - nas diferenças por setor aparece a forma curta ("M. ALVES").
+- **Decisões do Victor:**
+  - código de 3 letras: fica para depois, ainda sem decisão;
+  - números de corrida: descartados por enquanto, porque sem uso no HUD seriam só decoração.
+- **Unidades (`src/core/units.ts`):**
+  - três seletores independentes em Ajustes: velocidade (km/h ou mph), distância (km e m, ou mi e ft) e peso (kg ou lb);
+  - decisão do Victor: as unidades não têm relação com o idioma, e o jogador combina como quiser; o padrão é o métrico; a escolha fica salva (`finaldrive.units`);
+  - afeta o velocímetro, as barras da tela de acerto, a distância do infinito e o aviso de box (m ↔ ft).
+- **0–100 km/h (0–60 mph):**
+  - na tela de acerto, no lugar da porcentagem de aceleração;
+  - simulado com a mesma conta da física e o acerto atual.
+  - Hoje dá 1,16 s, porque a aceleração do jogo é de arcade. A curva de potência da etapa 2 pode trazer um número mais crível.
 
 ## Calibração em JSON (P98, etapa 0 do roteiro)
 - **Onde ficam os valores:** em `src/data/tuning.json`, com uma explicação de cada grupo em `_ajuda`. Os grupos são:
@@ -224,7 +278,7 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - aderência perdida no fim: 0,25.
 - **Elástico:** Leve 0,15 · Médio 0,35 · Forte 0,7.
 - **Nitro:** a recarga espera 2 s depois do uso (P82).
-- **Vácuo:** +8%, alcance de 14 segmentos (falta avaliar).
+- **Vácuo (P100.2):** +8%, alcance de 40 segmentos, força total até 35% do alcance, entra em ~1,7 s (falta avaliar).
 - **Oponentes:** habilidade nas curvas no difícil de 1,10–1,17 (aprovado no Nuuvem).
 - **Infinito:** folga de 1,10 → 0,95 (para calibrar).
 - **Acerto (P95):** valores iniciais de Claude, para calibrar. Ficam em `setupK`.

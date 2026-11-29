@@ -1,4 +1,5 @@
 // Carro do jogador e informações na tela.
+import { fmtShort, fmtSpeed } from "../core/units";
 import { t } from "../core/i18n";
 import { ST } from "../core/state";
 import { CP_LEN, EN, distNow, fmtKm } from "../modes/endless";
@@ -144,8 +145,7 @@ export function pitArrow() {
     const w = r < 4 ? r + 1 : 7 - r;
     R(ST.ctx, P.gold, ax, y + r * 2, w * 2, 2);
   }
-  const m = Math.round(d * SEG * (KMH_BASE / 3.6) / ST.BASE_SPEED / 10) * 10;
-  text(ST.ctx, m + ' M', x + 2, y + 20, P.white);
+  text(ST.ctx, fmtShort(d * SEG * (KMH_BASE / 3.6) / ST.BASE_SPEED), x + 2, y + 20, P.white);
 }
 export function introCard() {
   const a = clamp((ST.introT - 0.6) / 0.4, 0, 1);
@@ -155,7 +155,8 @@ export function introCard() {
     y = Math.round(ST.H * 0.2);
   const t1 = t('driver');
   text(ST.ctx, t1, Math.round(ST.W / 2 - textW(t1) / 2) + slide, y, P.gold);
-  text(ST.ctx, nm, Math.round(ST.W / 2 - textW(nm, 2) / 2) + slide, y + 12, P.white, 2);
+  const ns = textW(nm, 2) <= ST.W - 12 ? 2 : 1; // nome comprido: em tamanho normal
+  text(ST.ctx, nm, Math.round(ST.W / 2 - textW(nm, ns) / 2) + slide, y + 12, P.white, ns);
   if (ST.introT > INTRO_MOVE && Math.floor(ST.tGlobal * 3) % 2) text(ST.ctx, t('ready'), Math.round(ST.W / 2 - textW(t('ready'), 2) / 2), Math.round(ST.H * 0.42), P.gold, 2);
 }
 export function hudInner() {
@@ -173,7 +174,7 @@ export function hudInner() {
       const nm = ST.curSec >= 0 ? ST.sections[ST.curSec].name : t('straight');
       text(ST.ctx, nm, Math.round(ST.W / 2 - textW(nm) / 2), 5, P.gold);
     }
-    text(ST.ctx, String(Math.round(ST.speed / ST.BASE_SPEED * KMH_BASE)).padStart(3, ' ') + ' KM/H', 6, ST.H - 12, nitro.active ? P.gold : P.white);
+    text(ST.ctx, fmtSpeed(ST.speed / ST.BASE_SPEED * KMH_BASE), 6, ST.H - 12, nitro.active ? P.gold : P.white);
     if (ST.mode === 'test') teleBars();
     if (tireActive()) {
       const y = ST.H - 42,
@@ -212,8 +213,7 @@ export function hudInner() {
   text(ST.ctx, 'ALVO ' + fmt(ST.target), 6, 33, P.white);
   text(ST.ctx, 'ITENS', ST.W - 6 - textW('ITENS'), 5, P.gold);
   for (let i = 0; i < 3; i++) ST.ctx.drawImage(i < ST.items ? IMG.item : IMG.itemOff, ST.W - 6 - 48 + i * 16, 14);
-  const kmh = Math.round(ST.speed / ST.BASE_SPEED * KMH_BASE);
-  text(ST.ctx, String(kmh).padStart(3, ' ') + ' KM/H', 6, ST.H - 12, P.white);
+  text(ST.ctx, fmtSpeed(ST.speed / ST.BASE_SPEED * KMH_BASE), 6, ST.H - 12, P.white);
   const bw = Math.round(ST.W * 0.26),
     bx = Math.round(ST.W / 2 - bw / 2),
     by = 7;
@@ -267,7 +267,7 @@ function endlessHud() {
     R(ST.ctx, P.dark, bx, by, bw, 3);
     R(ST.ctx, P.purL, bx, by, Math.round(bw * f), 3);
   }
-  text(ST.ctx, String(Math.round(ST.speed / ST.BASE_SPEED * KMH_BASE)).padStart(3, ' ') + ' KM/H', 6, ST.H - 12, nitro.active ? P.gold : P.white);
+  text(ST.ctx, fmtSpeed(ST.speed / ST.BASE_SPEED * KMH_BASE), 6, ST.H - 12, nitro.active ? P.gold : P.white);
   if (ST.state === 'countdown') {
     const n = String(Math.ceil(ST.cd));
     text(ST.ctx, n, Math.round(W / 2 - textW(n, 4) / 2), Math.round(ST.H * 0.32), P.gold, 4);

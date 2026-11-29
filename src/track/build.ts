@@ -40,6 +40,19 @@ export function addSegment(curve: number, y: number) {
     fog: 1
   });
 }
+/** Perfil de rampa (0 a 1): inclinação constante no meio, com entrada e saída suaves (e = fração de cada transição). */
+export function rampProfile(t: number, e = 0.15) {
+  t = Math.max(0, Math.min(1, t));
+  const k = 1 / (1 - e);
+  if (t < e) return t * t / (2 * e) * k;
+  if (t > 1 - e) return 1 - (1 - t) * (1 - t) / (2 * e) * k;
+  return (e / 2 + (t - e)) * k;
+}
+/** Subida (ou descida) reta de 'len' segmentos até 'rise' (em unidades de SEG), com perfil de rampa. */
+export function addRamp(len: number, rise: number, curve = 0) {
+  const sy = lastY();
+  for (let n = 1; n <= len; n++) addSegment(curve, sy + rise * SEG * rampProfile(n / len));
+}
 export function addRoad(enter: number, hold: number, leave: number, curve: number, y: number) {
   const sy = lastY(),
     ey = sy + y * SEG,

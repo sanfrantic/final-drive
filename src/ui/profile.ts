@@ -1,7 +1,7 @@
 // Perfil do jogador: nome, cor do carro e nomes dos adversários.
 import { t } from "../core/i18n";
 import { ST } from "../core/state";
-import { RIVALS } from "../race/rules";
+import { RIVALS, RIVALS_OLD } from "../race/rules";
 import { applyTOD, palFor } from "../render/palette";
 import { cleanSetup } from "../game/setup";
 
@@ -29,8 +29,17 @@ export function saveProfile() {
 export function cleanName(v: unknown, max = 10) {
   return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 .!\-+]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
+/** Tamanho máximo do nome e do sobrenome do jogador; nome completo dos adversários. */
+export const NAME_MAX = 12, FULL_MAX = 25;
+/** Nome completo do jogador ("VICTOR SOUZA"); sem nome, "JOGADOR". */
 export function playerName() {
-  return cleanName(ST.profile.name) || t('player');
+  const f = cleanName(ST.profile.name, NAME_MAX), l = cleanName(ST.profile.surname, NAME_MAX);
+  return (f + ' ' + l).trim() || t('player');
+}
+/** Forma curta para onde falta espaço: inicial e sobrenome ("V. SOUZA"). Nome de uma palavra fica como está. */
+export function shortName(full: string) {
+  const p = full.trim().split(/\s+/);
+  return p.length < 2 ? full.trim() : p[0][0] + '. ' + p[p.length - 1];
 }
 export function applyCarColor() {
   const c = CAR_COLORS[ST.profile.color] || CAR_COLORS[0],
@@ -51,6 +60,7 @@ export function applyCarColor() {
 export function init() {
   ST.profile = {
     name: '',
+    surname: '',
     color: 0,
     color2: 7,
     rivals: RIVALS.slice(),
@@ -60,11 +70,13 @@ export function init() {
     const sv = JSON.parse(localStorage.getItem('finaldrive.profile') || 'null');
     if (sv) {
       ST.profile.name = sv.name || '';
+      ST.profile.surname = sv.surname || '';
       ST.profile.color = sv.color | 0;
       if (sv.color2 !== undefined) ST.profile.color2 = sv.color2 | 0;
       ST.profile.setup = cleanSetup(sv.setup);
+      // nomes antigos padrão (só sobrenome) viram os nomes completos novos; nomes editados ficam como estão
       if (Array.isArray(sv.rivals)) sv.rivals.forEach((n: unknown, i: number) => {
-        if (i < 19 && n) ST.profile.rivals[i] = String(n);
+        if (i < 19 && n && String(n) !== RIVALS_OLD[i]) ST.profile.rivals[i] = String(n);
       });
     }
   } catch (_) {}

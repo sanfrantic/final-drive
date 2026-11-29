@@ -21,6 +21,10 @@ function merge(dst: Record<string, unknown>, src: unknown, def: Record<string, u
     if (d === undefined) { bad.push(p); continue; }
     if (typeof d === 'number') {
       if (typeof v === 'number' && isFinite(v)) dst[k] = v; else bad.push(p);
+    } else if (Array.isArray(d)) {
+      // listas de pontos [x, y] (ex.: curva de potência): troca a lista inteira, se for válida
+      const ok = Array.isArray(v) && v.length >= 2 && v.every(q => Array.isArray(q) && q.length === 2 && q.every(n => typeof n === 'number' && isFinite(n)));
+      if (ok) dst[k] = (v as number[][]).map(q => q.slice()).sort((x, y) => x[0] - y[0]); else bad.push(p);
     } else if (d && typeof d === 'object') merge(dst[k] as Record<string, unknown>, v, d as Record<string, unknown>, bad, p + '.');
   }
 }
@@ -40,7 +44,9 @@ function diffFromFile() {
     for (const k in a) {
       if (k.startsWith('_')) continue;
       const x = a[k], y = b[k];
-      if (x && typeof x === 'object') {
+      if (Array.isArray(x)) {
+        if (JSON.stringify(x) !== JSON.stringify(y)) o[k] = x;
+      } else if (x && typeof x === 'object') {
         const sub: Record<string, unknown> = {};
         walk(x as Record<string, unknown>, y as Record<string, unknown>, sub);
         if (Object.keys(sub).length) o[k] = sub;

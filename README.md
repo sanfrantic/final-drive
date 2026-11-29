@@ -14,7 +14,7 @@ Status, ideias e roteiro do produto ficam em `docs/` (veja `docs/LEIA.md`).
 
 ## Calibração
 
-Os valores ajustáveis (física, oponentes, elástico, acerto do carro e modo infinito) ficam em **`src/data/tuning.json`**. Com `npm run dev` rodando, edite e salve: o jogo recarrega com os valores novos. Cada grupo tem uma explicação em `_ajuda`, no próprio arquivo.
+Os valores ajustáveis (física, curva de potência, gravidade, peso, oponentes, elástico, acerto do carro e modo infinito) ficam em **`src/data/tuning.json`**. Com `npm run dev` rodando, edite e salve: o jogo recarrega com os valores novos. Cada grupo tem uma explicação em `_ajuda`, no próprio arquivo.
 
 Para testar sem mexer no arquivo, use **Ajustes → Calibração**:
 - **COPIAR VALORES** copia os valores em uso, no formato do arquivo (dá para colar no tuning.json ou mandar para alguém);
