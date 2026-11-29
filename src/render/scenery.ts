@@ -1,5 +1,6 @@
 // Cenário 3D: túneis, muros, garagens, arquibancadas, ponte estaiada, viadutos e carros.
 import { curModel, sliceStep } from "./carModels";
+import { carBands, fxBegin, fxEnd } from "./carLight";
 import type { CablePiece, SegPoint, Segment, WallPiece, WallStyle } from "../core/types";
 import { ST } from "../core/state";
 import { CAM_H, ROAD_W, SEG } from "../core/config";
@@ -1015,7 +1016,7 @@ export function blitClip(img: HTMLCanvasElement, x: number, y: number, w: number
   ST.ctx.drawImage(img, 0, 0, img.width, sh, Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h - ch)));
 }
 /** Carro em fatias na pista. mdl = desenhado pelo modelo escolhido (oponentes e fantasma); senão, o carro antigo (tráfego). */
-export function drawStackCar(sl: HTMLCanvasElement[], sc: number, sx: number, sy: number, clipY: number, mdl = false) {
+export function drawStackCar(sl: HTMLCanvasElement[], sc: number, sx: number, sy: number, clipY: number, mdl = false, lz?: number, lx = 0) {
   if (!(sc > 0)) return;
   const m = mdl ? curModel() : null,
     mw = m ? m.w : 64,
@@ -1027,16 +1028,26 @@ export function drawStackCar(sl: HTMLCanvasElement[], sc: number, sx: number, sy
     lat = -(sx - ST.W / 2) / (ST.W / 2) * 1.6,
     x0 = sx - dW / 2,
     y0 = sy - dH;
+  // sombra e luz do trecho (render/carLight.ts): o carro passa por um quadro à parte só quando há efeito
+  const fxB = lz !== undefined && dW >= 6 ? carBands(lz, lx) : null,
+    up = (m ? sliceStep(m).up : 0.55) * k * ((m ? sl.length : SLICES) - 1),
+    sw = Math.abs(lat) * k * (m ? sl.length : SLICES) + 4 * k;
   if (m && IMG.carShadow) {
     const st = sliceStep(m), n = sl.length, side = lat / 1.7 * st.side, sh = IMG.carShadow;
     const shW = sh.width * k, shH = sh.height * k;
     blitClip(sh, x0 - 2 * k + side * k * (n - 1) / 2, sy - shH + k - st.up * k * (n - 1) / 2, shW, shH, clipY);
+  }
+  if (fxB) fxBegin(x0 - sw - 2, y0 - up - 2, dW + 2 * sw + 4, dH + up + 4);
+  const done = () => { if (fxB) fxEnd(fxB, y0 - up, sy); };
+  if (m && IMG.carShadow) {
+    const st = sliceStep(m), n = sl.length, side = lat / 1.7 * st.side;
     for (let i = n - 1; i >= 0; i--) {
       const ox = side * i * k,
         oy = -st.up * i * k;
       if (i === m.wheelF || i === m.wheelR) blitClip(IMG.wheelSlice, x0 + ox, y0 + oy, dW, dH, clipY);
       blitClip(sl[i], x0 + ox, y0 + oy, dW, dH, clipY);
     }
+    done();
     return;
   }
   if (sy - 2 * k < clipY) R(ST.ctx, P.dark, x0 + 3 * k + lat * 4 * k, sy - 4 * k - 0.55 * 4 * k, 58 * k, Math.min(4 * k, clipY - (sy - 4 * k - 0.55 * 4 * k)));
@@ -1046,6 +1057,7 @@ export function drawStackCar(sl: HTMLCanvasElement[], sc: number, sx: number, sy
     if (i === WHEEL_F || i === WHEEL_R) blitClip(IMG.wheelClassic, x0 + ox, y0 + oy, dW, dH, clipY);
     blitClip(sl[i], x0 + ox, y0 + oy, dW, dH, clipY);
   }
+  done();
 }
 // chamas do nitro dos oponentes, saindo dos escapamentos na direção da câmera
 export function rivalFlame(sc: number, sx: number, sy: number, clipY: number) {

@@ -1,4 +1,5 @@
 // Carro do jogador e informações na tela.
+import { carBands, fxBegin, fxEnd } from "./carLight";
 import { fmtShort, fmtSpeed } from "../core/units";
 import { t } from "../core/i18n";
 import { ST } from "../core/state";
@@ -33,10 +34,17 @@ export function drawPlayer() {
   const bx = px + Math.round(ST.roll),
     by = wy + Math.round(ST.susp) - vib,
     cx = Math.round(ST.W / 2 - 32) + sx + Math.round(ST.roll);
+  // sombra e luz do trecho sobre o carro (render/carLight.ts): só quando há algo no trecho
+  const fxB = ST.cfg.stack ? carBands(ST.pos + ST.PLAYER_Z, ST.playerX) : null,
+    fxTop = by - (m ? sliceStep(m).up * (IMG.slices.length - 1) : 0.55 * SLICES) - 2;
+  if (m && IMG.carShadow) {
+    // sombra em xadrez no asfalto, centrada no meio do carro (sem suspensão); fica fora do efeito de luz
+    const st = sliceStep(m), n = IMG.slices.length, yp = ST.yawV * st.side, dyp = st.up;
+    ST.ctx.drawImage(IMG.carShadow, px - 2 + Math.round(yp * (n - 1) / 2), wy + ch - IMG.carShadow.height + 1 + Math.round(-dyp * (n - 1) / 2));
+  }
+  if (fxB) fxBegin(px - 40, fxTop - 6, cw + 80, wy + ch + 8 - (fxTop - 6));
   if (m && IMG.carShadow) {
     const st = sliceStep(m), n = IMG.slices.length, yp = ST.yawV * st.side, dyp = st.up;
-    // sombra em xadrez no asfalto, centrada no meio do carro (sem suspensão)
-    ST.ctx.drawImage(IMG.carShadow, px - 2 + Math.round(yp * (n - 1) / 2), wy + ch - IMG.carShadow.height + 1 + Math.round(-dyp * (n - 1) / 2));
     for (let i = n - 1; i >= 0; i--) {
       if (i === m.wheelF) ST.ctx.drawImage(IMG.wheelSlice, px + Math.round(yp * i + ST.steer * 2 * st.k), wy + Math.round(-dyp * i));
       if (i === m.wheelR) ST.ctx.drawImage(IMG.wheelSlice, px + Math.round(yp * i), wy + Math.round(-dyp * i));
@@ -62,6 +70,7 @@ export function drawPlayer() {
     ST.ctx.drawImage(img.wheels, px, wy);
     ST.ctx.drawImage(img.body, bx, by);
   }
+  if (fxB) fxEnd(fxB, fxTop, wy + ch);
   if (ST.brakeOn) {
     const ox = bx + Math.round((img.w - 64) / 2);
     // modelo em fatias: acende os pixels das próprias lanternas

@@ -89,7 +89,7 @@ export function render() {
           ST.ctx.globalAlpha = 1;
           continue;
         }
-        if (ST.cfg.stack) drawStackCar((car.ai ? IMG.rivalSlices : IMG.trafficSlices)[car.ci || 0], sc, sx, sy, s.clip, !!car.ai && !!IMG.carShadow);else spr(car.img || IMG.carR, TRAFFIC_W, sc, sx, sy, -0.5, -1, s.clip);
+        if (ST.cfg.stack) drawStackCar((car.ai ? IMG.rivalSlices : IMG.trafficSlices)[car.ci || 0], sc, sx, sy, s.clip, !!car.ai && !!IMG.carShadow, car.z, car.offset);else spr(car.img || IMG.carR, TRAFFIC_W, sc, sx, sy, -0.5, -1, s.clip);
         if (car.ai && car.n.active) rivalFlame(sc, sx, sy, s.clip);
         if (ST.dark > 0.25) {
           const dW = TRAFFIC_W * sc * ST.W / 2,

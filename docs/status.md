@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 113** (30/11/2026)
+Última versão: **Protótipo 114** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -132,6 +132,14 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Cabeceiras e rampas:** placas alternando o tom, juntas, sombra do tabuleiro e da capa.
   - **Postes do viaduto:** cinza com lado iluminado e luminária, como os postes da pista.
 - **P113, sombra do viaduto no chão:** a sombra sob o tabuleiro (asfalto, zebra e chão ~38% mais escuros) ganhou penumbra: um segmento antes e um depois com a sombra em linhas alternadas, à moda 16-bit (`shadeEdge`). A sombra (viaduto, galeria e túnel de árvores) agora respeita o chão de areia e terra (`SHBCOL`), em vez de virar grama. Corrigido também o par claro/escuro das faixas nos trechos de sombra (vinha sempre "escuro"), que afetava as cores dos postes acesos e o sol da galeria.
+- **P114, sombras e luzes sobre os carros (níveis 1 e 2; o Victor descartou a luz direcional, que fugiria da direção de arte):** `src/render/carLight.ts`.
+  - Cada carro (jogador e oponentes) é dividido em 8 faixas da frente (topo do sprite) à traseira (base); cada faixa recebe a sombra ou a luz do segmento de pista em que aquela parte do carro está, só nos pixels do carro. Sem efeito no trecho, o carro é desenhado direto (custo zero).
+  - **Sombra do viaduto:** escurece como o asfalto (38%) e a borda varre o carro ao entrar e sair.
+  - **Túnel:** tom frio mais escuro (menos à noite, porque a paleta já escureceu o carro) e faixas de luz das luminárias do teto passando.
+  - **Galeria:** sombra cheia no segmento da coluna e sol entre as colunas (do lado aberto), piscando no ritmo das colunas.
+  - **Túnel de árvores:** manchas de sol fixas por segmento passando pelo carro.
+  - **Noite:** passar sob um poste aceso clareia o carro de leve.
+  - A sombra em xadrez no chão fica de fora do efeito; luzes de freio e fogo do nitro também (são luz própria).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.
