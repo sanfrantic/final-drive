@@ -32,13 +32,13 @@ export const CAR_WORLD = 333;
 // aliviar ou frear dá aderência extra (estilo Top Gear).
 /** Física padrão: vem de src/data/tuning.json > fisica (os controles de Ajustes partem daqui). */
 export const PHYS_DEF: Physics = { ...TUNING_FILE.fisica } as Physics;
-/** canvas principal na placa de vídeo (P124): ?gpu=1/0 no endereço ou Ajustes → Gráficos (vale ao recarregar).
- * Desligado = willReadFrequently (o canvas fica na CPU, como até o P123). */
+/** canvas principal na placa de vídeo (P124; padrão desde o P125, decisão do Victor depois da medição): ?gpu=1/0 no
+ * endereço ou Ajustes → Gráficos (vale ao recarregar). Desligado = willReadFrequently (o canvas fica na CPU). */
 export const GPU_KEY = 'finaldrive.gpu';
 export function gpuCanvas() {
   const q = params.get('gpu');
   if (q === '1' || q === '0') return q === '1';
-  try { return localStorage.getItem(GPU_KEY) === '1'; } catch (_) { return false; }
+  try { return localStorage.getItem(GPU_KEY) !== '0'; } catch (_) { return true; }
 }
 /** resolução escolhida (Ajustes / OPÇÕES), guardada no navegador; padrão 426x240 desde o P123 */
 export const RES_KEY = 'finaldrive.res';

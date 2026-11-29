@@ -70,3 +70,24 @@ Tamanho do trabalho: P = pequeno, M = médio, G = grande.
 | Carreira | P&D, kit Evo e hybrid kit, com teste mínimo opcional depois da etapa 2 |
 
 **Atenção:** a etapa 2 invalida calibrações já aprovadas (oponentes no Nuuvem e tempo do infinito). Por isso é feita de uma vez, com recalibração única.
+
+## Plataformas e executável de PC (avaliação de 30/11)
+**Medição de referência (P125):** no PC do Victor (Windows, monitor de 75 Hz, 426×240), 75 fps em todas as seções da pista de testes; o desenho usa de 1 a 3,6 ms por quadro, de um orçamento de 13,3 ms. Canvas na placa de vídeo como padrão (decisão do Victor).
+
+**Conclusão:** um executável de PC não exige reescrever o jogo. O caminho é empacotar a base atual com **Electron**, que traz o próprio motor do Chrome (mesmo desempenho medido), como fizeram Vampire Survivors e CrossCode na Steam. Reescrever só faz sentido para consoles (Switch, PlayStation, Xbox não aceitam Electron) ou se uma máquina fraca / Steam Deck ficar abaixo de 60 fps.
+
+**Avaliação por etapas:**
+1. **Medir no pior caso:** rodar Ajustes → Geral → "Medir desempenho" num notebook com vídeo integrado ou no Steam Deck. Se der 60 fps com folga, o Electron resolve o PC.
+2. **Protótipo em Electron (P):** .exe com tela cheia, controle e saves em arquivo; medir de novo no Deck (Linux), conferir tamanho (~80–120 MB) e tempo de abertura. Tauri gera arquivos menores, mas usa o navegador do sistema, e no Linux o canvas varia muito: evitar por causa do Deck. Momento: mais perto de ter uma versão jogável para mostrar.
+3. **Só se 1 ou 2 mostrarem limite, ou se consoles entrarem nos planos:** portar o que pesa. A lógica (pista, física, oponentes) já é separada do desenho.
+
+| Caminho | O que muda | Esforço | Ganho |
+|---|---|---|---|
+| Desenho em WebGL | Só o desenho; a lógica fica | M | Grande no desenho; continua web e Electron |
+| Desenho em Rust/WASM | O desenho vira pixels num buffer, como num console | M–G | Grande e previsível; abre caminho para nativo |
+| Reescrita nativa (C++, Rust ou C# com Godot/MonoGame) | Tudo | G (meses) | Consoles e desempenho máximo |
+
+**A favor de portar depois, se precisar:** sprites e cores já seguem o modelo dos consoles 16-bit (índices de paleta, troca de horário por tabela), então a reescrita seria tradução, não projeto novo; o roteiro determinístico e o teste da paleta servem de referência quadro a quadro.
+**Contra reescrever agora:** congelaria a criação de conteúdo (pistas, carros, interface) por meses, sem ganho visível no PC.
+
+**Recomendação (Claude):** seguir na base atual; medir numa máquina fraca quando der; protótipo em Electron perto da primeira versão jogável; reescrita só com consoles no plano ou se a medição na máquina fraca não passar. Decisão das plataformas continua com o Victor.

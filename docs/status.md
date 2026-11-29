@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 124** (30/11/2026)
+Última versão: **Protótipo 125** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -204,6 +204,7 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Horizonte na paleta indexada** (`indexLate` em `render/indexed.ts`): as camadas do horizonte eram redesenhadas a cada troca de paleta, ~40 ms num quadro só (o 1º quadro depois da troca levava ~55 ms). Agora são desenhadas uma vez em cores-chave e só recoloridas; o 1º quadro caiu para ~5 ms. Refeitas só quando muda a resolução, a captura dos sprites ou o lado dia/noite (janelas da cidade). Idêntico pixel a pixel nos 4 horizontes em 6 paletas.
   - **Ainda pesado:** a seção do BOX (arquibancadas desenhadas polígono a polígono): ~6 ms de média e p95 de ~11 ms em 426×240. Candidata seguinte, depois dos números do Victor.
   - Observação: com "Mostrar FPS e cores" ligado, o contador de cores lê a tela inteira a cada 30 quadros (um engasgo periódico); a medição desliga isso.
+- **P125, medição do Victor (Windows, Edge 158, monitor de 75 Hz, 426×240):** 75 fps cravados em todas as 23 seções, nos dois modos. Desenho de 1 a 3,6 ms por quadro em média (BOX 3,6 e CASCATA 3,0 os maiores; pior quadro 7,6 ms, de um orçamento de 13,3 ms). Na placa de vídeo o desenho ficou 10–20% mais rápido na maioria das seções, com um tranco único de 40 ms na primeira seção (preparação inicial da placa). **Decisão do Victor: canvas na placa de vídeo como padrão** (quem desligar em Ajustes → Gráficos continua na CPU). Falta medir numa máquina mais fraca (vídeo integrado, Steam Deck).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.
