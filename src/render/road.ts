@@ -3,7 +3,7 @@ import type { SegColor, SegPoint, Segment } from "../core/types";
 import { ST } from "../core/state";
 import { CAM_H, LANES, ROAD_W, SEG } from "../core/config";
 import { clamp } from "../core/util";
-import { BCOL, COL_LIT, P, mixHex, toHex } from "./palette";
+import { BCOL, COL_LIT, P, SHBCOL, SHCOL, mixHex, toHex } from "./palette";
 import { GAR_BAY, GAR_OFF, galShoulder } from "./scenery";
 import { SLICES } from "./sprites";
 import { CROSS_H } from "../track/plan";
@@ -63,7 +63,7 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
     b2 = s.p2.screen.wb;
   const c0 = s.color,
     litOn = ST.dark > 0.55 && s.lit && !c0.check && !s.tunnel,
-    par = c0 === ST.COL.LIGHT ? 'LIGHT' : 'DARK';
+    par: 'LIGHT' | 'DARK' = Math.floor(s.index / ST.RUMBLE) % 2 ? 'DARK' : 'LIGHT'; // pelo índice: as cores de sombra também alternam
   const lit = s.lit || 0,
     hi = litOn ? COL_LIT[lit][par] : c0,
     lo = litOn && lit > 1 ? COL_LIT[lit - 1][par] : c0,
@@ -84,7 +84,15 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
     yB = Math.min(Math.ceil(y1), Math.ceil(maxy), ST.H),
     dy = y1 - y2,
     lanes = s.lanes || LANES;
+  // penumbra: linhas alternadas com as cores da sombra
+  const gL0 = gL, gR0 = gR,
+    shE = s.shadeEdge ? (s.biome ? SHBCOL[s.biome] : SHCOL)[par] : null;
   for (let y = yA; y < yB; y++) {
+    if (shE) {
+      const odd = (y & 1) === 1;
+      gL = odd ? shE : gL0;
+      gR = odd ? shE : gR0;
+    }
     const t = (y - y2) / dy,
       x = x2 + (x1 - x2) * t,
       w = w2 + (w1 - w2) * t,

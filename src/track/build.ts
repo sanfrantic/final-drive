@@ -3,7 +3,7 @@ import type { SegPoint, SpriteDef, SpriteInst, Vec3, ZoneType } from "../core/ty
 import { ST } from "../core/state";
 import { DRAW_DIST, SEG, params } from "../core/config";
 import { easeIn, easeInOut, rng } from "../core/util";
-import { BCOL, SHCOL } from "../render/palette";
+import { BCOL, SHBCOL, SHCOL } from "../render/palette";
 import { TCOL } from "../render/road";
 import { OV_DEPTH, buildCables } from "../render/scenery";
 import { BOARDS, T, signImg } from "../render/sprites";
@@ -202,7 +202,8 @@ export function recolor(a = 0, b = ST.segs.length) {
     if (q.color === ST.COL.CHECK) continue;
     const d = Math.floor(q.index / ST.RUMBLE) % 2;
     const base = q.biome ? BCOL[q.biome] : null;
-    q.color = q.tunnel && !q.gallery ? d ? TCOL.DARK : TCOL.LIGHT : q.shadow || q.gallery || q.canopy ? d ? SHCOL.DARK : SHCOL.LIGHT : base ? d ? base.DARK : base.LIGHT : d ? ST.COL.DARK : ST.COL.LIGHT;
+    const shc = q.biome ? SHBCOL[q.biome] : SHCOL;
+    q.color = q.tunnel && !q.gallery ? d ? TCOL.DARK : TCOL.LIGHT : q.shadow || q.gallery || q.canopy ? d ? shc.DARK : shc.LIGHT : base ? d ? base.DARK : base.LIGHT : d ? ST.COL.DARK : ST.COL.LIGHT;
   }
 }
 // Largura variável: 'target' é o multiplicador da largura (1 = normal); 'ramp' = trechos de transição suave
@@ -217,6 +218,9 @@ export function setZone(a: number, b: number, type: ZoneType, side?: number) {
     const q = S(a);
     q.overpass = true;
     S(a + OV_DEPTH).overpassBack = a;
+    // penumbra: um segmento de cada lado com a sombra em linhas alternadas (borda suave, à moda 16-bit)
+    S(a - 2).shadeEdge = true;
+    S(a + OV_DEPTH + 3).shadeEdge = true;
     for (let n = a - 1; n < a + OV_DEPTH + 3; n++) {
       S(n).shadow = true;
       S(n).sprites = S(n).sprites.filter(o => o.item || o.onRoad || Math.abs(o.offset) > 3);

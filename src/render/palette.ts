@@ -79,6 +79,11 @@ export const BCOL: Record<Biome, Record<'LIGHT' | 'DARK', SegColor>> = {
   sand: { LIGHT: {} as SegColor, DARK: {} as SegColor },
   dirt: { LIGHT: {} as SegColor, DARK: {} as SegColor }
 };
+/** sombra (viaduto, galeria, túnel de árvores) sobre areia e terra: o chão continua do bioma, só mais escuro */
+export const SHBCOL: Record<Biome, Record<'LIGHT' | 'DARK', SegColor>> = {
+  sand: { LIGHT: {} as SegColor, DARK: {} as SegColor },
+  dirt: { LIGHT: {} as SegColor, DARK: {} as SegColor }
+};
 export const SHCOL: Record<'LIGHT' | 'DARK', SegColor> = {
   LIGHT: {} as SegColor,
   DARK: {} as SegColor
@@ -247,6 +252,9 @@ function applyColors(pal: Palette, d: number, w: number) {
   for (const [b, g1, g2] of [['sand', P.gravel, P.gravelD], ['dirt', mixHex(P.rockD, P.gravelD, 0.5), mixHex(P.rockD, P.gravelD, 0.25)]] as [Biome, string, string][]) {
     Object.assign(BCOL[b].LIGHT, { road: P.roadL, grass: g1, rumble: P.rumW, lane: P.lane });
     Object.assign(BCOL[b].DARK, { road: P.roadD, grass: g2, rumble: P.rumR, lane: null });
+    const sh = (c: string) => mixHex(c, '#000000', 0.38);
+    Object.assign(SHBCOL[b].LIGHT, { road: sh(P.roadL), grass: sh(g1), rumble: sh(P.rumW), lane: sh(P.lane) });
+    Object.assign(SHBCOL[b].DARK, { road: sh(P.roadD), grass: sh(g2), rumble: sh(P.rumR), lane: null });
   }
   litCols();
 }

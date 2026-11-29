@@ -650,6 +650,40 @@ export const OV_AB = 2.2;
 export const OV_END = 16;
 export const OV_FLAT = 30;
 export const OV_SLOPE = 46;
+// estilo do guia: concreto com capa clara, sombra em xadrez, juntas e base escura; pilares com volume (lado iluminado
+// à esquerda, sombra à direita) e travessa (capitel) sob o tabuleiro; parte de baixo do tabuleiro com vigas
+/** linha de xadrez de x0 a x1 (sombra projetada, transição de tom) */
+function ditherH(x0: number, x1: number, y: number, col: string, clip = ST.H) {
+  const Y = Math.round(y);
+  if (Y < 0 || Y >= Math.min(ST.H, clip)) return;
+  const a = Math.max(0, Math.round(Math.min(x0, x1))),
+    b = Math.min(ST.W, Math.round(Math.max(x0, x1)));
+  ST.ctx.fillStyle = col;
+  for (let x = a + ((a + Y) & 1); x < b; x += 2) ST.ctx.fillRect(x, Y, 1, 1);
+}
+/** pilar com volume e capitel: xc = centro, pw = largura na tela, yB = base do tabuleiro, yG = chão; shade escurece (atrás) */
+function ovPillar(xc: number, pw: number, yB: number, yG: number, clip: number, deckH: number, shade: number) {
+  const sh = (c: string) => shade > 0 ? mixHex(c, P.black, shade) : c,
+    yb = Math.min(clip, yG),
+    capH = Math.max(1, deckH * 0.32),
+    capW = pw * 2.4;
+  if (yb <= yB) return;
+  // fuste
+  rectC(xc - pw / 2, yB, pw, yb - yB, sh(P.rock));
+  rectC(xc - pw / 2, yB, Math.max(1, pw * 0.28), yb - yB, sh(P.rockL));
+  rectC(xc + pw / 2 - Math.max(1, pw * 0.3), yB, Math.max(1, pw * 0.3), yb - yB, sh(P.rockD));
+  // capitel (travessa sob o tabuleiro) e a sombra dele no fuste
+  rectC(xc - capW / 2, yB, capW, Math.min(capH, yb - yB), sh(P.rock));
+  rectC(xc - capW / 2, yB + capH - Math.max(1, capH * 0.25), capW, Math.max(1, capH * 0.25), sh(P.rockD));
+  rectC(xc + capW / 2 - Math.max(1, capW * 0.12), yB, Math.max(1, capW * 0.12), capH, sh(P.rockD));
+  for (let j = 0; j < 2; j++) ditherH(xc - pw / 2, xc + pw / 2, yB + capH + j, sh(P.rockD), clip);
+  // base (bloco de fundação) e sombra no chão
+  const fh = Math.max(1, (yG - yB) * 0.05);
+  if (yG - fh < clip) {
+    rectC(xc - pw * 0.7, yG - fh, pw * 1.4, Math.min(fh, clip - (yG - fh)), sh(P.rockD));
+    ditherH(xc - pw * 1.2, xc + pw * 1.6, yG, P.black, clip);
+  }
+}
 // o tabuleiro tem 4 segmentos de largura: pilares na frente e atrás
 // lado de trás do viaduto: segunda fila de pilares e a parte de baixo do tabuleiro (vista de baixo, liga a frente à traseira)
 export function overpassBackFill(s: Segment) {
@@ -667,7 +701,18 @@ export function overpassBackFill(s: Segment) {
   if (okF) {
     const kf = pf.screen.scale * ST.H / 2,
       wbf = pf.screen.wb;
-    polyFill([[p.screen.x - 16 * wb, p.screen.y - OV_BOT * k], [p.screen.x + 16 * wb, p.screen.y - OV_BOT * k], [pf.screen.x + 16 * wbf, pf.screen.y - OV_BOT * kf], [pf.screen.x - 16 * wbf, pf.screen.y - OV_BOT * kf]], P.dark, ST.H);
+    const yb = p.screen.y - OV_BOT * k,
+      yf = pf.screen.y - OV_BOT * kf;
+    polyFill([[p.screen.x - 16 * wb, yb], [p.screen.x + 16 * wb, yb], [pf.screen.x + 16 * wbf, yf], [pf.screen.x - 16 * wbf, yf]], mixHex(P.rockD, P.black, 0.45), ST.H);
+    // vigas longitudinais do tabuleiro vistas por baixo (faixas um tom acima), com a sombra em xadrez ao lado
+    for (const f of [0.2, 0.45, 0.7]) {
+      const y = yf + (yb - yf) * f,
+        xl = pf.screen.x - 16 * wbf + (p.screen.x - 16 * wb - (pf.screen.x - 16 * wbf)) * f,
+        xr = pf.screen.x + 16 * wbf + (p.screen.x + 16 * wb - (pf.screen.x + 16 * wbf)) * f,
+        th = Math.max(1, (yb - yf) * 0.06);
+      rectC(xl, y, xr - xl, th, mixHex(P.rockD, P.black, 0.2));
+      ditherH(xl, xr, y + th, mixHex(P.rockD, P.black, 0.2));
+    }
   }
   // muros de encontro (cabeceiras) sob o tabuleiro, dos dois lados: ligam o viaduto ao chão
   if (okF) {
@@ -677,15 +722,14 @@ export function overpassBackFill(s: Segment) {
     for (const sd of [-1, 1]) {
       const ob = sd * (w + OV_AB),
         of = sd * (wf + OV_AB);
-      polyFill([[p.screen.x + ob * wb, p.screen.y], [p.screen.x + ob * wb, p.screen.y - OV_BOT * k], [pf.screen.x + of * wbf, pf.screen.y - OV_BOT * kf], [pf.screen.x + of * wbf, pf.screen.y]], P.rockD, clip);
+      polyFill([[p.screen.x + ob * wb, p.screen.y], [p.screen.x + ob * wb, p.screen.y - OV_BOT * k], [pf.screen.x + of * wbf, pf.screen.y - OV_BOT * kf], [pf.screen.x + of * wbf, pf.screen.y]], mixHex(P.rockD, P.black, 0.15), clip);
     }
   }
   for (const sd of [-1, 1]) {
     const xc = p.screen.x + sd * (w + OV_PIL) * wb,
       pw = Math.max(1, 170 * p.screen.scale * ST.W / 2),
       yB = p.screen.y - OV_BOT * k;
-    rectC(xc - pw / 2, yB, pw, Math.min(clip, p.screen.y) - yB, P.rockD);
-    rectC(xc - pw / 2, yB, Math.max(1, pw * 0.3), Math.min(clip, p.screen.y) - yB, P.rock);
+    ovPillar(xc, pw, yB, p.screen.y, clip, (OV_TOP - OV_BOT) * k, 0.35); // fila de trás, na sombra do tabuleiro
   }
 }
 export function overpassFill(s: Segment) {
@@ -703,8 +747,7 @@ export function overpassFill(s: Segment) {
   for (const sd of [-1, 1]) {
     const xc = p.screen.x + sd * (w + OV_PIL) * wb,
       pw = Math.max(1, 170 * sc * ST.W / 2);
-    rectC(xc - pw / 2, yB, pw, Math.min(clip, y0) - yB, P.rockD);
-    rectC(xc - pw / 2, yB, Math.max(1, pw * 0.3), Math.min(clip, y0) - yB, P.rockL);
+    ovPillar(xc, pw, yB, y0, clip, yB - yT, 0);
   }
   // cabeceiras: muro de concreto do chão até o tabuleiro e, depois da ponta, um aterro de grama descendo até o chão
   for (const sd of [-1, 1]) {
@@ -719,6 +762,12 @@ export function overpassFill(s: Segment) {
     polyFill([[xe, yT], [xf, yT], [xf + sd * 0.5, yT + hT], [xe, yT + hT]], P.rockL, clip);
     polyFill([[xf, yT], [xs, y0], [xs - sd * Math.max(1, hT * 1.4), y0], [xf - sd * 0.5, yT + hT]], P.rockL, clip);
     polyFill([[xe, y0 - Math.max(1, (y0 - yT) * 0.07)], [xs - sd * ((xs - xf) * 0.07), y0 - Math.max(1, (y0 - yT) * 0.07)], [xs, y0], [xe, y0]], P.rockD, clip);
+    // sombra da capa e juntas verticais na parte reta da rampa
+    ditherH(xe, xf, yT + hT, P.rockD, clip);
+    for (let j = 1; j < 6; j++) {
+      const xx = xe + (xf - xe) * j / 6;
+      rectC(xx, yT + hT, 1, Math.min(clip, y0) - yT - hT, mixHex(P.rock, P.rockD, 0.6));
+    }
     // faixa de patrocínio na lateral da rampa
     {
       const a2 = Math.min(xe, xf),
@@ -748,17 +797,33 @@ export function overpassFill(s: Segment) {
     rectC(Math.min(xe, xs), Math.min(clip, y0), Math.abs(xs - xe), Math.max(1, (y0 - yT) * 0.05), P.dark);
     const a = Math.min(xa, xe),
       b = Math.max(xa, xe);
+    // cabeceira: placas de concreto alternando o tom, juntas, sombra do tabuleiro em cima e base escura
     rectC(a, yT, b - a, Math.min(clip, y0) - yT, P.rock);
+    for (let j = 0; j < 4; j++) if (j % 2) {
+      const x0 = xa + (xe - xa) * j / 4, x1 = xa + (xe - xa) * (j + 1) / 4;
+      rectC(Math.min(x0, x1), yB, Math.abs(x1 - x0), Math.min(clip, y0) - yB, mixHex(P.rock, P.rockL, 0.35));
+    }
     for (let j = 1; j < 4; j++) {
       const xx = xa + (xe - xa) * j / 4;
       rectC(xx, yB, 1, Math.min(clip, y0) - yB, P.rockD);
     }
+    for (let j = 0; j < 3; j++) ditherH(a, b, yB + j * 2, P.rockD, clip);
     rectC(a, Math.min(clip, y0) - Math.max(1, (y0 - yB) * 0.06), b - a, Math.max(1, (y0 - yB) * 0.06), P.rockD);
   }
-  rectC(xL, yT, xR - xL, yB - yT, P.rock);
-  rectC(xL, yB - (yB - yT) * 0.12, xR - xL, (yB - yT) * 0.12, P.rockD);
-  const bh = (yB - yT) * 0.5,
-    by = yT + (yB - yT) * 0.22;
+  // face do tabuleiro: capa clara em cima, face, juntas de dilatação, pingadeira escura embaixo e sombra em xadrez
+  const dH = yB - yT;
+  rectC(xL, yT, xR - xL, dH, P.rock);
+  rectC(xL, yT, xR - xL, Math.max(1, dH * 0.1), P.rockL);
+  rectC(xL, yT, xR - xL, 1, P.white);
+  ditherH(xL, xR, yT + Math.max(1, dH * 0.1), P.rockD);
+  rectC(xL, yB - dH * 0.14, xR - xL, dH * 0.14, P.rockD);
+  ditherH(xL, xR, yB, P.black, clip);
+  for (let j = -7; j <= 7; j++) {
+    const xx = p.screen.x + j * 2.2 * wb;
+    if (xx > xL && xx < xR) rectC(xx, yT + dH * 0.1, 1, dH * 0.76, mixHex(P.rock, P.rockD, 0.6));
+  }
+  const bh = dH * 0.42,
+    by = yT + dH * 0.26;
   if (bh >= 2) {
     const n = Math.max(1, Math.round((xR - xL) / Math.max(8, bh * 6)));
     for (let i = 0; i < n; i++) {
@@ -797,25 +862,37 @@ export function overpassFill(s: Segment) {
     }
   }
   // guarda-corpo do tabuleiro e das rampas, na frente dos carros
-  rectC(xL, yT - (yB - yT) * 0.25, xR - xL, Math.max(1, (yB - yT) * 0.06), P.rockL);
-  for (let x = xL; x < xR; x += Math.max(2, wb * 0.25)) rectC(x, yT - (yB - yT) * 0.25, 1, (yB - yT) * 0.25, P.rockL);
+  // guarda-corpo: mureta de concreto com capa clara e um corrimão metálico com montantes por cima
+  {
+    const ph = dH * 0.2, rh = dH * 0.16, ty = yT - ph;
+    rectC(xL, ty, xR - xL, ph, mixHex(P.rock, P.rockL, 0.4));
+    rectC(xL, ty, xR - xL, Math.max(1, ph * 0.25), P.rockL);
+    ditherH(xL, xR, ty + Math.max(1, ph * 0.25), P.rock);
+    rectC(xL, ty - rh, xR - xL, Math.max(1, rh * 0.22), P.rockL);
+    for (let x = xL; x < xR; x += Math.max(3, wb * 0.4)) rectC(x, ty - rh, 1, rh, P.rock);
+  }
   for (const sd of [-1, 1]) {
     const xe = p.screen.x + sd * OV_END * wb,
       xf = p.screen.x + sd * OV_FLAT * wb,
       rl = (y0 - yT) * 0.22,
       a2 = Math.min(xe, xf),
       b2 = Math.max(xe, xf);
-    rectC(a2, yT - rl, b2 - a2, Math.max(1, rl * 0.25), P.rockL);
-    for (let x = a2; x < b2; x += Math.max(2, wb * 0.6)) rectC(x, yT - rl, 1, rl, P.rockL);
+    rectC(a2, yT - rl * 0.55, b2 - a2, rl * 0.55, mixHex(P.rock, P.rockL, 0.4));
+    rectC(a2, yT - rl * 0.55, b2 - a2, Math.max(1, rl * 0.14), P.rockL);
+    rectC(a2, yT - rl, b2 - a2, Math.max(1, rl * 0.12), P.rockL);
+    for (let x = a2; x < b2; x += Math.max(3, wb * 0.8)) rectC(x, yT - rl, 1, rl * 0.45, P.rock);
     // postes de iluminação em cima da rampa e do tabuleiro
     const lh = 1100 * k,
       lw = Math.max(1, 60 * sc * ST.W / 2);
     for (let i = 0; i < 5; i++) {
       const X = 4 + i * (OV_FLAT - 6) / 4,
         lx = p.screen.x + sd * X * wb;
-      rectC(lx - lw / 2, yT - lh, lw, lh, P.dark);
-      rectC(lx - sd * lw * 3, yT - lh, lw * 4, Math.max(1, lw * 1.2), P.dark);
-      rectC(lx - sd * lw * 3, yT - lh + Math.max(1, lw * 1.2), lw * 2, Math.max(1, lw * 0.8), ST.dark > 0.4 ? ST.P_DAY.lamp : P.rockL);
+      // poste no estilo dos postes da pista: cinza com o lado iluminado, braço e luminária
+      rectC(lx - lw / 2, yT - lh, lw, lh, P.rock);
+      rectC(lx - lw / 2, yT - lh, Math.max(1, lw * 0.4), lh, P.rockL);
+      rectC(lx - sd * lw * 3, yT - lh, lw * 4, Math.max(1, lw * 1.2), P.rock);
+      rectC(lx - sd * lw * 3, yT - lh, lw * 4, Math.max(1, lw * 0.4), P.rockL);
+      rectC(lx - sd * lw * 3, yT - lh + Math.max(1, lw * 1.2), lw * 2, Math.max(1, lw * 0.8), ST.dark > 0.4 ? ST.P_DAY.lamp : P.lamp);
     }
   }
 }

@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 111** (30/11/2026)
+Última versão: **Protótipo 113** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -124,6 +124,14 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Logos:** `public/sprites/logo_estudio.png` e `public/sprites/logo_jogo.png` (instruções em `art/logos/LEIA.md`); sem eles, aparecem logos provisórios. O `build:file` embute os dois.
   - **Desenvolvimento:** `?abertura=0` no endereço ou Ajustes → Geral → "Pular a abertura" vão direto ao menu. Os testes `roteiro` e `paleta` usam `?abertura=0`; o teste de fumaça passa pela abertura.
   - A versão do `package.json` aparece no canto do título (`__VERSION__`, definido no `vite.config.ts`).
+- **P112, viadutos no estilo do guia (pedido do Victor):** `overpassFill` e `overpassBackFill` em `render/scenery.ts`.
+  - **Tabuleiro:** capa clara com aresta branca e sombra em xadrez, juntas de dilatação, pingadeira escura e sombra em xadrez embaixo; a faixa de patrocínio continua.
+  - **Guarda-corpo:** mureta de concreto com capa clara e corrimão metálico com montantes (no tabuleiro e nas rampas).
+  - **Pilares:** fuste com volume (lado iluminado à esquerda, sombra à direita), capitel (travessa) sob o tabuleiro com a sombra dele no fuste, bloco de fundação e sombra no chão; a fila de trás fica na sombra do tabuleiro.
+  - **Por baixo:** o fundo do tabuleiro ganhou vigas longitudinais (faixas um tom acima com sombra em xadrez).
+  - **Cabeceiras e rampas:** placas alternando o tom, juntas, sombra do tabuleiro e da capa.
+  - **Postes do viaduto:** cinza com lado iluminado e luminária, como os postes da pista.
+- **P113, sombra do viaduto no chão:** a sombra sob o tabuleiro (asfalto, zebra e chão ~38% mais escuros) ganhou penumbra: um segmento antes e um depois com a sombra em linhas alternadas, à moda 16-bit (`shadeEdge`). A sombra (viaduto, galeria e túnel de árvores) agora respeita o chão de areia e terra (`SHBCOL`), em vez de virar grama. Corrigido também o par claro/escuro das faixas nos trechos de sombra (vinha sempre "escuro"), que afetava as cores dos postes acesos e o sol da galeria.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

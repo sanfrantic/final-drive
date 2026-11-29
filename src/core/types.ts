@@ -98,6 +98,8 @@ export interface Segment {
   canopy?: boolean;
   facade?: string;
   shadow?: boolean;
+  /** borda da sombra (penumbra): metade das linhas na cor da sombra */
+  shadeEdge?: boolean;
   ground?: Partial<Record<SideKey, GroundType>>;
   wall?: Partial<Record<SideKey, WallPiece>>;
   deep?: number;
