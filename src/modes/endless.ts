@@ -14,7 +14,7 @@ import { findSeg, resetRace } from "../game/world";
 import { cornerLimit } from "../race/ai";
 import { applyTOD } from "../render/palette";
 import { BOARDS, IMG, T } from "../render/sprites";
-import { RAIL_EXT, addRamp, addRoad, addSegment, addSprite, lastY, recolor, setTunnel, setWidth, setZone } from "../track/build";
+import { RAIL_EXT, addCliff, addRamp, addRoad, addSegment, addSprite, lastY, recolor, setTunnel, setWidth, setZone } from "../track/build";
 import { SEA_OFF } from "../render/road";
 import { $ } from "../ui/dom";
 import { el, fit, show } from "../ui/screens";
@@ -162,6 +162,8 @@ function* genChunk(): Generator<void, void, void> {
     if (free(z0 - RAIL_EXT, z1 + RAIL_EXT)) {
       setZone(z0, z1, high ? 'highbridge' : 'bridge');
       reserve(z0 - RAIL_EXT, z1 + RAIL_EXT, [-1, 1]);
+      // às vezes, no campo, a ponte baixa passa ao pé de uma encosta com cascata (de um lado só)
+      if (!high && scene === 'campo' && r() < 0.35) addCliff(z0 - 10, z1 + 10, r() < 0.5 ? -1 : 1, 'rock');
     }
   }
   // túnel (não na praia)
@@ -207,9 +209,12 @@ function* genChunk(): Generator<void, void, void> {
       setZone(s + 10, e - 5, 'gravel', out);
       reserve(s + 10, e - 5, [out]);
     } else if (r() < 0.15 + 0.25 * lv && !(scene === 'praia' && out === EN.seaSide)) {
-      const rk = r();
-      setZone(s, e, scene === 'campo' ? rk < 0.5 ? 'plain' : rk < 0.8 ? 'rock' : 'falls' : scene === 'deserto' ? 'canyon' : 'plain', out);
-      reserve(s, e, [out]);
+      const rk = r(),
+        kind = scene === 'campo' ? rk < 0.5 ? 'plain' : rk < 0.8 ? 'rock' : 'falls' : scene === 'deserto' ? 'canyon' : 'plain',
+        both = (kind === 'falls' || kind === 'canyon') && r() < 0.3 && free(s, e);
+      // cascata e cânion às vezes dos dois lados
+      setZone(s, e, kind, both ? 0 : out);
+      reserve(s, e, both ? [-1, 1] : [out]);
     }
   }
   if (scene === 'canion') {

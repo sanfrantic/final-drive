@@ -4,7 +4,7 @@ import { ST } from "../core/state";
 import { CAM_H, LANES, ROAD_W, SEG } from "../core/config";
 import { clamp } from "../core/util";
 import { BCOL, COL_LIT, P, SHBCOL, SHCOL, mixHex, toHex } from "./palette";
-import { GAR_BAY, GAR_OFF, galShoulder } from "./scenery";
+import { CLIFF_OFF, GAR_BAY, GAR_OFF, galShoulder } from "./scenery";
 import { SLICES } from "./sprites";
 import { CROSS_H } from "../track/plan";
 
@@ -14,6 +14,8 @@ export const TUN_H = 1900;
 export const WALL_GAP = 0.3;
 /** galeria: uma coluna (e uma viga no teto) a cada GAL_STEP segmentos */
 export const GAL_STEP = 4;
+/** poço da cascata começa esta distância além da borda (a mureta fica em 0,24: a água começa bem atrás dela) */
+export const POOL_IN = 0.42;
 export const TCOL: Record<'LIGHT' | 'DARK', SegColor> = {
   LIGHT: {
     road: '#50505c',
@@ -213,6 +215,22 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
       } else if (g.R === 'gravel') {
         ST.ctx.fillStyle = (s.index >> 1) % 2 ? P.gravel : P.gravelD;
         ST.ctx.fillRect(RR, y, gw, 1);
+      }
+    }
+    // poço da cascata: água só entre a mureta (com folga, escondida atrás dela) e a encosta; a faixa entre a pista e a
+    // mureta continua sendo chão, então quem encosta na mureta não passa por água
+    if (s.cliff && !s.ground) {
+      const wv = (s.index + Math.floor(ST.tGlobal * 3) >> 1) % 2;
+      for (const [k, sd] of [['L', -1], ['R', 1]] as const) {
+        if (s.cliff[k] !== 'rock') continue;
+        const a = x + sd * (w + POOL_IN * wb), b = x + sd * (w + CLIFF_OFF * wb),
+          A = Math.round(Math.max(0, Math.min(a, b))), B = Math.round(Math.min(ST.W, Math.max(a, b)));
+        if (B > A) {
+          ST.ctx.fillStyle = wv ? P.water : P.waterD;
+          ST.ctx.fillRect(A, y, B - A, 1);
+          ST.ctx.fillStyle = P.foam;
+          ST.ctx.fillRect(sd < 0 ? B - 1 : A, y, 1, 1);
+        }
       }
     }
     ST.ctx.fillStyle = gL.rumble;

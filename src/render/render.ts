@@ -11,7 +11,7 @@ import { drawPlayer, hud } from "./hud";
 import { P, toHex } from "./palette";
 import { renderPit } from "./pitScene";
 import { TW, drawSeg, project, rectC } from "./road";
-import { TRAFFIC_W, canopyFill, canopyTop, drawBarriers, drawCables, drawStackCar, drawTunnelSeg, galSlab, galWall, garageFill, overpassBackFill, overpassFill, pylonLegs, rivalFlame, sideWallFill, spr, standFill } from "./scenery";
+import { TRAFFIC_W, canopyFill, cliffFill, canopyTop, drawBarriers, drawCables, drawStackCar, drawTunnelSeg, galSlab, galWall, garageFill, overpassBackFill, overpassFill, pylonLegs, rivalFlame, sideWallFill, spr, standFill } from "./scenery";
 import { IMG, R } from "./sprites";
 
 export function render() {
@@ -70,6 +70,10 @@ export function render() {
       if (s.overpass) overpassFill(s);
       if (s.pylon) pylonLegs(s);
       if (s.cab) drawCables(s);
+      if (s.cliff) {
+        if (s.cliff.L) cliffFill(s, -1, s.cliff.L);
+        if (s.cliff.R) cliffFill(s, 1, s.cliff.R);
+      }
       if (s.wall) {
         if (s.wall.L) sideWallFill(s, -1, s.wall.L);
         if (s.wall.R) sideWallFill(s, 1, s.wall.R);

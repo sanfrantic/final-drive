@@ -507,12 +507,14 @@ export function standFill(s: Segment) {
 export const SIDE_WALL: Record<WallStyle, { h: number; off: number }> = {
   wall: { h: 420, off: 0.24 },
   rock: { h: 2600, off: 0.3 },
-  falls: { h: 2600, off: 0.3 },
+  /** cascata: o que colide é a mureta de proteção junto à pista; o paredão fica CLIFF_OFF mais longe, com um poço no vão */
+  falls: { h: 230, off: 0.24 },
   rail: { h: 200, off: 0.22 },
   /** guard-rail da área de escape, mais longe da pista (RUNOFF_OFF em track/build.ts) */
   runoff: { h: 200, off: 0.75 },
   plain: { h: 420, off: 0.24 },
-  canyon: { h: 3200, off: 0.3 }
+  /** cânion: como a cascata, a mureta colide e o paredão de arenito fica afastado (cliff 'sand') */
+  canyon: { h: 230, off: 0.24 }
 };
 /** número pseudoaleatório estável por bloco de pedra */
 const hh32 = (a: number, b: number) => {
@@ -553,14 +555,7 @@ export function sideWallFill(s: Segment, sd: number, cfgW: WallPiece) {
     const H0 = bot - top,
       u = s.index + t; // posição ao longo da pista, em segmentos
     const sty = cfgW.style;
-    if (sty === 'canyon') {
-      // paredão de arenito: camadas marrons e alaranjadas, topo claro, juntas verticais um tom abaixo
-      const band = Math.floor((yb - top) / Math.max(1, hh) * 9 + s.index % 4 * 0.35);
-      fill(band % 3 === 0 ? P.trunkD : band % 3 === 1 ? P.trunk : P.gravelD, x, top, H0);
-      fill(P.gravel, x, top, Math.max(1, Math.round(H0 * 0.03)));
-      if (hh32(Math.floor(u / 3), 7) % 5 === 0) fill(P.trunkD, x, top + Math.round(H0 * 0.1), Math.round(H0 * 0.6));
-      fill(mixHex(P.trunkD, P.black, 0.3), x, bot - Math.max(1, Math.round(H0 * 0.05)), Math.max(1, Math.round(H0 * 0.05)));
-    } else if (sty === 'rock' || sty === 'falls') {
+    if (sty === 'rock') {
       // paredão de pedra em blocos irregulares: cada bloco tem um tom (luz de cima), topo com mato
       const rows = 7,
         bu = Math.floor(u / 2);
@@ -576,7 +571,6 @@ export function sideWallFill(s: Segment, sd: number, cfgW: WallPiece) {
       if (hh32(Math.floor(u * 2), 3) % 3 === 0) fill(mixHex(P.rockD, P.black, 0.2), x, top, H0); // fendas verticais
       fill(P.rockL, x, top, Math.max(1, Math.round(H0 * 0.03)));
       if (hh32(Math.floor(u), 11) % 3 !== 0) fill(hh32(Math.floor(u), 12) % 2 ? P.leaf0 : P.leaf1, x, top, Math.max(1, Math.round(H0 * (0.05 + (hh32(Math.floor(u * 2), 5) % 5) * 0.015))));
-      if (sty === 'falls') waterfall(s, u, x, top, bot, H0);
     } else if (sty === 'rail' || sty === 'runoff') {
       // guard-rail: lâmina dupla onda no terço de cima (reflexo, claro, vinco, sombra) e postes até o chão
       const post = Math.floor(u * 2) % 4 === 0;
@@ -600,7 +594,7 @@ export function sideWallFill(s: Segment, sd: number, cfgW: WallPiece) {
       fill(P.rockD, x, bot - Math.max(1, Math.round(H0 * 0.12)), Math.max(1, Math.round(H0 * 0.12)));
       const ba = Math.round(top + H0 * 0.25),
         bb = Math.round(top + H0 * 0.75);
-      if (sty === 'plain') {
+      if (sty === 'plain' || sty === 'falls' || sty === 'canyon') {
         if (bb > ba) fill(P.rockD, x, Math.round(top + H0 * 0.55), Math.max(1, Math.round(H0 * 0.08)));
       } else if (bb > ba) {
         const uu = u * SEG / 1400,
@@ -613,34 +607,199 @@ export function sideWallFill(s: Segment, sd: number, cfgW: WallPiece) {
     }
   }
 }
-/** cascata sobre o paredão: quedas d'água a cada ~40 m, listras descendo com o tempo e espuma na base */
-export const FALLS_EVERY = 40;
-export const FALLS_W = 12;
-function waterfall(s: Segment, u: number, x: number, top: number, bot: number, H0: number) {
-  const k = ((u % FALLS_EVERY) + FALLS_EVERY) % FALLS_EVERY;
-  if (k >= FALLS_W) return;
-  const edge = k < 1.2 || k > FALLS_W - 1.2,
-    g = ST.ctx,
-    tm = ST.tGlobal * 6,
-    seed = (Math.floor(u * 3) * 7) % 11;
-  // listras verticais longas descendo (cada coluna da queda com a sua fase), espuma nas bordas e névoa na base
-  const cols = [P.water, mixHex(P.water, P.foam, 0.45), P.water, P.waterD, P.waterD, mixHex(P.water, P.foam, 0.2)];
-  const lipH = Math.max(1, Math.round(H0 * 0.04)),
-    step = Math.max(2, Math.round(H0 / 40));
-  for (let y = top + lipH; y < bot; y += step) {
-    const v = (y - top) / Math.max(1, H0),
-      i = Math.floor((y - top) / step * 0.5 - tm + seed);
-    g.fillStyle = edge ? (i & 1 ? P.foam : mixHex(P.water, P.foam, 0.5)) : cols[(i % 6 + 6) % 6];
-    g.fillRect(x, y, 1, Math.min(step, bot - y));
-    if (v > 0.82 && ((x + Math.floor(y / step)) & 1) === 0) {
-      g.fillStyle = P.foam;
+// ---------- Cascata: encosta de pedra com quedas d'água ----------
+// A encosta fica CLIFF_OFF larguras de pista além da mureta, com um poço no vão. A crista é orgânica (ruído em três
+// escalas, com picos e selas) e a face tem volume: facetas inclinadas iluminadas de cima à esquerda, estratos
+// ondulados, fendas, base úmida e mato no alto. Nas pontas do trecho, a encosta continua para fora como o flanco de uma
+// montanha até a borda da tela. As quedas saem de um entalhe na crista.
+export const CLIFF_OFF = 1.7;
+export const FALLS_EVERY = 44;
+export function fallsGeom(idx: number) {
+  const w = 12 + hh32(idx, 1) % 9;               // 12 a 20 m de largura na base
+  const s0 = 4 + hh32(idx, 2) % (FALLS_EVERY - w - 8);
+  return { s0, w };
+}
+/** ruído suave 1D (valor interpolado), 0..1 */
+function vnoise(x: number, seed: number) {
+  const i = Math.floor(x), f = x - i, a = hh32(i, seed) / 4294967296, b = hh32(i + 1, seed) / 4294967296, t = f * f * (3 - 2 * f);
+  return a + (b - a) * t;
+}
+/** altura da crista da encosta (unidades do mundo) na posição u (segmentos) */
+export function cliffH(u: number, sand = false) {
+  if (sand) return 3800 + 2600 * vnoise(u / 30, 141) + 1100 * vnoise(u / 9, 142) + 250 * vnoise(u / 2.2, 143);
+  let h = 3400 + 2200 * vnoise(u / 26, 91) + 900 * vnoise(u / 8, 92) + 300 * vnoise(u / 2.5, 93);
+  // entalhe da crista por onde a água passa
+  const idx = Math.floor(u / FALLS_EVERY), G = fallsGeom(idx), c = idx * FALLS_EVERY + G.s0 + G.w / 2,
+    d = (u - c) / (G.w * 0.45);
+  h -= 900 * Math.exp(-d * d);
+  return h;
+}
+function cliffTone(u: number, v: number, x: number, y: number, flank = false, sand = false) {
+  if (sand) return sandTone(u, v, x, y, flank);
+  // manchas orgânicas: dois ruídos inclinados em sentidos opostos (blocos de rocha com volume), tons com xadrez na
+  // transição; arestas claras no alto de cada bloco (luz de cima) e fendas escuras
+  const n = vnoise(u * 0.8 + v * 4.1, 110) * 0.55 + vnoise(u * 0.33 - v * 7.3, 111) * 0.3 + vnoise(u * 2.1 + v * 13, 112) * 0.15,
+    dith = (x + y) & 1 ? 0.025 : -0.025,
+    m = n + dith;
+  let c = m > 0.64 ? P.rockL : m > 0.46 ? P.rock : m > 0.3 ? P.rockD : mixHex(P.rockD, P.black, 0.3);
+  // aresta clara: logo acima de uma mudança de bloco para mais escuro
+  const nUp = vnoise(u * 0.8 + (v + 0.02) * 4.1, 110) * 0.55 + vnoise(u * 0.33 - (v + 0.02) * 7.3, 111) * 0.3;
+  if (nUp > 0.6 && n < 0.5 && c !== P.rockL) c = P.rockL;
+  // musgo e plantas nas saliências (mais no meio e no alto)
+  if (v > 0.25 && vnoise(u * 0.6 + v * 2, 113) > 0.72 && (x + y) % 3 !== 0) c = v > 0.6 ? P.leaf1 : P.leaf0;
+  // fendas verticais finas
+  if (!flank && hh32(Math.floor(u * 1.7), 98) % 11 === 0 && v > 0.08 && v < 0.85) c = mixHex(P.rockD, P.black, 0.35);
+  // base úmida e escura, com transição em xadrez
+  if (v < 0.1 || v < 0.16 && (x + y) & 1) c = mixHex(c, P.black, 0.3);
+  return c;
+}
+/** arenito do cânion: estratos horizontais ondulados (o traço do lugar), manchas por ruído, topo claro */
+function sandTone(u: number, v: number, x: number, y: number, flank: boolean) {
+  const n = vnoise(u * 0.7 + v * 3.3, 130) * 0.6 + vnoise(u * 2.2 - v * 9, 131) * 0.4,
+    band = v * 11 + Math.sin(u * 0.17) * 0.8 + vnoise(u / 4, 132) * 1.4,
+    lay = ((Math.floor(band) % 4) + 4) % 4,
+    // camadas em tons próximos (a de número 2 é a mais escura, mas só um pouco): o desenho vem das manchas
+    base = [P.trunk, mixHex(P.trunk, P.gravelD, 0.45), mixHex(P.trunk, P.trunkD, 0.55), mixHex(P.trunk, P.gravel, 0.3)][lay],
+    dith = (x + y) & 1 ? 0.03 : -0.03;
+  let c = base;
+  if (n + dith > 0.62) c = mixHex(base, P.gravel, 0.55);        // face iluminada
+  else if (n + dith < 0.36) c = mixHex(base, P.black, 0.32);    // reentrância
+  if (band - Math.floor(band) < 0.08) c = mixHex(P.trunkD, P.black, 0.25);    // linha entre camadas
+  if (!flank && hh32(Math.floor(u * 1.3), 133) % 13 === 0 && v > 0.1 && v < 0.9) c = mixHex(P.trunkD, P.black, 0.35); // fenda
+  if (v < 0.1 || v < 0.16 && (x + y) & 1) c = mixHex(c, P.black, 0.22);
+  return c;
+}
+/** encosta afastada (pedra com quedas ou arenito) de um segmento, num lado */
+export function cliffFill(s: Segment, sd: number, kind: 'rock' | 'sand') {
+  const sand = kind === 'sand',
+    w = Math.max(1, s.p1.world.w || 1),
+    off = sd * (w + CLIFF_OFF),
+    p1 = s.p1,
+    p2 = s.p2,
+    g = ST.ctx;
+  const xa = p1.screen.x + off * p1.screen.wb,
+    xb = p2.screen.x + off * p2.screen.wb,
+    d = xb - xa;
+  let x0 = Math.ceil(Math.min(xa, xb)),
+    x1 = Math.ceil(Math.max(xa, xb));
+  if (x1 - x0 < 1) x1 = x0 + 1;
+  x0 = Math.max(0, x0);
+  x1 = Math.min(ST.W, x1);
+  for (let x = x0; x < x1; x++) {
+    const t = Math.abs(d) < 1e-6 ? 0 : clamp((x - xa) / d, 0, 1),
+      u = s.index + t,
+      sc = lerp(p1.screen.scale, p2.screen.scale, t),
+      yb = lerp(p1.screen.y, p2.screen.y, t),
+      k = sc * ST.H / 2,
+      hh = cliffH(u, sand) * k,
+      top = Math.max(0, Math.round(yb - hh)),
+      bot = Math.min(s.clip, Math.round(yb));
+    if (bot <= top) continue;
+    const step = hh > 120 ? 2 : 1;
+    for (let y = top; y < bot; y += step) {
+      g.fillStyle = cliffTone(u, (yb - y) / hh, x, y, false, sand);
       g.fillRect(x, y, 1, Math.min(step, bot - y));
     }
+    if (sand) {
+      // topo do arenito: borda clara (cascalho) e, aqui e ali, um arbusto seco
+      g.fillStyle = P.gravel;
+      if (top < s.clip) g.fillRect(x, top, 1, Math.min(Math.max(1, Math.round(hh * 0.025)), s.clip - top));
+      if (vnoise(u / 0.7, 134) > 0.8 && top < s.clip) { g.fillStyle = P.leaf0; g.fillRect(x, Math.max(0, top - Math.max(1, Math.round(hh * 0.02))), 1, Math.max(1, Math.round(hh * 0.02))); }
+      continue;
+    }
+    // mato no alto, com espessura irregular, e a borda clara da crista
+    const veg = Math.max(1, Math.round(hh * (0.04 + 0.05 * vnoise(u / 1.6, 99))));
+    g.fillStyle = vnoise(u / 0.9, 100) > 0.5 ? P.leaf1 : P.leaf0;
+    if (top < s.clip) g.fillRect(x, top, 1, Math.min(veg, s.clip - top));
+    if (veg > 2 && top < s.clip) { g.fillStyle = P.leaf2; g.fillRect(x, top, 1, 1); }
+    waterfall(u, x, yb, hh, top, bot);
   }
-  // borda de cima: a água passando pela crista
-  g.fillStyle = P.foam;
-  g.fillRect(x, top, 1, lipH);
-  void s;
+  // pontas do trecho: o flanco da montanha continua para fora até a borda da tela
+  const N = ST.segs.length,
+    nk = sd < 0 ? 'L' : 'R',
+    prev = ST.segs[(s.index - 1 + N) % N],
+    next = ST.segs[(s.index + 1) % N];
+  if (!(prev.cliff && prev.cliff[nk])) cliffFlank(p1, s.index, sd, w, s.clip, sand);
+  if (!(next.cliff && next.cliff[nk])) cliffFlank(p2, s.index + 1, sd, w, s.clip, sand);
+}
+/** flanco da montanha numa ponta (plano vertical virado para a câmera), da face da encosta até bem longe para fora */
+function cliffFlank(p: SegPoint, u: number, sd: number, w: number, clip: number, sand = false) {
+  const k = p.screen.scale * ST.H / 2,
+    wb = p.screen.wb,
+    xFace = p.screen.x + sd * (w + CLIFF_OFF) * wb,
+    yb = p.screen.y,
+    h0 = cliffH(u, sand),
+    FAR = 60, // larguras de pista para fora
+    g = ST.ctx;
+  const xs = Math.round(xFace), xe = sd > 0 ? ST.W : 0;
+  const a = Math.max(0, Math.min(xs, xe)), b = Math.min(ST.W, Math.max(xs, xe));
+  for (let x = a; x < b; x++) {
+    const o = Math.abs(x - xFace) / Math.max(1e-3, wb), // larguras de pista além da face
+      f = Math.min(1, o / FAR),
+      hgt = (h0 * (1 + 0.6 * Math.sin(f * 2.6)) * (1 - f * 0.4) + 2200 * (vnoise(o / 4, 101) - 0.5) + 900 * (vnoise(o / 1.1, 102) - 0.5) + 450 * (vnoise(o / 0.3, 103) - 0.5) + 150 * (vnoise(o / 0.08, 104) - 0.5)) * k,
+      top = Math.max(0, Math.round(yb - hgt)),
+      bot = Math.min(clip, Math.round(yb));
+    if (bot <= top) continue;
+    const step = hgt > 120 ? 2 : 1,
+      dens = Math.max(2, wb * 0.09); // textura do flanco na escala da tela (mesma densidade perto e longe)
+    for (let y = top; y < bot; y += step) {
+      const v = (yb - y) / hgt;
+      // mais longe da face: mais mata e menos pedra (encosta coberta), névoa leve
+      // mata cobrindo a encosta em manchas (mais longe da face, mais mata)
+      const sx = x / dens, sy = y / dens,
+        mt = vnoise(sx * 0.9 + vnoise(sy * 0.7, 123) * 3, 120) * 0.5 + vnoise(sy * 1.3 + sx * 0.4, 121) * 0.35 + vnoise(sx * 2.7 + sy * 2.1, 124) * 0.15,
+        forest = v > 0.55 - f * 0.5 + (vnoise(o * 0.3, 122) - 0.5) * 0.4;
+      g.fillStyle = forest && !sand ? (mt + ((x + y) & 1) * 0.05 > 0.58 ? P.leaf1 : mt > 0.4 ? P.leaf0 : mixHex(P.leaf0, P.black, 0.3)) : cliffTone(sx * 0.35, v, x, y, true, sand);
+      g.fillRect(x, y, 1, Math.min(step, bot - y));
+    }
+    g.fillStyle = sand ? P.gravel : P.leaf2;
+    if (top < clip) g.fillRect(x, top, 1, 1);
+  }
+}
+/**
+ * Queda d'água na face da encosta: sai do entalhe da crista, estreita em cima e abrindo até a base, com bordas
+ * irregulares; 2 ou 3 fios com rocha molhada entre eles; listras longas descendo em velocidades diferentes; espuma na
+ * crista, nas bordas e um véu de espuma na base (que continua no borrifo e no poço).
+ */
+function waterfall(u: number, x: number, yb: number, hh: number, top: number, bot: number) {
+  const idx = Math.floor(u / FALLS_EVERY),
+    k = u - idx * FALLS_EVERY,
+    G = fallsGeom(idx);
+  if (k < G.s0 - 1 || k > G.s0 + G.w + 1) return;
+  const fx = (k - G.s0) / G.w,
+    g = ST.ctx,
+    tm = ST.tGlobal,
+    col = Math.floor(u * 6),
+    ph = hh32(col, 4) % 16,
+    sp = 7 + (hh32(col, 5) % 4) * 1.5,
+    strands = 2 + hh32(idx, 3) % 2,
+    wet = mixHex(P.rockD, P.waterD, 0.45),
+    lt = mixHex(P.water, P.foam, 0.45),
+    cols = [P.foam, lt, P.water, P.water, P.waterD, P.water, lt, P.water],
+    step = Math.max(1, Math.round(hh / 60));
+  for (let y = Math.max(top, Math.floor(yb - hh)); y < bot; y += step) {
+    const d = 1 - (yb - y) / hh,
+      half = 0.14 + 0.36 * Math.pow(d, 0.6) + ((hh32(idx * 31 + Math.floor(d * 10), 6) % 7) - 3) / 120,
+      c = Math.abs(fx - 0.5);
+    if (c > half) continue;
+    const sf = (fx - 0.5 + half) / (2 * half) * strands,
+      gap = Math.abs(sf - Math.round(sf)),
+      yy = Math.min(step, bot - y);
+    if (d < 0.75 && gap < 0.09 && Math.round(sf) > 0 && Math.round(sf) < strands) {
+      g.fillStyle = wet;
+      g.fillRect(x, y, 1, yy);
+      continue;
+    }
+    const edge = half - c < 0.035;
+    if (d < 0.04) g.fillStyle = (x + y) & 1 ? P.foam : lt;
+    else if (edge) g.fillStyle = (Math.floor((y - tm * 40) / 2) + x) & 1 ? P.foam : lt;
+    else g.fillStyle = cols[((Math.floor((y - (yb - hh)) / step * 0.16 + ph - tm * sp * 0.6)) % 8 + 8) % 8];
+    g.fillRect(x, y, 1, yy);
+    if (d > 0.84 && ((x + Math.floor(y / step) + Math.floor(tm * 8)) & 1) === 0) {
+      g.fillStyle = d > 0.93 ? P.foam : lt;
+      g.fillRect(x, y, 1, yy);
+    }
+  }
 }
 // viaduto: tabuleiro atravessando a pista lá em cima, com faixa de patrocínio, guarda-corpo e pilares fora da pista
 export const OV_BOT = 1500;
@@ -1188,16 +1347,21 @@ export function drawGallerySeg(s: Segment, a: TunnelEdge, b: TunnelEdge) {
   plane(ox1, a.yf, p1.scale, ox2, b.yf, p2.scale, TUN_H - GAL_FAS, TUN_H, C.fas, clip);
   if (beam) {
     // coluna: face interna (voltada para a pista, iluminada pela luz que entra) e face da frente
+    // a coluna vai do chão ao teto (passa na frente da mureta e da viga de borda); a face da frente encosta na face
+    // interna com 1 px de sobra, para não abrir fresta entre as duas no arredondamento
     const u1 = GAL_COL * p1.scale * ST.W / 2,
-      kY = p1.scale * ST.H / 2,
-      yb = a.yf - GAL_PAR * kY,
-      yt = a.yf - (TUN_H - GAL_FAS) * kY,
-      xf = open > 0 ? ox1 : ox1 - u1,
+      yb = a.yf,
+      yt = a.top,
+      xf = open > 0 ? ox1 - 1 : ox1 - u1,
       xs2 = ox1 + (ox2 - ox1) * 0.75;
-    plane(ox1, a.yf, p1.scale, xs2, a.yf + (b.yf - a.yf) * 0.75, p1.scale + (p2.scale - p1.scale) * 0.75, GAL_PAR, TUN_H - GAL_FAS, C.colS, clip);
+    plane(ox1, a.yf, p1.scale, xs2, a.yf + (b.yf - a.yf) * 0.75, p1.scale + (p2.scale - p1.scale) * 0.75, 0, TUN_H, C.colS, clip);
     if (yb > yt) {
-      rectC(xf, yt, u1, Math.min(yb, clip) - yt, C.colF);
-      rectC(open > 0 ? xf + u1 - Math.max(1, u1 * 0.2) : xf, yt, Math.max(1, u1 * 0.2), Math.min(yb, clip) - yt, C.colE);
+      rectC(xf, yt, u1 + 1, Math.min(yb, clip) - yt, C.colF);
+      rectC(open > 0 ? xf + u1 + 1 - Math.max(1, u1 * 0.2) : xf, yt, Math.max(1, u1 * 0.2), Math.min(yb, clip) - yt, C.colE);
+      // base da coluna (escura, como o meio-fio) e capitel junto ao teto
+      const kY = p1.scale * ST.H / 2;
+      rectC(xf, a.yf - 120 * kY, u1 + 1, Math.min(120 * kY, clip - (a.yf - 120 * kY)), C.kerbD);
+      rectC(xf, yt, u1 + 1, Math.max(1, 90 * kY), C.fas);
     }
   }
   if (s.tunnelStart) galleryFacade(s, a, C);

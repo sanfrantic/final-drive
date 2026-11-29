@@ -4,10 +4,11 @@ import { SEG } from "../core/config";
 import { clamp, rng } from "../core/util";
 import { findSeg } from "../game/world";
 import { BOARDS, T, signImg } from "../render/sprites";
-import { HIL, LEN, addArch, addPosts, addRoad, addSprite, addStands, bumps, finalizeTrack, lastY, straight } from "../track/build";
+import { HIL, LEN, addArch, addCliff, addPosts, addRoad, addSprite, addStands, bumps, finalizeTrack, lastY, straight } from "../track/build";
 import { renderTestPanel } from "../ui/screens";
 
 // ---------- Pista de testes (circuito fechado, seções numeradas) ----------
+let bridgeCliff: [number, number] | null = null;
 export function buildTest() {
   ST.segs = [];
   ST.sections = [];
@@ -108,7 +109,10 @@ export function buildTest() {
     const a = ST.segs.length;
     addRoad(30, 70, 30, 3, 0);
     addRoad(30, 80, 30, -2, 0);
-    ST.pendingTunnels.push([a + 10, ST.segs.length - 10, 'galeriaL']);
+    // primeira metade aberta à esquerda, segunda aberta à direita (as duas variações)
+    const m = a + 130;
+    ST.pendingTunnels.push([a + 10, m - 8, 'galeriaL']);
+    ST.pendingTunnels.push([m + 8, ST.segs.length - 10, 'galeriaR']);
   });
   straight(LEN.M);
   sec('18 ARVORES', () => {
@@ -119,18 +123,37 @@ export function buildTest() {
   });
   straight(LEN.M);
   sec('19 CASCATA', () => {
+    // à esquerda numa curva e depois dos dois lados numa reta
     const a = ST.segs.length;
     addRoad(30, 120, 30, 2, 0);
     ST.pendingZones.push([a + 10, ST.segs.length - 10, 'falls', -1]);
+    const b = ST.segs.length;
+    addRoad(20, 140, 20, 0, 0);
+    ST.pendingZones.push([b + 15, ST.segs.length - 10, 'falls', 0]);
   });
   straight(LEN.M);
-  sec('20 BOX', () => {
+  sec('20 CANION', () => {
+    const a = ST.segs.length;
+    addRoad(30, 90, 30, -3, 0);
+    addRoad(30, 90, 30, 3, 0);
+    ST.pendingZones.push([a + 10, ST.segs.length - 10, 'canyon', 0]);
+  });
+  straight(LEN.M);
+  sec('21 PONTE CASCATA', () => {
+    // ponte baixa sobre o rio, com a encosta e as quedas só de um lado (o outro fica aberto)
+    const a = ST.segs.length;
+    addRoad(20, 160, 20, 0, 0);
+    ST.pendingZones.push([a + 40, ST.segs.length - 40, 'bridge', 0]);
+    bridgeCliff = [a + 40, ST.segs.length - 40];
+  });
+  straight(LEN.M);
+  sec('22 BOX', () => {
     ST.pendingPit = ST.segs.length;
     addRoad(110, 110, 110, 0, 0);
   });
   straight(LEN.S);
   // vitrine: todos os objetos editáveis em sequência, numa reta, para conferir a arte
-  sec('18 VITRINE', () => {
+  sec('23 VITRINE', () => {
     const a = ST.segs.length;
     straight(LEN.L);
     BOARDS.forEach((k, i) => {
@@ -175,6 +198,8 @@ export function buildTest() {
   addArch(ST.sections[6].start - 30, T.archDrive);
   addPosts();
   finalizeTrack();
+  if (bridgeCliff) addCliff(bridgeCliff[0] - 10, bridgeCliff[1] + 10, 1, 'rock');
+  bridgeCliff = null;
   addStands(12, 4, -1);
   {
     const bx = ST.sections.find(q => q.name.indexOf('BOX') >= 0);

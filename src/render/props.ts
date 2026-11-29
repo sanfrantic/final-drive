@@ -225,3 +225,19 @@ export function canopyImg() {
     }
   });
 }
+/** Borrifo na base da cascata: nuvem de gotas em xadrez (espuma, água clara), mais densa embaixo e no meio. */
+export function sprayImg() {
+  const W = 64, H = 40, r = rng(17);
+  const lt = mixHex(P.water, P.foam, 0.5);
+  return mk(W, H, g => {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = (x - W / 2) / (W / 2), v = (H - y) / H; // v: 0 = chão, 1 = topo
+      const dens = (1 - u * u) * (1 - v) * 1.4 - 0.25;
+      if (dens <= 0) continue;
+      const rr = r();
+      if (rr > dens) continue;
+      if ((x + y) % 2 && dens < 0.6) continue; // xadrez nas bordas da nuvem
+      px(g, rr < dens * 0.5 ? P.foam : lt, x, y);
+    }
+  });
+}

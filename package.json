@@ -1,6 +1,6 @@
 {
   "name": "final-drive",
-  "version": "1.0.25",
+  "version": "1.0.28",
   "description": "Final Drive — jogo de corrida pseudo-3D estilo 16 bits (protótipo)",
   "scripts": {
     "dev": "vite",

@@ -5,7 +5,7 @@ import { DRAW_DIST, SEG, params } from "../core/config";
 import { easeIn, easeInOut, rng } from "../core/util";
 import { BCOL, SHBCOL, SHCOL } from "../render/palette";
 import { TCOL } from "../render/road";
-import { OV_DEPTH, buildCables } from "../render/scenery";
+import { CLIFF_OFF, FALLS_EVERY, OV_DEPTH, buildCables, fallsGeom } from "../render/scenery";
 import { BOARDS, T, signImg } from "../render/sprites";
 
 export const lastY = () => ST.segs.length ? ST.segs[ST.segs.length - 1].p2.world.y : 0;
@@ -272,6 +272,11 @@ export function setZone(a: number, b: number, type: ZoneType, side?: number) {
         q.ground = q.ground || {};
         q.ground[k] = type;
       }
+      if (type === 'falls' || type === 'canyon') {
+        // encosta afastada atrás da mureta (o poço da cascata é desenhado em render/road.ts, só depois da mureta)
+        q.cliff = q.cliff || {};
+        q.cliff[k] = type === 'falls' ? 'rock' : 'sand';
+      }
       if (type === 'wall' || type === 'rock' || type === 'plain' || type === 'canyon' || type === 'falls') {
         q.wall = q.wall || {};
         q.wall[k] = {
@@ -283,6 +288,26 @@ export function setZone(a: number, b: number, type: ZoneType, side?: number) {
       if (type !== 'gravel' || true) q.sprites = q.sprites.filter(o => o.item || o.onRoad || Math.sign(o.offset) !== sd || type === 'gravel' && Math.abs(o.offset) > 2.6);
     }
   }
+  if (type === 'falls') addSpray(a, b, sides);
+}
+/** borrifo no pé de cada queda (mesma posição que render/scenery.ts > fallsGeom usa para desenhar a água) */
+function addSpray(a: number, b: number, sides: number[]) {
+  for (let n = a; n < b; n++) {
+    const N2 = ST.segs.length, i = (n % N2 + N2) % N2,
+      idx = Math.floor(i / FALLS_EVERY), G = fallsGeom(idx);
+    if (i - idx * FALLS_EVERY === G.s0 + Math.floor(G.w / 2)) for (const sd of sides) addSprite(i, T.spray, sd * (1 + CLIFF_OFF - 0.25), { cx: -0.5 });
+  }
+}
+/** encosta afastada sem mureta própria (para combinar com outro trecho, como a ponte baixa: o guard-rail dela protege) */
+export function addCliff(a: number, b: number, side: number, kind: 'rock' | 'sand') {
+  const k = side < 0 ? 'L' : 'R', N = ST.segs.length;
+  for (let n = a; n < b; n++) {
+    const q = ST.segs[(n % N + N) % N];
+    q.cliff = q.cliff || {};
+    q.cliff[k] = kind;
+    q.sprites = q.sprites.filter(o => o.item || o.onRoad || Math.sign(o.offset) !== side || Math.abs(o.offset) < 1.3);
+  }
+  if (kind === 'rock') addSpray(a, b, [side]);
 }
 export function setWidth(a: number, b: number, target: number, ramp: number) {
   const f = (n: number) => n < a - ramp || n > b + ramp ? 0 : n < a ? easeInOut(0, 1, (n - (a - ramp)) / ramp) : n <= b ? 1 : easeInOut(1, 0, (n - b) / ramp);

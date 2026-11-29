@@ -1,6 +1,6 @@
 // Sprites gerados por código, carros em camadas e arte editada (planilha de objetos).
 import { billboard, brakeBoard, chevron, cone, controlTower, footbridge, gantry, jersey, lamp, textSign, tireStack } from "./signs";
-import { canopyImg, bushImg, cactusImg, palmImg, pineImg, postImg, rockImg, treeImg } from "./props";
+import { canopyImg, sprayImg, bushImg, cactusImg, palmImg, pineImg, postImg, rockImg, treeImg } from "./props";
 import { t } from "../core/i18n";
 import type { SpriteDef } from "../core/types";
 import { ST } from "../core/state";
@@ -165,7 +165,7 @@ export interface ImageBank {
   tree: Canvas; pine: Canvas; bush: Canvas; rock: Canvas; palm: Canvas; cactus: Canvas;
   sign: Canvas; signOfertas: Canvas; signGames: Canvas; signTurbo: Canvas;
   chevR: Canvas; chevL: Canvas; archNuuvem: Canvas; archDrive: Canvas; archS: Canvas; archF: Canvas; archCP: Canvas;
-  brk150: Canvas; brk100: Canvas; brk50: Canvas; tires: Canvas; tiresR: Canvas; footbridge: Canvas; tower: Canvas; canopy: Canvas;
+  brk150: Canvas; brk100: Canvas; brk50: Canvas; tires: Canvas; tiresR: Canvas; footbridge: Canvas; tower: Canvas; canopy: Canvas; spray: Canvas;
   pylon: Canvas; cone: Canvas; post: Canvas; lampL: Canvas; lampR: Canvas; barrier: Canvas; stand: Canvas;
 }
 /** Imagem de objeto do cenário pelo nome (as mesmas chaves de T). */
@@ -362,6 +362,8 @@ export const T: Record<string, SpriteDef> = {
   tiresR: { w: 240, col: 0.9, impact: 'light' },
   footbridge: { w: 3600, noCol: true },
   tower: { w: 1280, col: 0.9, impact: 'heavy' },
+  // borrifo da cascata (8 m), sem colisão
+  spray: { w: 1600, noCol: true },
   archNuuvem: {
     w: 3000,
     noCol: true
@@ -531,7 +533,8 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
     tiresR: tireStack(true),
     footbridge: footbridge(),
     tower: controlTower(),
-    canopy: canopyImg()
+    canopy: canopyImg(),
+    spray: sprayImg()
   });
   yield;
   out.player = playerParts(0);

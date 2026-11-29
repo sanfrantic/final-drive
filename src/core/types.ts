@@ -96,6 +96,8 @@ export interface Segment {
   gallery?: number;
   /** túnel de árvores: copas fechando por cima da pista */
   canopy?: boolean;
+  /** encosta afastada da pista (atrás da mureta): 'rock' = pedra com cascata, 'sand' = arenito do cânion */
+  cliff?: Partial<Record<SideKey, 'rock' | 'sand'>>;
   facade?: string;
   shadow?: boolean;
   /** borda da sombra (penumbra): metade das linhas na cor da sombra */

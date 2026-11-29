@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 114.1** (30/11/2026)
+Última versão: **Protótipo 117** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -141,6 +141,22 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Noite:** passar sob um poste aceso clareia o carro de leve.
   - A sombra em xadrez no chão fica de fora do efeito; luzes de freio e fogo do nitro também (são luz própria).
   - **P114.1 (Victor: túnel mais forte, por ser fechado):** sombra no túnel de 40% para 55% (à noite, 22%) e luz das luminárias de 12% para 20%.
+- **P115, ajustes pedidos pelo Victor:**
+  - **Colunas da galeria:** agora vão do chão ao teto (passam na frente da mureta e da viga de borda), com base escura e capitel; a face da frente encosta na face interna com 1 px de sobra, sem a fresta que aparecia entre as duas.
+  - **Cascata mais natural:** uma queda a cada 44 m, com largura (14 a 23 m) e posição sorteadas por trecho (`fallsGeom`); estreita na crista, abrindo até a base, com bordas irregulares; 2 ou 3 fios com rocha molhada entre eles; listras longas descendo em velocidades diferentes; espuma na crista, nas bordas e um véu de espuma na base. Para sair do paredão: borrifo (sprite `spray`, 8 m) no pé de cada queda e um riacho entre a pista e a rocha ao longo da cascata (chão de água; a água só vai até o paredão).
+- **P116, cascata refeita (diagrama do Victor: formas orgânicas, encosta que continua para fora, vão protegido entre a pista e a queda):**
+  - **Mureta de proteção** junto à pista (é ela que colide, como um muro); a **encosta** fica 1,7 largura de pista além da borda (`CLIFF_OFF`), com um **poço** de água no vão.
+  - **Crista orgânica:** altura da encosta por ruído em três escalas (picos e selas, ~17 a 33 m), com um entalhe onde cada queda passa (`cliffH`).
+  - **Volume na rocha:** manchas de rocha em quatro tons por ruído inclinado (blocos), arestas claras no alto dos blocos, musgo nas saliências, fendas finas, base úmida e mato de espessura irregular no alto (`cliffTone`).
+  - **A montanha continua para fora:** nas duas pontas do trecho, o flanco da encosta segue até a borda da tela, com base de pedra e mata subindo (`cliffFlank`).
+  - Quedas: uma a cada 44 m (12 a 20 m de largura), saindo do entalhe; borrifo no pé de cada uma, dentro do poço.
+- **P117 (pedidos do Victor):**
+  - **Água fora da pista:** entre a pista e a mureta agora é chão firme; o poço começa bem atrás da mureta (0,42 largura de pista além da borda, `POOL_IN`), escondido por ela, e a física não trata mais esse vão como água. A encosta deixou de depender do estilo do muro: é a propriedade `Segment.cliff` ('rock' ou 'sand'), desenhada por `cliffFill`.
+  - **Cânion no mesmo molde da cascata:** mureta de proteção que colide + paredão de arenito afastado, com crista orgânica (~19 a 38 m), estratos ondulados em tons próximos, manchas iluminadas e reentrâncias, fendas, topo de cascalho com arbustos secos e o flanco nas pontas seguindo até a borda da tela (sem mata). Vale para os paredões do infinito (cânion e deserto).
+  - **Variações de lado:** cascata e cânion de um lado ou dos dois (infinito: 30% dos dois lados); galeria aberta à esquerda ou à direita (já sorteada no infinito; na pista de testes, a seção 17 tem as duas).
+  - **Ponte baixa + cascata** (`addCliff`): encosta com quedas de um lado só, o guard-rail da ponte protege; no infinito, 35% das pontes baixas do campo.
+  - **Flanco das pontas:** silhueta com mais detalhe e textura de mata e pedra na escala da tela (sem as faixas diagonais).
+  - **Pista de testes:** 19 CASCATA (esquerda numa curva, depois dos dois lados), 20 CANION, 21 PONTE CASCATA, 22 BOX, 23 VITRINE.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.
@@ -360,7 +376,7 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Horário:** o ciclo de horário dura 16 checkpoints.
   - **Recorde:** salvo no navegador.
   - **Acerto:** usa o carro padrão.
-- **Pista de testes (debug):** 20 seções. B leva ao box e V à vitrine de objetos.
+- **Pista de testes (debug):** 23 seções. B leva ao box e V à vitrine de objetos.
 - **Campanha antiga (guardada):** abre com `?campanha=1` no endereço.
 - **Menu principal:** Enter abre a corrida única, com o circuito Nuuvem ao fundo. Desde o P95 o menu tem só o nome; a cor foi para a tela de acerto.
 
