@@ -12,7 +12,7 @@ import { text, textW } from "./font";
 import { P } from "./palette";
 import { drawParts } from "./render";
 import { IMG, R, SLICES, WHEEL_F, WHEEL_R } from "./sprites";
-import { curModel, sliceStep } from "./carModels";
+import { TIRE, curModel, sliceStep, tireSpan } from "./carModels";
 import { gpHud } from "../ui/gpScreens";
 import { playerName } from "../ui/profile";
 
@@ -72,6 +72,17 @@ export function drawPlayer() {
       R(ST.ctx, '#fff0d8', ox + lx + 2, by + 17, 4, 1);
     }
   }
+  // pneus traseiros na tela (fumaça, grama, faíscas)
+  if (m) {
+    const st = sliceStep(m), sp = tireSpan(m), yp = ST.yawV * st.side;
+    TIRE.l = px + Math.round(yp * m.wheelR) + sp.l;
+    TIRE.r = px + Math.round(yp * m.wheelR) + sp.r;
+    TIRE.y = wy + sp.y - Math.round(st.up * m.wheelR);
+  } else {
+    TIRE.l = px + 10;
+    TIRE.r = px + 54;
+    TIRE.y = wy + 29;
+  }
   // efeitos (fumaça, faíscas) usam um quadro de 64x32 centrado e apoiado no chão
   ST.lastPX = Math.round(ST.W / 2 - 32) + sx;
   ST.lastPY = wy + ch - 32;
@@ -92,10 +103,10 @@ export function drawPlayer() {
   }
   drawParts();
   if (ST.scrapeT > 0) {
-    const ex = ST.scrapeSide > 0 ? px + img.w - 2 : px + 1;
+    const ex = ST.scrapeSide > 0 ? px + cw - 2 : px + 1;
     for (let i = 0; i < 6; i++) {
       const c = Math.random() < 0.5 ? P.gold : P.white;
-      R(ST.ctx, c, ex + Math.round((Math.random() - 0.5) * 6) - ST.scrapeSide * Math.round(Math.random() * 8), wy + 28 - Math.round(Math.random() * 10), 1, 1);
+      R(ST.ctx, c, ex + Math.round((Math.random() - 0.5) * 6) - ST.scrapeSide * Math.round(Math.random() * 8), wy + ch - 4 - Math.round(Math.random() * ch * 0.3), 1, 1);
     }
   }
 }

@@ -356,6 +356,8 @@ export function addStands(n: number, count: number, side: number) {
   }
   for (let k = 0; k < count; k++) ST.stands.push(n + k * 14);
 }
+/** segmentos em que a faixa do box vai de largura zero à largura cheia (na entrada e na saída) */
+export const PIT_TAPER = 60;
 export function setPit(a: number) {
   const E0 = a + 10,
     E1 = a + 140,
@@ -377,9 +379,11 @@ export function setPit(a: number) {
       walled = sep >= 0.3;
     if (walled && Eb < 0) Eb = n;
     if (walled) Xb = n;
+    // a faixa nasce e morre afinando, como os alargamentos da pista: largura cheia só depois de PIT_TAPER segmentos
+    const wid = 0.9 * Math.min(1, easeInOut(0, 1, Math.min(1, (n - E0) / PIT_TAPER)), easeInOut(0, 1, Math.min(1, (X1 - n) / PIT_TAPER)));
     q.pit = {
       a: pa,
-      b: pa + 0.9,
+      b: pa + Math.max(0.02, wid),
       walled,
       mL: 1 + 1 / 6,
       mR: pa

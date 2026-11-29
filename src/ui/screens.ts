@@ -1,4 +1,5 @@
 // Menus, pausa, ajustes, painel de testes e escala da tela.
+import { initSettingsTabs } from "./settingsTabs";
 import { carChoice, setCarChoice } from "../render/carModels";
 import { rebuildSprites } from "../render/indexed";
 import { U, setUnits } from "../core/units";
@@ -261,20 +262,9 @@ export function init() {
     ST.settingsOpen = true;
     show(el.settings, true);
   };
-  el.gear.onclick = () => {
-    ST.settingsOpen = true;
-    show(el.settings, true);
-    if (ST.state === 'race' || ST.state === 'countdown') {
-      ST.prevState = ST.state;
-      ST.state = 'paused';
-    }
-  };
-  el.btnClose.onclick = () => {
-    ST.settingsOpen = false;
-    show(el.settings, false);
-    if (ST.state === 'paused' && el.pause.classList.contains('hidden')) ST.state = ST.prevState;
-    el.box.focus && el.box.focus();
-  };
+  el.gear.onclick = openSettings;
+  el.btnClose.onclick = closeSettings;
+  initSettingsTabs();
   el.sRes.onchange = () => {
     ST.cfg.res = el.sRes.value;
     setRes();
@@ -429,4 +419,23 @@ export function init() {
   addEventListener('resize', fit);
 
   // ---------- corrida única: menu, HUD e resultado ----------
+}
+/** Abre os Ajustes do protótipo (botão ⚙, tecla F2 ou '); na corrida, pausa. */
+export function openSettings() {
+  ST.settingsOpen = true;
+  show(el.settings, true);
+  if (ST.state === 'race' || ST.state === 'countdown') {
+    ST.prevState = ST.state;
+    ST.state = 'paused';
+  }
+}
+export function closeSettings() {
+  ST.settingsOpen = false;
+  show(el.settings, false);
+  if (ST.state === 'paused' && el.pause.classList.contains('hidden')) ST.state = ST.prevState;
+  el.box.focus && el.box.focus();
+}
+/** F2 / ': abre ou fecha. */
+export function toggleSettings() {
+  if (ST.settingsOpen) closeSettings();else openSettings();
 }

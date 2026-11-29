@@ -29,7 +29,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .keys{display:grid;grid-template-columns:auto auto;gap:3px 14px;text-align:left;font-size:13px;margin:10px auto;width:max-content}
 kbd{background:#2a2540;padding:1px 5px;border-radius:3px;font-family:inherit}
 .coupon{font-size:20px;color:#f8d838;letter-spacing:2px;margin:6px 0;border:2px dashed #f8d838;padding:6px 10px;display:inline-block}
-#gear{position:absolute;top:9%;left:50%;transform:translateX(-50%);z-index:5;padding:4px 10px;font-size:12px;margin:0;min-height:32px;opacity:.85}
+#gear{position:absolute;top:2px;left:2px;z-index:5;padding:0;width:26px;height:26px;min-height:0;font-size:14px;line-height:1;margin:0;opacity:.3;border-width:1px}
+#gear:hover,#gear:focus-visible{opacity:1}
+#setTabs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0 10px;border-bottom:2px solid var(--accent);padding-bottom:6px}
+#setTabs button{margin:0;padding:4px 8px;font-size:12px;min-height:28px;opacity:.7}
+#setTabs button[aria-selected=true]{opacity:1;background:var(--accent);color:#000}
+#setBody{min-height:280px;text-align:left}
+#settings .panel{height:min(94%,640px);width:min(94vw,520px);box-sizing:border-box}
+#setBody .setPage[hidden]{display:none}
 #settings .row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:8px 0;font-size:14px;text-align:left}
 select{font:inherit;font-size:14px;background:#2a2540;color:var(--ui);border:1px solid #555;padding:6px}
 input[type=range]{width:150px;accent-color:var(--accent)}
@@ -59,7 +66,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 <body>
 <div id="stage"><div id="box">
   <canvas id="screen" width="320" height="180"></canvas>
-  <button id="gear" class="sec" aria-label="Ajustes do protótipo" data-i18n="h.gear">⚙ Ajustes</button>
+  <button id="gear" class="sec" aria-label="Ajustes do protótipo (F2)" title="Ajustes (F2)">⚙</button>
   <div id="debug" class="hidden"></div>
 
   <div id="menu" class="overlay"><div class="panel">
@@ -140,6 +147,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
     <button id="btnFuelRetry" data-i18n="h.restart">RECOMEÇAR</button><button class="sec" id="btnFuelMenu" data-i18n="h.menu">MENU</button></div></div>
   <div id="settings" class="overlay hidden"><div class="panel">
     <h1>AJUSTES DO PROTÓTIPO</h1>
+    <p class="small" style="margin:0 0 6px">Tecla F2 ou ' abre e fecha · Esc fecha</p>
+    <div id="setTabs" role="tablist"></div>
+    <div id="setBody"></div>
     <div class="row"><label for="sLang">Idioma · Language · 言語</label><select id="sLang"></select></div>
     <div class="row"><label for="sUSpeed">Velocidade · Speed · 速度</label><select id="sUSpeed"><option value="kmh">km/h</option><option value="mph">mph</option></select></div>
     <div class="row"><label for="sUDist">Distância · Distance · 距離</label><select id="sUDist"><option value="km">km · m</option><option value="mi">mi · ft</option></select></div>

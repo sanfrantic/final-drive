@@ -1,4 +1,5 @@
 // Montagem de cada quadro, partículas e faróis.
+import { TIRE } from "./carModels";
 import { slopePct } from "../game/power";
 import { ST } from "../core/state";
 import { CAM_H, DRAW_DIST, ROAD_W, SEG } from "../core/config";
@@ -197,8 +198,8 @@ export function spawnSmoke(n: number) {
     ST.parts.push({
       t: 'smoke',
       seed: Math.random() * 2 | 0,
-      x: ST.lastPX + (side ? 54 : 10) + (Math.random() - 0.5) * 3,
-      y: ST.lastPY + 29,
+      x: (side ? TIRE.r : TIRE.l) + (Math.random() - 0.5) * 3,
+      y: TIRE.y,
       vx: (side ? 1 : -1) * (3 + Math.random() * 7) - ST.slipDir * (3 + Math.random() * 5),
       vy: 6 + Math.random() * 8,
       life: 0.3 + Math.random() * 0.15,
@@ -214,8 +215,8 @@ export function spawnGrass(side: number, n: number) {
     const out = side ? 1 : -1;
     ST.parts.push({
       t: 'grass',
-      x: ST.lastPX + (side ? 54 : 10) + (Math.random() - 0.5) * 6,
-      y: ST.lastPY + 28,
+      x: (side ? TIRE.r : TIRE.l) + (Math.random() - 0.5) * 6,
+      y: TIRE.y - 1,
       vx: out * (10 + Math.random() * 45) + (Math.random() - 0.5) * 20,
       vy: -(35 + Math.random() * 75),
       grav: 260,
@@ -230,8 +231,8 @@ export function spawnSparks(n: number) {
   for (let i = 0; i < n; i++) {
     ST.parts.push({
       t: 'spark',
-      x: ST.lastPX + 32 + (Math.random() - 0.5) * 34,
-      y: ST.lastPY + 27,
+      x: (TIRE.l + TIRE.r) / 2 + (Math.random() - 0.5) * (TIRE.r - TIRE.l) * 0.75,
+      y: TIRE.y - 2,
       vx: (Math.random() - 0.5) * 140,
       vy: 30 + Math.random() * 90,
       life: 0.15 + Math.random() * 0.25,

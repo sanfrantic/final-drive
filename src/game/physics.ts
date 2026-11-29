@@ -188,6 +188,8 @@ export function update(dt: number) {
   }
   const wmP = pSeg.p1.world.w || 1;
   ST.offroad = !pSeg.tunnel && Math.abs(ST.playerX) > wmP;
+  // ponte: entre a borda da pista e o guard-rail é o tabuleiro (asfalto), não a água
+  if (ST.offroad && onDeck(pSeg, ST.playerX)) ST.offroad = false;
   {
     const q = findSeg(ST.pos + ST.PLAYER_Z),
       pq = q.pit;
@@ -442,7 +444,7 @@ export function update(dt: number) {
       const edge = (q.p1.world.w || 1) + 1 / 6,
         sp2 = ST.speed / ST.MAX_SPEED;
       [[ST.playerX - ST.PLAYER_W * 0.4, 0], [ST.playerX + ST.PLAYER_W * 0.4, 1]].forEach(([wx, side]) => {
-        if (Math.abs(wx) > edge && !(q.pit && wx > q.pit.a - 0.06 && wx < q.pit.b + 0.06) && Math.random() < 0.5 + sp2 * 0.5) spawnGrass(side, 2 + Math.floor(sp2 * 3));
+        if (Math.abs(wx) > edge && !onDeck(q, wx) && !(q.pit && wx > q.pit.a - 0.06 && wx < q.pit.b + 0.06) && Math.random() < 0.5 + sp2 * 0.5) spawnGrass(side, 2 + Math.floor(sp2 * 3));
       });
     }
   }
@@ -548,3 +550,8 @@ export function update(dt: number) {
 // parada: troca de pneus obrigatória; o combustível enche ao mesmo tempo.
 // Com os pneus trocados, tocar o acelerador libera o carro (desde que o tanque não esteja vazio);
 // se o tanque encher antes, o carro sai sozinho. O nitro não é reabastecido: só recarrega como na pista.
+/** Ponte com guard-rail: do lado do x, o espaço entre a borda e o guard-rail é tabuleiro (sem água, sem grama). */
+function onDeck(q: Segment, x: number) {
+  const k = x < 0 ? 'L' : 'R', w = q.wall && q.wall[k];
+  return !!w && w.style === 'rail' && !!q.ground && q.ground[k] === 'water';
+}

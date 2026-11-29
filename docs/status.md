@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 103** (28/11/2026)
+Última versão: **Protótipo 103.2** (28/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -57,6 +57,15 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - lábio na tampa traseira (ducktail);
   - vincos de painel (porta, tampa traseira e capô) como material próprio; nas fatias viram a letra `L` (vinco), um tom abaixo da sombra.
   - Folha de vistas, `.glb`, fatias 80×40 e o visualizador 3D atualizados.
+- **P103.1, ajustes pedidos pelo Victor:**
+  - **Faixa do box se mescla com a pista:** na entrada e na saída, a faixa nasce e morre afinando ao longo de 70 segmentos (`PIT_TAPER` em `track/build.ts`), como os alargamentos da pista, em vez de aparecer inteira de uma vez.
+  - **Grama, terra, água e fumaça saem dos pneus traseiros do carro em uso** (`TIRE` em `render/carModels.ts`, calculado a cada quadro); antes usavam as posições do carro antigo de 64 px. As faíscas de raspar no muro também acompanham a largura do carro.
+  - **Ponte:** entre a borda da pista e o guard-rail é tabuleiro, não água: não espirra água, não freia como na água e não conta como fora da pista. Encostado no guard-rail, só saem as faíscas.
+- **P103.2, Ajustes do protótipo em abas (pedido do Victor):**
+  - abas Geral, Gráficos, Som, Carro, Física, Nitro e vácuo, Combustível e box, Calibração; a última aba aberta fica salva (`finaldrive.setTab`);
+  - as linhas continuam no `index.html` com os mesmos ids; `src/ui/settingsTabs.ts` distribui cada uma na sua aba (uma linha nova sem aba vai para "Outros");
+  - tecla **F2** (ou **'**) abre e fecha em qualquer tela; **Esc** fecha; na corrida, abrir pausa;
+  - o botão virou um ⚙ pequeno e discreto no canto superior esquerdo (fica opaco ao passar o mouse).
 - **Pendente:** céu e nuvens no estilo do guia; depois, objetos de pista.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)

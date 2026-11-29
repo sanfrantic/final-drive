@@ -4,7 +4,7 @@ import { ST } from "../core/state";
 import { applySound, audioInit } from "../audio/audio";
 import { jumpTo, nextSectionAhead } from "../modes/testTrack";
 import { startGp } from "../race/ai";
-import { el, fit, primary, togglePause } from "../ui/screens";
+import { closeSettings, el, fit, primary, toggleSettings, togglePause } from "../ui/screens";
 import { setupKey } from "../ui/setupScreen";
 import { pitMenuKey } from "../game/pit";
 
@@ -86,6 +86,19 @@ export function input() {
 export function init() {
   addEventListener('keydown', e => {
     const tg = e.target as HTMLInputElement;
+    const typing = tg && (tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' && (tg.type === 'text' || tg.type === 'number'));
+    // Ajustes do protótipo: F2 em qualquer lugar; ' (acento agudo/crase) fora de campos de texto; Esc fecha
+    if (e.code === 'F2' || !typing && (e.code === 'Backquote' || e.code === 'Quote')) {
+      e.preventDefault();
+      toggleSettings();
+      return;
+    }
+    if (ST.settingsOpen && e.code === 'Escape') {
+      e.preventDefault();
+      closeSettings();
+      return;
+    }
+    if (ST.settingsOpen) return;
     if (tg && (tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' && tg.type === 'number')) return;
     if (ST.state === 'setup') {
       if (setupKey(e.code)) e.preventDefault();

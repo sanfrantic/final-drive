@@ -117,3 +117,14 @@ export function modelBrake(m: CarModel) {
     });
   });
 }
+/** Pneus traseiros na tela neste quadro (centro do pneu esquerdo, do direito e a linha do chão): fumaça, grama e faíscas saem daqui. */
+export const TIRE = { l: 0, r: 0, y: 0 };
+/** Centro de cada pneu e linha de baixo, em pixels do sprite (a partir da fatia dos pneus). */
+export function tireSpan(m: CarModel) {
+  const cols: number[] = [];
+  let bottom = 0;
+  m.wheels.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] !== '.') { cols.push(x); bottom = Math.max(bottom, y); } });
+  const left = cols.filter(x => x < m.w / 2), right = cols.filter(x => x >= m.w / 2);
+  const mid = (a: number[], d: number) => a.length ? (Math.min(...a) + Math.max(...a)) / 2 : d;
+  return { l: Math.round(mid(left, m.w * 0.15)), r: Math.round(mid(right, m.w * 0.85)), y: bottom };
+}
