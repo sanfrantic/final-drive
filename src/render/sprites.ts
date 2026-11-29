@@ -1,4 +1,5 @@
 // Sprites gerados por código, carros em camadas e arte editada (planilha de objetos).
+import { bushImg, cactusImg, palmImg, pineImg, postImg, rockImg, treeImg } from "./props";
 import { t } from "../core/i18n";
 import type { SpriteDef } from "../core/types";
 import { ST } from "../core/state";
@@ -6,7 +7,7 @@ import { clamp, rng } from "../core/util";
 import { drawStr, text, textW } from "./font";
 import { CAP, P, mixHex, setPalette } from "./palette";
 import { captureSheet, captureSprites, recolorSprites } from "./indexed";
-import { curModel, modelBrake, modelShadow, modelSlices, modelWheels } from "./carModels";
+import { curModel, liveryChoice, modelBrake, modelShadow, modelSlices, modelWheels } from "./carModels";
 
 // ================= Sprites provisórios (desenhados por código) =================
 export const hashN = (a: number, b: number) => ((Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) >>> 0) % 1000 / 1000;
@@ -264,10 +265,10 @@ export const SLICES = 10;
 export const WHEEL_R = 1;
 export const WHEEL_F = 7;
 export const RIVAL_N = 10;
-export function carSlices(c1: string, c2: string, hl: string, spoiler = true, w1 = c1, w2 = c2) {
+export function carSlices(c1: string, c2: string, hl: string, spoiler = true, w1 = c1, w2 = c2, liv = '') {
   // carros de corrida (com aerofólio) usam o modelo escolhido em Ajustes; o tráfego civil continua com o desenho antigo
   const m = curModel();
-  if (spoiler && m) return modelSlices(m, c1, c2, hl, w1, w2);
+  if (spoiler && m) return modelSlices(m, c1, c2, hl, w1, w2, liv);
   const out = [carBody(c1, c2, 0, spoiler, w1, w2)];
   for (let i = 1; i < SLICES; i++) out.push(mk(64, 32, g => {
     const taper = i >= 8 ? (i - 7) * 2 : 0,
@@ -351,29 +352,31 @@ export function driftParts(dir: number): CarParts {
   };
 }
 export const BOARDS = ['sign', 'signOfertas', 'signGames', 'signTurbo'];
+// larguras no mundo (200 unidades = 1 m; o carro tem 2 m): árvore ~9 m de altura, pinheiro ~10 m, coqueiro ~10,5 m,
+// pedra ~2 m, arbusto ~2,8 m, baliza 1 m, cone 0,65 m, placa de seta ~2,4 m com o poste
 export const T: Record<string, SpriteDef> = {
   tree: {
-    w: 1500,
+    w: 1200,
     col: 0.3
   },
   pine: {
-    w: 1300,
+    w: 1000,
     col: 0.3
   },
   palm: {
-    w: 1500,
+    w: 1300,
     col: 0.2
   },
   cactus: {
-    w: 650,
+    w: 600,
     col: 0.45
   },
   bush: {
-    w: 750,
+    w: 560,
     col: 0.7
   },
   rock: {
-    w: 650,
+    w: 420,
     col: 0.85
   },
   sign: {
@@ -393,12 +396,12 @@ export const T: Record<string, SpriteDef> = {
     col: 0.9
   },
   chevR: {
-    w: 560,
+    w: 320,
     col: 0.6,
     impact: 'medium'
   },
   chevL: {
-    w: 560,
+    w: 320,
     col: 0.6,
     impact: 'medium'
   },
@@ -430,11 +433,11 @@ export const T: Record<string, SpriteDef> = {
     w: 300
   },
   cone: {
-    w: 260,
+    w: 110,
     col: 1
   },
   post: {
-    w: 110,
+    w: 60,
     col: 1,
     post: true,
     impact: 'medium'
@@ -522,64 +525,13 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
     carG: carImg(P.grn, P.grnD, 0, false),
     item: itemImg(true),
     itemOff: itemImg(false),
-    tree: mk(28, 44, g => {
-      R(g, P.trunk, 12, 26, 5, 18);
-      R(g, P.trunkD, 15, 26, 2, 18);
-      disc(g, P.leaf0, 14, 17, 13);
-      disc(g, P.leaf1, 13, 15, 11);
-      disc(g, P.leaf2, 11, 12, 7);
-      disc(g, P.leaf3, 9, 9, 3);
-    }),
-    // coqueiro: tronco curvo com anéis e folhas em leque
-    palm: mk(32, 52, g => {
-      for (let y = 14; y < 52; y++) {
-        const x = Math.round(15 + Math.sin((52 - y) / 38 * 1.6) * 5);
-        R(g, y % 4 === 0 ? P.trunkD : P.trunk, x, y, 3, 1);
-      }
-      const cx = 20,
-        cy = 13;
-      for (const [dx, dy, len] of [[-1, -0.25, 13], [-1, 0.35, 12], [1, -0.3, 12], [1, 0.4, 11], [-0.35, -1, 8], [0.4, -0.9, 8], [0, 0.7, 7]]) {
-        for (let i = 0; i < len; i++) {
-          const x = Math.round(cx + dx * i),
-            y = Math.round(cy + dy * i + (i * i) / (len * 2.2));
-          R(g, i % 2 ? P.leaf1 : P.leaf2, x, y, 2, 2);
-          if (i > 2) R(g, P.leaf0, x, y + 2, 1, 1);
-        }
-      }
-      R(g, P.trunkD, cx - 2, cy, 4, 3);
-    }),
-    // cacto (saguaro)
-    cactus: mk(16, 28, g => {
-      R(g, P.leaf1, 6, 2, 4, 26);
-      R(g, P.leaf2, 7, 2, 1, 26);
-      R(g, P.leaf1, 1, 9, 3, 8);
-      R(g, P.leaf1, 1, 15, 6, 3);
-      R(g, P.leaf1, 12, 6, 3, 9);
-      R(g, P.leaf1, 9, 13, 6, 3);
-      R(g, P.leaf0, 6, 2, 1, 26);
-    }),
-    pine: mk(24, 48, g => {
-      R(g, P.trunkD, 10, 40, 4, 8);
-      for (let i = 0; i < 3; i++) {
-        const y0 = 2 + i * 12;
-        for (let r = 0; r < 18; r++) {
-          const hw = Math.round(1 + r * (0.5 + 0.06 * i));
-          R(g, P.leaf1, 12 - hw, y0 + r, hw * 2, 1);
-          R(g, P.leaf0, 12, y0 + r, hw, 1);
-        }
-      }
-    }),
-    bush: mk(24, 12, g => {
-      disc(g, P.leaf1, 7, 8, 6);
-      disc(g, P.leaf1, 16, 7, 7);
-      disc(g, P.leaf2, 6, 6, 3);
-      disc(g, P.leaf2, 15, 5, 3);
-    }),
-    rock: mk(20, 14, g => {
-      disc(g, P.rockD, 10, 10, 9);
-      disc(g, P.rock, 9, 9, 7);
-      disc(g, P.rockL, 7, 6, 3);
-    }),
+    // objetos no estilo do guia (render/props.ts): volume por tons, sem contorno, sombra em xadrez no chão
+    tree: treeImg(),
+    palm: palmImg(),
+    cactus: cactusImg(),
+    pine: pineImg(),
+    bush: bushImg(),
+    rock: rockImg(),
     // placas com logos genéricos (as artes com marcas ficaram guardadas em art/marcas/, fora do jogo)
     sign: boardImg(g => {
       // código de barras sobre branco, com cunha vermelha (estilo das pinturas de F1 dos anos 90)
@@ -633,7 +585,7 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
   out.playerRR = playerParts(3);
   out.driftL = driftParts(-1);
   out.driftR = driftParts(1);
-  out.slices = carSlices(P.carC, P.carCD, P.carCL, true, P.carS, P.carSD);
+  out.slices = carSlices(P.carC, P.carCD, P.carCL, true, P.carS, P.carSD, liveryChoice());
   out.wheelSlice = wheelSlice();
   out.wheelClassic = wheelSlice(true);
   {
@@ -645,7 +597,12 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
   out.trafficSlices = [[P.red, P.redD], [P.yel, P.yelD], [P.blu, P.bluD], [P.grn, P.grnD]].map(([a, b]) => carSlices(a, b, mixHex(a, '#ffffff', 0.35), false));
   yield;
   // oponentes da corrida única: 10 pinturas, com aerofólio
-  out.rivalSlices = [[P.red, P.redD], [P.yel, P.yelD], [P.blu, P.bluD], [P.grn, P.grnD], [P.orange, mixHex(P.orange, P.black, 0.4)], [P.white, P.rock], [P.rockD, P.dark], [mixHex(P.red, P.white, 0.45), P.red], [P.glass, P.glassD], [P.gold, P.goldD]].map(([a, b]) => carSlices(a, b, mixHex(a, '#ffffff', 0.35), true));
+  // pinturas variadas: detalhes em branco nos carros escuros e em grafite nos claros; pintura alternando entre os carros
+  {
+    const m = curModel(), livs = ['', ...(m && m.liveries ? m.liveries.map(l => l.id) : [])];
+    const bodies: [string, string, boolean][] = [[P.red, P.redD, false], [P.yel, P.yelD, true], [P.blu, P.bluD, false], [P.grn, P.grnD, false], [P.orange, mixHex(P.orange, P.black, 0.4), true], [P.white, P.rock, true], [P.rockD, P.dark, false], [mixHex(P.red, P.white, 0.45), P.red, true], [P.glass, P.glassD, true], [P.gold, P.goldD, true]];
+    out.rivalSlices = bodies.map(([a, b, light], i) => carSlices(a, b, mixHex(a, '#ffffff', 0.35), true, light ? P.carS : P.white, light ? P.carSD : P.rock, livs[(i + 1) % livs.length]));
+  }
   yield;
   // carro visto de cima, frente para a esquerda (cena do box)
   out.carTop = mk(100, 50, g => {
@@ -679,12 +636,7 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
     R(g, '#f0f0f0', 4, 35, 4, 5);
     R(g, ST.P_DAY.goldD, 62, 6, 4, 3);
   });
-  out.post = mk(4, 14, g => {
-    R(g, P.white, 0, 0, 4, 14);
-    R(g, P.rockL, 3, 0, 1, 14);
-    R(g, P.rumR, 0, 2, 4, 3);
-    R(g, P.black, 0, 13, 4, 1);
-  });
+  out.post = postImg();
   out.cone = mk(10, 12, g => {
     R(g, P.black, 0, 10, 10, 2);
     for (let r = 0; r < 10; r++) {
@@ -743,19 +695,21 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
   out.stand = out.stand0;
   // textura da torcida (8 segmentos x 5 pessoas, 7 degraus) para as arquibancadas vistas de perto; 2 quadros para os braços
   out.crowdTex = [0, 1].map(fr => mk(320, 56, g => {
-    const shirts = [P.red, P.yel, P.blu, P.grn, P.white, P.orange, P.purL, P.glass, P.gold, P.rumR],
+    // guia de estilo: torcida com cores apagadas (puxadas para o concreto) e as fileiras de cima na sombra da cobertura
+    const shirts = [P.red, P.yel, P.blu, P.grn, P.white, P.orange, P.purL, P.glass, P.gold, P.rumR].map(c => mixHex(c, P.rock, 0.42)),
+      shirtsS = shirts.map(c => mixHex(c, P.dark, 0.45)),
       skin = (c: string) => ST.dark > 0 ? mixHex(c, P.black, ST.dark * 0.55) : c,
       sk = SKINS.map(c => CAP.dyn ? CAP.dyn(() => skin(c)) : skin(c));
     for (let r = 0; r < ST_ROWS; r++) {
-      const y = (ST_ROWS - 1 - r) * 8;
-      R(g, P.rock, 0, y, 320, 8);
-      R(g, P.rockD, 0, y + 7, 320, 1);
+      const y = (ST_ROWS - 1 - r) * 8, shade = r >= ST_ROWS - 2;
+      R(g, shade ? P.rockD : P.rock, 0, y, 320, 8);
+      R(g, shade ? P.dark : P.rockD, 0, y + 7, 320, 1);
       for (let pi = 0; pi < 40; pi++) {
         if (hashN(pi, r) > 0.82) continue;
         const x = pi * 8,
           h = hashN(r, pi),
           skc = sk[Math.floor(h * 4)];
-        R(g, shirts[Math.floor(hashN(pi + 7, r) * 10)], x + 2, y + 4, 4, 3);
+        R(g, (shade ? shirtsS : shirts)[Math.floor(hashN(pi + 7, r) * 10)], x + 2, y + 4, 4, 3);
         R(g, skc, x + 3, y + 2, 2, 2);
         if (h > 0.68 && fr ^ pi & 1) {
           R(g, skc, x + 1, y + 1, 1, 3);

@@ -54,7 +54,7 @@ export function pitChoose(i: number) {
   pit.menuSel = i;
   if (i === 2) {
     // acerto: abre a tela de acerto e volta para este menu
-    openSetup({ title: tr('box') + ' - ' + tr('practiceShort'), go: tr('st_backPit'), flyby: false, onGo: () => { ST.state = 'pit'; }, onBack: () => { ST.state = 'pit'; } });
+    openSetup({ title: tr('box') + ' - ' + tr('practiceShort'), go: tr('st_backPit'), flyby: false, paint: false, onGo: () => { ST.state = 'pit'; }, onBack: () => { ST.state = 'pit'; } });
     return;
   }
   sfx('beep');

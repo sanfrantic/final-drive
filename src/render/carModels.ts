@@ -17,6 +17,8 @@ export interface CarModel {
   exhaust: number[][];
   slices: string[][];
   wheels: string[];
+  /** pinturas: máscara por fatia ('x' = carroceria que vai para a cor de detalhes, com os mesmos tons) */
+  liveries?: { id: string; name: string; masks: string[][] }[];
 }
 
 export const CAR_MODELS: Record<string, CarModel> = { bernoullia_lm: BERNOULLIA_LM };
@@ -29,6 +31,15 @@ export const carChoice = () => choice;
 export function setCarChoice(id: string) {
   choice = CAR_CHOICES.includes(id) ? id : 'bernoullia_lm';
   try { localStorage.setItem(KEY, choice); } catch (_) { /* sem armazenamento */ }
+}
+const LKEY = 'finaldrive.livery';
+let livery = 'listra';
+try { const s = localStorage.getItem(LKEY); if (s) livery = s; } catch (_) { /* sem armazenamento */ }
+/** pintura do carro do jogador ('nenhuma' = só a cor principal) */
+export const liveryChoice = () => livery;
+export function setLiveryChoice(id: string) {
+  livery = id;
+  try { localStorage.setItem(LKEY, id); } catch (_) { /* sem armazenamento */ }
 }
 /** Modelo em uso (null = carro antigo). */
 export const curModel = (): CarModel | null => CAR_MODELS[choice] || null;
@@ -64,24 +75,31 @@ function mk(w: number, h: number, fn: (g: CanvasRenderingContext2D) => void) {
   fn(g);
   return c;
 }
-function paint(rows: string[], w: number, h: number, c1: string, c2: string, hl: string, w1: string, w2: string) {
+const BODY_CH = 'SABCO';
+function paint(rows: string[], w: number, h: number, c1: string, c2: string, hl: string, w1: string, w2: string, mask?: string[]) {
+  // rampa da cor de detalhes para a pintura: os mesmos 5 tons da carroceria
+  const dS = mask ? mixHex(w1, '#ffffff', 0.55) : '', dA = mask ? mixHex(w1, '#ffffff', 0.25) : '', dO = mask ? mixHex(w2, P.black, 0.45) : '';
+  const liv = (ch: string) => ch === 'S' ? dS : ch === 'A' ? dA : ch === 'B' ? w1 : ch === 'C' ? w2 : dO;
   return mk(w, h, g => {
     rows.forEach((row, y) => {
-      // junta pixels vizinhos da mesma letra num retângulo só
+      const mr = mask ? mask[y] : null;
+      // junta pixels vizinhos da mesma cor num retângulo só
       let x = 0;
       while (x < row.length) {
-        const ch = row[x];
+        const ch = row[x], inL = !!mr && mr[x] === 'x' && BODY_CH.includes(ch);
         let e = x + 1;
-        while (e < row.length && row[e] === ch) e++;
-        const col = colorOf(ch, c1, c2, hl, w1, w2);
+        while (e < row.length && row[e] === ch && (!!mr && mr[e] === 'x' && BODY_CH.includes(row[e])) === inL) e++;
+        const col = inL ? liv(ch) : colorOf(ch, c1, c2, hl, w1, w2);
         if (col) { g.fillStyle = col; g.fillRect(x, y, e - x, 1); }
         x = e;
       }
     });
   });
 }
-export function modelSlices(m: CarModel, c1: string, c2: string, hl: string, w1: string, w2: string) {
-  return m.slices.map(s => paint(s, m.w, m.h, c1, c2, hl, w1, w2));
+/** Fatias pintadas: c1/c2/hl = carroceria; w1/w2 = detalhes (aerofólio e pintura); liv = id da pintura ('nenhuma' ou vazio = sem). */
+export function modelSlices(m: CarModel, c1: string, c2: string, hl: string, w1: string, w2: string, liv = '') {
+  const L = liv && m.liveries ? m.liveries.find(l => l.id === liv) : undefined;
+  return m.slices.map((s, i) => paint(s, m.w, m.h, c1, c2, hl, w1, w2, L ? L.masks[i] : undefined));
 }
 export const modelWheels = (m: CarModel) => paint(m.wheels, m.w, m.h, P.black, P.black, P.black, P.black, P.black);
 /**

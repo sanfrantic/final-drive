@@ -1,6 +1,9 @@
 // Tela de acerto do carro (antes da corrida única e do treino, e no box do treino).
 // Desenhada no próprio canvas do jogo, em 320×180: menu à esquerda, carro em polígonos com a peça em destaque,
 // régua do ajuste com descrição e barras de atributos embaixo.
+import { curModel, liveryChoice, setLiveryChoice, sliceStep } from "../render/carModels";
+import { rebuildSprites } from "../render/indexed";
+import { IMG } from "../render/sprites";
 import { T } from "../core/tuning";
 import { fmtWeight } from "../core/units";
 import { t } from "../core/i18n";
@@ -23,8 +26,10 @@ export interface SetupOpen {
   onBack: () => void;
   /** saída com o carro indo embora e som de passagem */
   flyby: boolean;
+  /** false: sem cores nem pintura (no box do treino o carro já está na pista) */
+  paint?: boolean;
 }
-type ItemId = 'down' | 'fuel' | 'nitro' | 'color' | 'color2' | 'view' | 'go' | 'back';
+type ItemId = 'down' | 'fuel' | 'nitro' | 'color' | 'color2' | 'livery' | 'view' | 'go' | 'back';
 interface Item { id: ItemId; label: string }
 const W = 320, H = 180;
 const SLIDERS: Record<'down' | 'fuel' | 'nitro', { left: string; right: string; part: CarPart; desc: string[] }> = {
@@ -62,9 +67,11 @@ const S = {
 let items: Item[] = [];
 export function openSetup(o: SetupOpen) {
   O = o;
+  const paint = o.paint !== false;
   items = [
     { id: 'down', label: 'st_down' }, { id: 'fuel', label: 'st_fuel' }, { id: 'nitro', label: 'st_nitro' },
-    { id: 'color', label: 'st_color' }, { id: 'color2', label: 'st_color2' }, { id: 'view', label: 'st_view' },
+    ...(paint ? [{ id: 'color', label: 'st_color' }, { id: 'color2', label: 'st_color2' }, ...(liveryList().length > 1 ? [{ id: 'livery', label: 'st_livery' }] : [])] as Item[] : []),
+    { id: 'view', label: 'st_view' },
     { id: 'go', label: '' }, { id: 'back', label: 'st_back' }
   ];
   S.sel = 0;
@@ -78,6 +85,22 @@ export function openSetup(o: SetupOpen) {
   applyCarColor();
 }
 const setup = (): CarSetup => ST.profile.setup;
+/** pinturas do carro em uso ('nenhuma' primeiro) */
+function liveryList() {
+  const m = curModel();
+  return ['nenhuma', ...(m && m.liveries ? m.liveries.map(l => l.id) : [])];
+}
+const liveryName = (id: string) => { const k = 'lv_' + id, s = t(k); return s === k ? id.toUpperCase() : s; };
+/** o carro como aparece na pista (fatias empilhadas, vista de trás), para conferir cores e pintura */
+function trackPreview(g: CanvasRenderingContext2D, x: number, y: number) {
+  const m = curModel();
+  if (!m || !IMG.slices || !IMG.slices.length) return;
+  const st = sliceStep(m), n = IMG.slices.length;
+  for (let i = n - 1; i >= 0; i--) {
+    if (i === m.wheelF || i === m.wheelR) g.drawImage(IMG.wheelSlice, x, y + Math.round(-st.up * i));
+    g.drawImage(IMG.slices[i], x, y + Math.round(-st.up * i));
+  }
+}
 function change(id: ItemId, d: number) {
   if (id === 'down' || id === 'fuel' || id === 'nitro') {
     const v = Math.max(SETUP_MIN, Math.min(SETUP_MAX, setup()[id] + d));
@@ -91,6 +114,11 @@ function change(id: ItemId, d: number) {
     ST.profile[id] = ((ST.profile[id] + d) % n + n) % n;
     saveProfile();
     applyCarColor();
+    sfx('beep');
+  } else if (id === 'livery') {
+    const L = liveryList(), n = L.length, i = Math.max(0, L.indexOf(liveryChoice()));
+    setLiveryChoice(L[((i + d) % n + n) % n]);
+    rebuildSprites();
     sfx('beep');
   } else if (id === 'view') {
     S.view = S.view === 'side' ? '34' : 'side';
@@ -244,7 +272,8 @@ function draw(g: CanvasRenderingContext2D) {
       R(g, '#000000', 90, y, 12, 9);
       R(g, c[1], 91, y + 1, 10, 7);
       R(g, c[3], 91, y + 1, 10, 1);
-    } else if (it.id === 'view') text(g, S.view === 'side' ? t('st_side') : '3/4', 104 - 3 - textW(S.view === 'side' ? t('st_side') : '3/4'), y + 1, on ? gold : grey);
+    } else if (it.id === 'livery') { const nm = liveryName(liveryChoice()); text(g, nm, 104 - 3 - textW(nm), y + 1, on ? gold : grey); }
+    else if (it.id === 'view') text(g, S.view === 'side' ? t('st_side') : '3/4', 104 - 3 - textW(S.view === 'side' ? t('st_side') : '3/4'), y + 1, on ? gold : grey);
     S.hit.push({ x: 4, y: y - 1, w: 100, h: 12, fn: () => { if (S.sel === i) confirm(); else S.sel = i; } });
   });
   // ---- carro ----
@@ -302,6 +331,21 @@ function draw(g: CanvasRenderingContext2D) {
     const c = CAR_COLORS[idx] || CAR_COLORS[0];
     text(g, t('c' + idx), 113, 129, gold, 1, null);
     text(g, t(cur === 'color' ? 'colBody' : 'colTrim'), 311 - textW(t(cur === 'color' ? 'colBody' : 'colTrim')), 129, grey, 1, null);
+  } else if (cur === 'livery') {
+    // opções clicáveis à esquerda e o carro como fica na pista à direita
+    const L = liveryList();
+    L.forEach((id, i) => {
+      const nm = liveryName(id), on = id === liveryChoice(), x = 113, yy = 104 + i * 8;
+      text(g, (on ? '> ' : '  ') + nm, x, yy, on ? gold : grey, 1, null);
+      S.hit.push({ x, y: yy - 1, w: 90, h: 8, fn: () => { S.sel = items.findIndex(q => q.id === 'livery'); change('livery', i - Math.max(0, L.indexOf(liveryChoice()))); } });
+    });
+    text(g, t('d_livery1'), 113, 106 + L.length * 8, '#8a86a0', 1, null);
+    g.save();
+    g.beginPath();
+    g.rect(109, 102, 206, 38);
+    g.clip();
+    trackPreview(g, 230, 100);
+    g.restore();
   } else if (cur === 'view') {
     ['d_view1', 'd_view2'].forEach((l, i) => text(g, t(l), 113, 110 + i * 9, white, 1, null));
   } else if (cur === 'go') {

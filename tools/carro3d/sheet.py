@@ -8,9 +8,19 @@ cells=[np.array([list(r) for r in s]) for s in d['slices']]+[np.array([list(r) f
 sheet=Image.new('RGBA',(W*(N+1),H),(0,0,0,0))
 for i,c in enumerate(cells): sheet.alpha_composite(S.to_png(c),(i*W,0))
 sheet.save(f'{O}/fatias.png')
+# pinturas (liveries): máscara branca nas células, mesmo layout das fatias (a célula dos pneus fica vazia)
+import model as M
+for lid, rows in d.get('liveries', {}).items():
+    mk_ = Image.new('RGBA',(W*(N+1),H),(0,0,0,0))
+    for i,cell in enumerate(rows):
+        for y,row in enumerate(cell):
+            for x,ch in enumerate(row):
+                if ch=='x': mk_.putpixel((i*W+x,y),(255,255,255,255))
+    mk_.save(f'{O}/pintura_{lid}.png')
 json.dump({"nome":"Bernoullia LM Coupe","id":CID,"largura":W,"altura":H,"fatias":N,
  "ordem":f"células de {W}x{H} lado a lado: 0 = traseira ... {N-1} = bico; a última célula são os pneus vistos de trás",
  "rodaTraseira":d['wheelR'],"rodaDianteira":d['wheelF'],
+ "pinturas":[{"id":k,"nome":M.LIVERIES[k][0],"arquivo":f"pintura_{k}.png"} for k in d.get("liveries",{})],
  "cores":{k:{"papel":v[0],"rgb":v[1]} for k,v in S.TOK.items() if v[1]}},open(f'{O}/carro.json','w'),ensure_ascii=False,indent=2)
 # guia ampliado com grade
 Z=max(6,int(640/W)); pad=24

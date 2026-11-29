@@ -19,3 +19,9 @@ Primeiro carro com fatias geradas a partir de um modelo 3D (v1, 28/11/2026).
    Uma cor fora da lista é trocada pela mais próxima, com aviso.
 3. Salve o PNG (8 bits, RGBA) e rode `npm run carros`. Com `npm run dev` aberto, o jogo recarrega sozinho.
 4. As luzes de freio acendem sobre os pixels de lanterna da fatia 0.
+
+## Pinturas (liveries)
+- `pintura_<id>.png`: uma máscara por pintura, no mesmo layout de `fatias.png` (células lado a lado; a dos pneus fica vazia). Pixel branco = a carroceria ali vai para a **cor de detalhes**, com os mesmos tons de luz (reflexo, claro, normal, escuro, sombra). Transparente = continua na cor principal.
+- A lista fica em `carro.json > pinturas` (id, nome e arquivo). Pinturas atuais: `listra` (listra central de ponta a ponta) e `duplas` (faixas duplas).
+- Para criar ou editar: pinte a máscara em branco no Aseprite ou no Photoshop (uma camada por cima das fatias ajuda a alinhar), salve e rode `npm run carros`.
+- No jogo: Ajustes → Carro → "Pintura do seu carro". Os oponentes alternam entre as pinturas, com detalhes brancos nos carros escuros e grafite nos claros.

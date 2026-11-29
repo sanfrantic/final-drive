@@ -45,6 +45,9 @@ def token(mat, n):
     t[body] = np.where(spb > 0.985, 'S', np.where(lvb > 0.72, 'A', np.where(lvb > 0.30, 'B', np.where(lvb > -0.25, 'C', 'O'))))
     det = mat == M.DETAIL
     t[det] = np.where(sp[det] > 0.97, 'D', np.where(lv[det] > 0.30, 'D', 'E'))
+    # pintura: mesmos tons da carroceria, em minúsculas (viram a máscara da livery no fim)
+    lvz = mat == M.LIV
+    t[lvz] = np.where(sp[lvz] > 0.985, 's', np.where(lv[lvz] > 0.72, 'a', np.where(lv[lvz] > 0.30, 'b', np.where(lv[lvz] > -0.25, 'c', 'o'))))
     t[mat == M.CARBON] = 'k'
     t[mat == M.PANEL] = 'L'
     t[mat == M.MESH] = 'd'
@@ -135,7 +138,7 @@ def build(S, body_only=True):
 PRIO = {'.': 0}
 
 
-def down(tok, thin=('D', 'E', 'w', 't', 'r', 'G', 'S', 'L')):
+def down(tok, thin=('D', 'E', 'w', 't', 'r', 'G', 'S', 'L', 's')):
     """Reduz a superamostragem: maioria entre os sólidos se a cobertura passar do limite (menor para detalhes finos)."""
     h, w = tok.shape[0] // SS, tok.shape[1] // SS
     blk = tok.reshape(h, SS, w, SS).transpose(0, 2, 1, 3).reshape(h, w, SS * SS)
@@ -166,7 +169,7 @@ def to_png(tok, scale=1):
     return im.resize((im.width * scale, im.height * scale), Image.NEAREST) if scale > 1 else im
 
 
-GROUP = {**{c: 'body' for c in 'SABCOL'}, 'D': 'det', 'E': 'det', 'k': 'dark', 'd': 'dark', 'g': 'glass', 'G': 'glass',
+GROUP = {**{c: 'body' for c in 'SABCOLsabco'}, 'D': 'det', 'E': 'det', 'k': 'dark', 'd': 'dark', 'g': 'glass', 'G': 'glass',
          'w': 'light', 'r': 'chrome', 't': 'tail', 'T': 'tail'}
 
 
@@ -215,7 +218,7 @@ def rear_details(tok):
     return out
 
 
-DARKER = {'S': 'A', 'A': 'B', 'B': 'C', 'C': 'O', 'O': 'O', 'D': 'E', 'E': 'E', 'G': 'g'}
+DARKER = {'S': 'A', 'A': 'B', 'B': 'C', 'C': 'O', 'O': 'O', 's': 'a', 'a': 'b', 'b': 'c', 'c': 'o', 'o': 'o', 'D': 'E', 'E': 'E', 'G': 'g'}
 
 
 def edge_dark(tok):
@@ -237,22 +240,33 @@ def edge_dark(tok):
     if w >= 80:
         e2 = edge(filled & ~e1) & ~e1
         for r, c in zip(*np.where(e2)):
-            out[r, c] = DARKER.get(out[r, c], out[r, c]) if GROUP.get(out[r, c]) == 'body' and out[r, c] in 'SA' else out[r, c]
+            out[r, c] = DARKER.get(out[r, c], out[r, c]) if GROUP.get(out[r, c]) == 'body' and out[r, c] in 'SAsa' else out[r, c]
     return out
 
 
-if __name__ == '__main__':
-    S = sample()
-    sl, wt = build(S)
+def pipeline():
+    S_ = sample()
+    sl, wt = build(S_)
     slices = [down(t) for t in sl]
     slices = [lines(t, rear=(i == 0)) for i, t in enumerate(slices)]
     slices[0] = rear_details(slices[0])
     slices = [edge_dark(t) for t in slices]
-    wheel = down(wt)
+    return slices, down(wt)
+
+
+if __name__ == '__main__':
+    M.LIVERY = None
+    slices, wheel = pipeline()
+    masks = {}
+    for lid in M.LIVERIES:
+        M.LIVERY = lid
+        ls, _ = pipeline()
+        masks[lid] = [[''.join('x' if ch in 'sabco' else '.' for ch in row) for row in s] for s in ls]
+    M.LIVERY = None
     # eixos -> fatia das rodas
     edges = np.linspace(ZA, ZB, N + 1)
     wr = int(np.searchsorted(edges, M.ZR) - 1); wf = int(np.searchsorted(edges, M.ZF) - 1)
-    data = {'w': W, 'h': H, 'slices': [[''.join(r) for r in s] for s in slices], 'wheels': [''.join(r) for r in wheel], 'wheelR': wr, 'wheelF': wf}
+    data = {'w': W, 'h': H, 'slices': [[''.join(r) for r in s] for s in slices], 'wheels': [''.join(r) for r in wheel], 'wheelR': wr, 'wheelF': wf, 'liveries': masks}
     json.dump(data, open(f'{OUT}/slices.json', 'w'))
     for i, s in enumerate(slices):
         to_png(s).save(f'{OUT}/fatia_{i:02d}.png')

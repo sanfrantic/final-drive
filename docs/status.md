@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 103.2** (28/11/2026)
+Última versão: **Protótipo 107.1** (28/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -66,7 +66,34 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - as linhas continuam no `index.html` com os mesmos ids; `src/ui/settingsTabs.ts` distribui cada uma na sua aba (uma linha nova sem aba vai para "Outros");
   - tecla **F2** (ou **'**) abre e fecha em qualquer tela; **Esc** fecha; na corrida, abrir pausa;
   - o botão virou um ⚙ pequeno e discreto no canto superior esquerdo (fica opaco ao passar o mouse).
-- **Pendente:** céu e nuvens no estilo do guia; depois, objetos de pista.
+- **P104, céu e nuvens no estilo do guia:**
+  - **Céu quase liso (Top Gear 2):** o tom de cima ocupa ~70% da altura; a transição fica nos ~30% acima do horizonte, com uma linha de xadrez em cada emenda. Cores novas, um pouco dessaturadas: dia azul acinzentado; entardecer com o alto azul-lilás e laranja só perto do horizonte; noite azul-marinho quase lisa, com metade das estrelas.
+  - **Nuvens novas:** três grandes no alto e quatro pequenas e apagadas perto do horizonte (numa faixa de 2 telas), mais dois cirros finos. Cada nuvem é um grupo de "bolas" de tamanhos variados, iluminadas de cima à esquerda (claro, médio e sombra, com xadrez entre os tons), base achatada em sombra e borda desfeita em xadrez.
+- **P104.1, perspectiva atmosférica no fundo:** as cores das camadas são misturadas com a cor do horizonte (`sky4`) do horário em uso.
+  - **Montanhas (plano 4):** ~45% puxadas para o horizonte; face iluminada à esquerda e face em sombra com pouco contraste; o terço de baixo mais enevoado (com xadrez na emenda); neve só nos picos mais altos, também apagada.
+  - **Morros com mata (plano 3):** ~30% puxados para o horizonte; copas com topo claro à esquerda e sombra embaixo; faixa de névoa de 2 a 3 px onde o fundo encontra o chão.
+- **P105, horizontes novos (pedido do Victor: montanhas com mais detalhe e outros cenários baseados em lugares reais):** `src/render/horizons.ts`. Cada horizonte é um conjunto de 3 ou 4 camadas (longe → perto), com parallax próprio e perspectiva atmosférica; as cores saem da paleta do horário (à noite as janelas das cidades acendem).
+  - **Montanhas (Alpes):** cordilheira longe e apagada; cordilheira principal com crista, face iluminada e face em sombra, ravinas, neve com borda dentada e mata na base; morros com pinheiros na frente.
+  - **Baía (Rio de Janeiro):** serra ao fundo; morros de granito em forma de pão de açúcar, com mata subindo pelas encostas; cidade baixa na beira; palmeiras na frente.
+  - **Metrópole (São Paulo):** duas camadas de prédios (a de trás enevoada), com janelas em grade e antenas; mata baixa na frente.
+  - **Cânion (Monument Valley):** mesas e torres de pedra com estratos e fendas e rampas de detritos largas; chão de deserto com arbustos.
+  - **Escolha:** Ajustes → Gráficos → Horizonte. No automático: Victory Bay = Baía; Oito e pista de testes = Montanhas; infinito pela paisagem do trecho (campo = Montanhas, praia = Baía, cânion e deserto = Cânion). Fica salvo em `finaldrive.horizon`.
+- **P106, objetos no estilo do guia e escala realista:**
+  - **Novos desenhos (`src/render/props.ts`):** árvore, pinheiro, coqueiro, arbusto, pedra, cacto e baliza, em resolução maior (o dobro), com luz de cima à esquerda em 3 ou 4 tons e xadrez nas transições, borda um tom mais escura (sem contorno) e sombra em xadrez no chão.
+  - **Escala (200 unidades = 1 m; carro com 2 m de largura):** árvore ~9,4 m de altura (era 11,8), pinheiro 10 m (13), coqueiro 10,6 m (12,2), pedra 2,1 × 1,5 m (3,3 × 2,3), arbusto 2,8 × 1,4 m (3,8 × 1,9), baliza 0,3 × 1 m (0,6 × 1,9), cone 0,55 × 0,65 m (1,3 × 1,6), placa de seta 1,6 m de largura (2,8). A colisão acompanha a largura nova.
+  - **Prédio dos boxes:** 9 m de altura (era 10; no P106 ficou em 8 e o Victor achou baixo), portões de ~5 m e um andar de cima com faixa de janelas.
+  - **Arquibancadas:** torcida com cores apagadas (puxadas para o concreto) e as duas fileiras de cima na sombra da cobertura.
+  - Mantidos: placas grandes (10 m), pórticos (15 × 5,6 m), postes (10 m), muros (2,1 m), guard-rail (1 m), mureta do box (1,5 m), arquibancada (14,5 m até a cobertura).
+- **Pendente:** placas, pórticos, postes e muros no estilo novo; revisar a fachada lateral do prédio dos boxes.
+- **P107, pinturas (liveries), primeira versão (pedido do Victor: começar simples):**
+  - **Sistema:** cada pintura é uma máscara por fatia (`art/carros/<id>/pintura_<id>.png`, branco = vai para a cor de detalhes). Os pixels mascarados mantêm o tom de luz da carroceria e usam uma rampa de 5 tons gerada a partir da cor de detalhes (reflexo, claro, normal, escuro, sombra). Continua tudo controlado pelas duas cores do carro.
+  - **Geradas a partir do modelo 3D** (`tools/carro3d/model.py > LIVERIES`): a mesma regra vale para todas as fatias, sem pintar à mão fatia por fatia. Pinturas iniciais: `listra` (listra central de ~45 cm, de ponta a ponta) e `duplas` (as faixas duplas que antes eram fixas).
+  - **No jogo:** Ajustes → Carro → "Pintura do seu carro" (nenhuma, listra central, faixas duplas; salva em `finaldrive.livery`; padrão: listra central). Oponentes alternam entre as pinturas, com detalhes brancos nos carros escuros e grafite nos claros (o aerofólio acompanha).
+  - **Observação do Victor:** o modelo 3D da tela de acerto ainda é o carro antigo e não combina com o Bernoullia na pista.
+  - **Próximo:** validar com o Victor; depois, padrões mais complexos (two-tone, capô e teto, faixa lateral, "banana" JGTC).
+- **P107.1, pintura na tela de acerto (pedido do Victor):**
+  - item **PINTURA** (LIVERY / カラーリング) logo abaixo de COR DETALHES: setas ou clique trocam entre nenhuma, listra e faixas; o painel de baixo lista as opções e mostra o carro como fica na pista (vista de trás, com as cores e a pintura escolhidas). Troca refaz os sprites (~0,1 s). A escolha é a mesma de Ajustes → Carro.
+  - **No box do treino** (carro já na pista), a tela de acerto não mostra COR PRINCIPAL, COR DETALHES nem PINTURA: só o acerto e a vista (`SetupOpen.paint = false`).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

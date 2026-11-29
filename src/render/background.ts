@@ -2,21 +2,27 @@
 import { T } from "../core/tuning";
 import { ST } from "../core/state";
 import { clamp, rng } from "../core/util";
-import { P } from "./palette";
+import { P, mixHex } from "./palette";
+import { type HLayer, type HorizonId, buildHorizon, currentHorizon } from "./horizons";
 import { R, disc, mk } from "./sprites";
 
 // ================= Fundo (camadas de parallax) =================
 /** camadas do fundo (céu, nuvens, montanhas, morros…) */
 export const bg: Record<string, HTMLCanvasElement> = {};
+/** camadas de cada horizonte já montadas */
+const HCACHE: Partial<Record<HorizonId, HLayer[]>> = {};
 export function buildBG() {
   const hz = Math.round(ST.H * 0.5);
+  // céu quase liso, como no Top Gear 2: o tom de cima ocupa a maior parte; a transição fica nos ~30% acima do
+  // horizonte, com uma linha de xadrez em cada emenda (guia de estilo > Céu)
   bg.sky = mk(ST.W, ST.H, g => {
     const bands = [P.sky0, P.sky1, P.sky2, P.sky3, P.sky4],
-      fr = [0.3, 0.22, 0.18, 0.16, 0.14];
+      fr = [0.42, 0.26, 0.12, 0.11, 0.09];
     let y = 0;
     bands.forEach((c, i) => {
       const h = Math.round(hz * fr[i]);
       R(g, c, 0, y, ST.W, h + 1);
+      if (i > 0) for (let x = 0; x < ST.W; x += 2) R(g, bands[i - 1], x, y, 1, 1);
       y += h;
     });
     R(g, P.sky4, 0, y, ST.W, ST.H - y);
@@ -25,7 +31,7 @@ export function buildBG() {
   bg.celes = mk(ST.W * 2, hz, g => {
     const LW2 = ST.W * 2;
     {
-      const ns = Math.round(140 * clamp((ST.dark - 0.45) / 0.55, 0, 1)),
+      const ns = Math.round(70 * clamp((ST.dark - 0.45) / 0.55, 0, 1)),
         r = rng(31);
       for (let i = 0; i < ns; i++) {
         const sx = Math.floor(r() * LW2),
@@ -49,46 +55,60 @@ export function buildBG() {
     }
   });
   const LW = ST.W * 2;
-  bg.clouds = mk(LW, Math.round(ST.H * 0.2), (g, w, h) => {
-    const r = rng(7);
-    for (let i = 0; i < 9; i++) {
-      const cx = Math.round(r() * (w - 60)) + 30,
-        cy = Math.round(h * 0.4 + r() * h * 0.35),
-        s = 6 + Math.round(r() * 6);
-      disc(g, P.cloudS, cx, cy + 2, s);
-      disc(g, P.cloud, cx - s, cy + 2, Math.round(s * 0.7));
-      disc(g, P.cloud, cx + s, cy + 3, Math.round(s * 0.6));
-      disc(g, P.cloud, cx, cy, s - 1);
-      R(g, P.cloudS, cx - s * 2, cy + s - 1, s * 4, 2);
+  // nuvens (guia de estilo > Nuvens): poucas, achatadas e irregulares; topo iluminado, corpo, base na sombra
+  // puxada para a cor do céu, e borda desfeita em xadrez. As mais baixas (perto do horizonte) são menores e mais apagadas.
+  bg.clouds = mk(LW, Math.round(ST.H * 0.3), (g, w, h) => {
+    const r = rng(11);
+    const lit = P.cloud, mid = mixHex(P.cloud, P.cloudS, 0.45), sh = P.cloudS;
+    const cloud = (cx: number, cy: number, cw: number, ch: number, fade: number) => {
+      // forma: "bolas" de tamanhos variados, maiores no meio, algumas empilhadas; base reta e achatada
+      const blobs: [number, number, number, number][] = [];
+      const nb = 6 + Math.floor(r() * 5);
+      for (let i = 0; i < nb; i++) {
+        const k = (i + 0.5) / nb - 0.5, big = 1 - Math.abs(k) * 1.3;
+        const bw = cw * (0.16 + 0.22 * big * (0.6 + r() * 0.6)), bh = ch * (0.5 + 0.7 * big * (0.6 + r() * 0.6));
+        blobs.push([cx + k * cw * 1.5 + (r() - 0.5) * cw * 0.15, cy - bh * (0.15 + r() * 0.35), bw, bh]);
+      }
+      const x0 = Math.floor(cx - cw * 1.2), x1 = Math.ceil(cx + cw * 1.2), y0 = Math.floor(cy - ch * 2.2), y1 = Math.ceil(cy + 1);
+      const L = [-0.45, -0.75, 0.5], ln = Math.hypot(...L);
+      const shade = (x: number, y: number) => {
+        if (y > cy) return -1;
+        let best = 0, lam = 0;
+        for (const [bx, by, bw, bh] of blobs) {
+          const u = (x - bx) / bw, t = (y - by) / bh, v = 1 - (u * u + t * t);
+          if (v > best) { best = v; lam = (u * L[0] + t * L[1] + Math.sqrt(v) * L[2]) / ln; }
+        }
+        if (best <= 0) return -1;
+        // a base (perto da linha reta de baixo) fica sempre na sombra
+        if (cy - y < ch * (0.22 + 0.14 * Math.sin(x * 0.55 + cx) + 0.08 * Math.sin(x * 1.7))) lam = Math.min(lam, 0.18);
+        return best < 0.2 ? -2 - lam : lam; // -2-: borda (para o xadrez)
+      };
+      const tone = (a: string) => fade > 0 ? mixHex(a, P.sky3, fade) : a;
+      const cL = tone(lit), cM = tone(mid), cS = tone(sh);
+      const pick = (lam: number, x: number, y: number) => {
+        const d = (x + y) % 2;
+        if (lam > 0.78 || lam > 0.72 && d) return cL;
+        if (lam > 0.42 || lam > 0.36 && d) return cM;
+        return cS;
+      };
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        let v = shade(x, y);
+        if (v === -1) continue;
+        if (v <= -2) { if ((x + y) % 2) continue; v = -2 - v; }
+        R(g, pick(v, x, y), x, y, 1, 1);
+      }
+    };
+    // duas ou três nuvens grandes no alto, algumas pequenas e baixas perto do horizonte
+    for (let i = 0; i < 3; i++) cloud(Math.round((i + 0.2 + r() * 0.5) * w / 3), Math.round(h * (0.5 + r() * 0.12)), 24 + r() * 16, 8 + r() * 4, 0);
+    for (let i = 0; i < 4; i++) cloud(Math.round((i + r()) * w / 4), Math.round(h * (0.78 + r() * 0.14)), 8 + r() * 8, 2 + r() * 2, 0.55);
+    // cirros: faixas finas e claras bem no alto
+    for (let i = 0; i < 2; i++) {
+      const cx = Math.round(r() * w), cy = Math.round(h * (0.06 + r() * 0.08)), len = 30 + Math.round(r() * 40);
+      for (let k = 0; k < len; k++) if ((k + i) % 3) R(g, mixHex(P.cloud, P.sky0, 0.55), (cx + k) % w, cy + (k > len * 0.6 ? 1 : 0), 1, 1);
     }
   });
-  const mh = Math.round(ST.H * 0.2);
-  bg.mtn = mk(LW, mh, (g, w, h) => {
-    for (let x = 0; x < w; x++) {
-      const a = 2 * Math.PI * x / w;
-      const f = (v: number) => h * (0.45 + 0.25 * Math.sin(2 * a + v) + 0.15 * Math.sin(5 * a + 1 + v) + 0.1 * Math.sin(11 * a + 2 + v));
-      const hh = Math.round(clamp(f(0), 2, h)),
-        prev = Math.round(clamp(f(0) - 0.0001, 2, h));
-      const d = Math.cos(2 * a) * 2 + Math.cos(5 * a + 1) * 5 * 0.6;
-      R(g, P.mtn, x, h - hh, 1, hh);
-      if (d > 0) R(g, P.mtnL, x, h - hh, 1, Math.round(hh * 0.5));
-      if (hh > h * 0.78) R(g, P.snow, x, h - hh, 1, 2);
-    }
-  });
-  const hh = Math.round(ST.H * 0.12);
-  bg.hills = mk(LW, hh, (g, w, h) => {
-    for (let x = 0; x < w; x++) {
-      const a = 2 * Math.PI * x / w;
-      const v = Math.round(h * (0.45 + 0.2 * Math.sin(3 * a) + 0.15 * Math.sin(7 * a + 0.5)));
-      R(g, P.hill, x, h - v, 1, v);
-      R(g, P.hillL, x, h - v, 1, 1);
-    }
-    for (let x = 4; x < w; x += 7) {
-      const a = 2 * Math.PI * x / w;
-      const v = Math.round(h * (0.45 + 0.2 * Math.sin(3 * a) + 0.15 * Math.sin(7 * a + 0.5)));
-      disc(g, P.leaf0, x, h - v + 1, 2);
-    }
-  });
+  // camadas do horizonte: montadas na primeira vez que cada horizonte aparece (refeitas quando a paleta muda)
+  for (const k of Object.keys(HCACHE) as HorizonId[]) delete HCACHE[k];
 }
 export function layer(img: HTMLCanvasElement, off: number, y: number) {
   const w = img.width;
@@ -110,9 +130,9 @@ export function drawBG() {
   if (d > 0) R(ST.ctx, P.sky0, 0, 0, ST.W, d);
   ST.ctx.drawImage(bg.sky, 0, d);
   layer(bg.celes, ST.offs.sky * 0.5, d);
-  layer(bg.clouds, ST.offs.sky, Math.round(ST.H * 0.04) + d);
-  layer(bg.mtn, ST.offs.mtn, hz - bg.mtn.height);
-  layer(bg.hills, ST.offs.hill, hz - bg.hills.height + 1);
+  layer(bg.clouds, ST.offs.sky, Math.round(ST.H * 0.5) - bg.clouds.height - Math.round(ST.H * 0.04) + d);
+  const id = currentHorizon(), ls = HCACHE[id] || (HCACHE[id] = buildHorizon(id));
+  ls.forEach((l, i) => layer(l.img, ST.offs.hill * l.par, hz - l.img.height + (i === ls.length - 1 ? 1 : 0)));
   R(ST.ctx, P.grassD, 0, hz + 1, ST.W, ST.H - hz);
 }
 

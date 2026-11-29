@@ -3,10 +3,16 @@ x: lateral (+ direita), y: altura (0 = chão), z: comprimento (0 = traseira, ~4,
 import numpy as np
 
 # materiais
-NONE, BODY, DETAIL, CARBON, GLASS, HEAD, TAIL, TIRE, RIM, MESH, CHROME, BRAKE, PANEL = range(13)
-MAT_NAMES = ['vazio', 'carroceria', 'detalhe', 'carbono', 'vidro', 'farol', 'lanterna', 'pneu', 'roda', 'grade', 'cromado', 'freio', 'vinco']
+NONE, BODY, DETAIL, CARBON, GLASS, HEAD, TAIL, TIRE, RIM, MESH, CHROME, BRAKE, PANEL, LIV = range(14)
+MAT_NAMES = ['vazio', 'carroceria', 'detalhe', 'carbono', 'vidro', 'farol', 'lanterna', 'pneu', 'roda', 'grade', 'cromado', 'freio', 'vinco', 'pintura']
+# pintura (livery) em uso: regiões da carroceria que vão para a cor de detalhes (None = sem pintura)
+LIVERY = None
+LIVERIES = {
+    'listra': ('Listra central', lambda ax, y, z: ax < 0.22),
+    'duplas': ('Faixas duplas', lambda ax, y, z: np.abs(ax - 0.17) < 0.06),
+}
 MAT_RGB = {BODY: (34, 126, 190), DETAIL: (236, 236, 240), CARBON: (34, 36, 42), GLASS: (24, 34, 52), HEAD: (232, 238, 250),
-           TAIL: (220, 40, 36), PANEL: (12, 48, 84), TIRE: (22, 22, 24), RIM: (92, 96, 104), MESH: (16, 16, 20), CHROME: (190, 194, 200), BRAKE: (200, 30, 30)}
+           TAIL: (220, 40, 36), PANEL: (12, 48, 84), LIV: (236, 236, 240), TIRE: (22, 22, 24), RIM: (92, 96, 104), MESH: (16, 16, 20), CHROME: (190, 194, 200), BRAKE: (200, 30, 30)}
 
 L = 4.45           # comprimento da carroceria
 ZR, ZF = 1.00, 3.45  # eixos traseiro e dianteiro (entre-eixos 2,45 m)
@@ -184,8 +190,6 @@ def material(x, y, z, parts):
     well = sh & (np.abs(wheel_cut(x, y, z)) < 0.035)
     m[well] = CARBON
     # faixas na cor de detalhe sobre o teto e o capô (estilo corrida, fora do centro)
-    stripe = sh & (np.abs(ax - 0.17) < 0.06) & (y > 0.70) & (z > 1.0) & ~(side | wind | rear) & (z < 4.3)
-    m[stripe] = DETAIL
     # vincos (linhas de painel): porta, tampa do motor traseira e capô
     W_ = 0.014
     door = sh & (ax > 0.70) & (y > 0.24) & (y < 0.84) & ((np.abs(z - 1.74) < W_) | (np.abs(z - 2.92) < W_))
@@ -193,6 +197,8 @@ def material(x, y, z, parts):
     deck = sh & (y > 0.80) & (z > 0.30) & (z < 1.02) & ((np.abs(z - 1.00) < W_) & (ax < 0.56) | (np.abs(ax - 0.56) < W_))
     hood = sh & (y > 0.62) & (z > 3.52) & (z < 4.20) & ((np.abs(z - 3.54) < W_) & (ax < 0.55) | (np.abs(ax - 0.55) < W_))
     m[(door | deck | hood) & (m == BODY)] = PANEL
+    if LIVERY:
+        m[(m == BODY) & LIVERIES[LIVERY][1](ax, y, z)] = LIV
     # faróis ovais inclinados na frente dos para-lamas
     hx = (ax - 0.58) / 0.16
     hy = (y - 0.60 - (ax - 0.58) * 0.15) / 0.045

@@ -138,7 +138,8 @@ export function barrierFill(p1: SegPoint, p2: SegPoint, off: number, s: Segment)
     ST.ctx.fillRect(x, Yt, 1, 1);
   }
 }
-export const GAR_H = 2000;
+/** altura do prédio dos boxes: 9 m (portões de ~5 m e um andar de cima com janelas) */
+export const GAR_H = 1800;
 export const GAR_OFF = 0.5;
 export const GAR_DEPTH = 1.6;
 export const GAR_BAY = 13;
@@ -172,10 +173,20 @@ export function garageFill(s: Segment) {
     const Yt = Math.round(yt),
       Yf = Math.round(yf),
       h = yfl - (ta + (tb - ta) * t),
-      Yd = Math.round(yfl - h * 0.62),
-      Ys = Math.round(yfl - h * 0.80);
+      Yd = Math.round(yfl - h * 0.55),
+      Ys = Math.round(yfl - h * 0.66);
     ST.ctx.fillStyle = P.white;
     ST.ctx.fillRect(x, Yt, 1, Yf - Yt); // fachada
+    // andar de cima: faixa de janelas com montantes (o lado de cima reflete o céu)
+    const Yw0 = Math.round(yfl - h * 0.92), Yw1 = Math.round(yfl - h * 0.74);
+    if (Yw1 > Yw0 && (h < 30 || Math.floor((x - xa) / Math.max(1, Math.abs(d)) * 6) % 6 !== 0)) {
+      ST.ctx.fillStyle = P.glassD;
+      ST.ctx.fillRect(x, Yw0, 1, Yw1 - Yw0);
+      ST.ctx.fillStyle = P.glass;
+      ST.ctx.fillRect(x, Yw0, 1, Math.max(1, Math.round((Yw1 - Yw0) * 0.3)));
+    }
+    ST.ctx.fillStyle = P.rockL;
+    ST.ctx.fillRect(x, Yw1, 1, Math.max(1, Math.round(h * 0.03))); // laje entre os andares
     ST.ctx.fillStyle = P.black;
     ST.ctx.fillRect(x, Yt, 1, Math.max(1, Math.round(h * 0.04))); // beiral
     ST.ctx.fillStyle = bayN % 2 ? P.pur : P.purL;
@@ -362,6 +373,17 @@ export function crowdQuad(A: number[], B: number[], C: number[], D: number[], id
   ST.ctx.fill();
   if (needClip) ST.ctx.restore();
 }
+/** Cores da torcida (guia de estilo: apagadas; as 10 últimas para as fileiras na sombra da cobertura), refeitas quando a paleta muda. */
+let crowdKey = '', crowdC: string[] = [];
+function crowdCols() {
+  const k = P.red + P.rock + P.dark;
+  if (k !== crowdKey) {
+    crowdKey = k;
+    const base = [P.red, P.yel, P.blu, P.grn, P.white, P.orange, P.purL, P.glass, P.gold, P.rumR].map(c => mixHex(c, P.rock, 0.42));
+    crowdC = base.concat(base.map(c => mixHex(c, P.dark, 0.45)));
+  }
+  return crowdC;
+}
 export function standFill(s: Segment) {
   const st = s.stand!,
     sd = st.side,
@@ -381,7 +403,7 @@ export function standFill(s: Segment) {
   const hs = p1.screen.scale * ST_HT * ST.H / 2,
     near = hs > 28,
     mid = hs > 12;
-  const shirts = [P.red, P.yel, P.blu, P.grn, P.white, P.orange, P.purL, P.glass, P.gold, P.rumR],
+  const shirts = crowdCols(),
     sk = near ? SKINS.map(c => ST.dark > 0 ? mixHex(c, P.black, ST.dark * 0.55) : c) : null,
     wave = Math.floor(ST.tGlobal * 2.5) % 2;
   // muito perto (a textura aparece ampliada): um preenchimento com a textura; perto: um polígono por torcedor; longe: faixas
@@ -416,13 +438,13 @@ export function standFill(s: Segment) {
           b1 = L(D, C, tb);
         const h = hashN(r, pi),
           skc = sk![Math.floor(h * 4)];
-        polyFill([L(a0, a1, 0.12), L(b0, b1, 0.12), L(b0, b1, 0.62), L(a0, a1, 0.62)], shirts[Math.floor(hashN(pi + 7, r) * 10)], clip);
+        polyFill([L(a0, a1, 0.12), L(b0, b1, 0.12), L(b0, b1, 0.62), L(a0, a1, 0.62)], shirts[(r >= ST_ROWS - 2 ? 10 : 0) + Math.floor(hashN(pi + 7, r) * 10)], clip);
         polyFill([L(a0, a1, 0.62), L(b0, b1, 0.62), L(b0, b1, 0.9), L(a0, a1, 0.9)], skc, clip);
         if (hs > 60 && h > 0.68 && wave ^ pi & 1) polyFill([L(a0, a1, 0.9), L(L(a0, b0, 0.3), L(a1, b1, 0.3), 0.9), L(L(a0, b0, 0.3), L(a1, b1, 0.3), 1.25), L(a0, a1, 1.25)], skc, clip);
       }
     } else {
       const h = hashN(s.index, r);
-      polyFill([L(A, D, 0.2), L(B, C, 0.2), L(B, C, 0.75), L(A, D, 0.75)], shirts[Math.floor(h * 10)], clip);
+      polyFill([L(A, D, 0.2), L(B, C, 0.2), L(B, C, 0.75), L(A, D, 0.75)], shirts[(r >= ST_ROWS - 2 ? 10 : 0) + Math.floor(h * 10)], clip);
     }
     if (mid) polyFill([A, B, L(B, C, 0.1), L(A, D, 0.1)], P.rockD, clip);
   }

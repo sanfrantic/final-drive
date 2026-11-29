@@ -83,6 +83,14 @@ function convert(id) {
     slices[0].forEach((row, y) => { for (let x = x0; x < x1; x++) if (row[x] === 'r') { n++; sx += x; sy += y; } });
     if (n) exhaust.push([Math.round(sx / n), Math.round(sy / n)]);
   }
+  // pinturas (liveries): máscaras brancas no mesmo layout; 'x' = pixel da carroceria que vai para a cor de detalhes
+  const liveries = (man.pinturas || []).map(pt => {
+    const f = path.join(dir, pt.arquivo);
+    if (!fs.existsSync(f)) { console.warn(`  aviso: ${pt.arquivo} não encontrado`); return null; }
+    const im = readPng(f);
+    const cellM = c => Array.from({ length: CH }, (_, y) => Array.from({ length: CW }, (_, x) => im.px[((y * im.w) + c * CW + x) * 4 + 3] >= 128 ? 'x' : '.').join(''));
+    return { id: pt.id, name: pt.nome, masks: Array.from({ length: N }, (_, c) => cellM(c)) };
+  }).filter(Boolean);
   const name = id.replace(/[^a-z0-9]/gi, '_').toUpperCase();
   const out = `// GERADO por tools/car-sheet.mjs a partir de art/carros/${id}/ (não editar à mão: edite o PNG e rode "npm run carros")
 import type { CarModel } from "../../render/carModels";
@@ -98,6 +106,9 @@ ${slices.map((s, i) => `    // ${i}${i === 0 ? ' (traseira)' : i === N - 1 ? ' (
   ],
   wheels: [
 ${wheels.map(r => '    ' + JSON.stringify(r)).join(',\n')}
+  ],
+  liveries: [
+${liveries.map(l => `    {\n      id: ${JSON.stringify(l.id)}, name: ${JSON.stringify(l.name)},\n      masks: [\n${l.masks.map(s => '        [' + s.map(r => JSON.stringify(r)).join(', ') + ']').join(',\n')}\n      ]\n    }`).join(',\n')}
   ]
 };
 `;

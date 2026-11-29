@@ -7,6 +7,18 @@
   "ordem": "células de 80x40 lado a lado: 0 = traseira ... 11 = bico; a última célula são os pneus vistos de trás",
   "rodaTraseira": 2,
   "rodaDianteira": 9,
+  "pinturas": [
+    {
+      "id": "listra",
+      "nome": "Listra central",
+      "arquivo": "pintura_listra.png"
+    },
+    {
+      "id": "duplas",
+      "nome": "Faixas duplas",
+      "arquivo": "pintura_duplas.png"
+    }
+  ],
   "cores": {
     "S": {
       "papel": "carroceria reflexo",

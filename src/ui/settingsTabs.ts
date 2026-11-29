@@ -4,9 +4,9 @@ import { $ } from "./dom";
 
 const TABS: [string, string, string[]][] = [
   ['geral', 'Geral', ['sLang', 'sUSpeed', 'sUDist', 'sUWeight', 'sTod', 'sAuto']],
-  ['graficos', 'Gráficos', ['sRes', 'sColor', 'sScale', 'fFov', 'fRumble', 'sFog', 'fPosts', 'sDebug']],
+  ['graficos', 'Gráficos', ['sRes', 'sColor', 'sScale', 'sHorizon', 'fFov', 'fRumble', 'sFog', 'fPosts', 'sDebug']],
   ['som', 'Som', ['sSound', 'sMusic', 'vMaster', 'vMusic', 'vCrowd', 'vSfx']],
-  ['carro', 'Carro', ['sCarModel', 'fxStack', 'yaw', 'susp', 'fVibe', 'fxTire', 'slipTh', 'sparkF']],
+  ['carro', 'Carro', ['sCarModel', 'sLivery', 'fxStack', 'yaw', 'susp', 'fVibe', 'fxTire', 'slipTh', 'sparkF']],
   ['fisica', 'Física', ['fSpeed', 'pModel', 'pResp', 'pAuth', 'pFall', 'pOut', 'pGrip', 'pWall', 'fPostHit']],
   ['nitro', 'Nitro e vácuo', ['nTop', 'nAcc', 'nDur', 'nRech', 'nDelay', 'nWait', 'nMin', 'nDecay', 'vac', 'vacLen']],
   ['box', 'Combustível e box', ['fuOn', 'fuEmpty', 'fuelDur', 'fuelLift', 'tiOn', 'tireDur', 'tireSlip', 'tireLoss', 'tireT', 'pitLim']],

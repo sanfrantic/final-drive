@@ -1,6 +1,7 @@
 // Menus, pausa, ajustes, painel de testes e escala da tela.
+import { horizonChoice, setHorizonChoice } from "../render/horizons";
 import { initSettingsTabs } from "./settingsTabs";
-import { carChoice, setCarChoice } from "../render/carModels";
+import { carChoice, curModel, liveryChoice, setCarChoice, setLiveryChoice } from "../render/carModels";
 import { rebuildSprites } from "../render/indexed";
 import { U, setUnits } from "../core/units";
 import { applyTuning, resetTuning, tuningChanged, tuningText } from "../core/tuning";
@@ -341,6 +342,27 @@ export function init() {
   $('fxStack').onchange = e => {
     ST.cfg.stack = field(e).checked;
   };
+  $('sHorizon').value = horizonChoice();
+  $('sHorizon').onchange = e => {
+    setHorizonChoice(field(e).value);
+    field(e).blur();
+  };
+  {
+    const sel = $('sLivery') as unknown as HTMLSelectElement, m = curModel();
+    sel.innerHTML = '';
+    for (const [id, nm] of [['nenhuma', 'Nenhuma (só a cor principal)'], ...(m && m.liveries ? m.liveries.map(l => [l.id, l.name]) : [])]) {
+      const o = document.createElement('option');
+      o.value = id;
+      o.textContent = nm;
+      sel.appendChild(o);
+    }
+    sel.value = liveryChoice();
+    sel.onchange = () => {
+      setLiveryChoice(sel.value);
+      rebuildSprites();
+      sel.blur();
+    };
+  }
   $('sCarModel').value = carChoice();
   $('sCarModel').onchange = e => {
     setCarChoice(field(e).value);
@@ -423,6 +445,7 @@ export function init() {
 /** Abre os Ajustes do protótipo (botão ⚙, tecla F2 ou '); na corrida, pausa. */
 export function openSettings() {
   ST.settingsOpen = true;
+  $('sLivery').value = liveryChoice(); // pode ter mudado na tela de acerto
   show(el.settings, true);
   if (ST.state === 'race' || ST.state === 'countdown') {
     ST.prevState = ST.state;
