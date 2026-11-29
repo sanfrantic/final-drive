@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 117** (30/11/2026)
+Última versão: **Protótipo 119** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -157,6 +157,23 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Ponte baixa + cascata** (`addCliff`): encosta com quedas de um lado só, o guard-rail da ponte protege; no infinito, 35% das pontes baixas do campo.
   - **Flanco das pontas:** silhueta com mais detalhe e textura de mata e pedra na escala da tela (sem as faixas diagonais).
   - **Pista de testes:** 19 CASCATA (esquerda numa curva, depois dos dois lados), 20 CANION, 21 PONTE CASCATA, 22 BOX, 23 VITRINE.
+- **P118, desempenho das encostas + textura do chão (relato do Victor: 75 → 68 fps na cascata dupla e < 30 fps no cânion):**
+  - **Encostas em textura pronta:** a face da pedra e do arenito é gerada uma vez (`cliffTexture`, 384×112, período de 96 m; `forestTexture` para a mata dos flancos) dentro da paleta indexada; cada coluna da tela copia uma fatia (`texCol`), com colunas de 2 a 3 px quando a encosta está perto. Antes cada pixel era calculado com ruído e mistura de cores a cada quadro.
+  - **Cascata:** cores da água guardadas por paleta, tabelas da forma da queda, linhas seguidas da mesma cor viram um retângulo só.
+  - **Texto do HUD:** cada letra é um glifo pronto (por cor e escala) em vez de um retângulo por pixel (~1.500 chamadas a menos por quadro). Os sprites continuam desenhando o texto pixel a pixel.
+  - **Muretas de longe:** só corpo e aresta quando têm menos de 5 px de altura.
+  - **Medido (mesma máquina, sem placa de vídeo):** reta ~3 ms por quadro; cascata dos dois lados 25 → ~9 ms; cânion 51 → ~7 ms.
+  - **Textura leve do chão e do asfalto** (`render/groundTex.ts`, Ajustes → Gráficos → "Textura no chão e no asfalto"): detalhes presos ao mundo, só perto da câmera (somem quando a célula tem menos de ~3 px, sem chuvisco no horizonte), com cores tiradas da própria linha (sombra, postes e horário já aplicados).
+    - grama: tufos escuros e pontinhos claros; areia (deserto, praia): ondulações claras e escuras e pedrinhas; terra (cânion): pedras claras e escuras e sulcos; brita das áreas de escape: pedras de dois tons;
+    - asfalto: granulado, emenda transversal a cada 40 m, remendos e **marcas de freada** antes das curvas fortes (dois carros, em pontos diferentes; `Segment.skid`, gerado em `addChevrons`).
+  - Pista de testes: a seção 20 CANION tem chão de terra.
+- **P119, interface (início): menu principal no canvas** (`src/ui/mainMenu.ts`), a partir dos desenhos do Victor e do mockup. O menu em HTML fica guardado e escondido (`body.cmenu`).
+  - **Tela:** logo FINAL DRIVE com brilho passando; painel do perfil no canto (cor do carro e nome); abas JOGAR e PERFIL (Q / E, LB / RB ou clique); painéis com o canto chanfrado; faixa de dica correndo embaixo; legenda de botões e versão.
+  - **JOGAR:** cartão grande CORRIDA ÚNICA (com o carro do jogador, nas cores e na pintura escolhidas, numa pista animada) e quatro menores: TREINO LIVRE, INFINITO, PISTA DE TESTES e AJUSTES, cada um com um ícone animado. Os cartões entram deslizando em cascata; o escolhido tem borda dourada piscando e o ícone acende.
+  - **PERFIL:** NOME e SOBRENOME (Enter ou clique para editar; campo escondido, funciona também com o teclado do celular) e IDIOMA (< >).
+  - **Controles:** setas ou direcional, Enter / Espaço / A escolhe, Esc / B volta à tela de título, clique ou toque nos cartões. O fundo é a pista com a câmera passeando devagar.
+  - **Layout relativo à resolução** (256×224 a 426×240); nomes longos quebram em duas linhas nos cartões pequenos. Textos em i18n (`mm_*`), sem acentos (a fonte do jogo não tem).
+  - Os submenus (corrida única, treino) e os resultados continuam em HTML por enquanto. O teste de fumaça usa `__game.menuGo(id)` e `__game.setLang(l)`.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

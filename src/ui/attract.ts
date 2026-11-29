@@ -18,6 +18,7 @@ import { text, textW } from "../render/font";
 import { P } from "../render/palette";
 import { menuBackdrop } from "../main/boot";
 import { toMenu } from "./gpScreens";
+import { menuOpen } from "./mainMenu";
 import { el, show } from "./screens";
 import { t } from "../core/i18n";
 import { $ } from "./dom";
@@ -83,6 +84,11 @@ function toTitle() {
   ATT.idle = 0;
   ST.state = 'title';
 }
+/** do menu principal de volta à tela de título (Esc / B) */
+export function backToTitle() {
+  sfx('beep');
+  startTrans(() => toTitle());
+}
 /** comando do jogador: sai da abertura (de qualquer fase) para o menu principal */
 function enterGame() {
   audioInit(); // o primeiro comando também libera o som do navegador
@@ -92,6 +98,7 @@ function enterGame() {
   startTrans(() => {
     if (fromDemo) endDemoState();
     toMenu();
+    menuOpen();
   });
 }
 // ---------- demonstração ----------

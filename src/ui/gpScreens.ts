@@ -1,4 +1,5 @@
 // Menu, HUD e resultado da corrida única.
+import { menuOpen } from "./mainMenu";
 import { t } from "../core/i18n";
 import type { TimeOfDay } from "../core/types";
 import { $ } from "./dom";
@@ -74,6 +75,7 @@ export function toMenu() {
   stopMusic(0.6);
   menuBackdrop();
   show(el.menu, true);
+  menuOpen();
 }
 export function gpHud() {
   const gp = ST.gp!;

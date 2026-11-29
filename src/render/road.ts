@@ -4,6 +4,7 @@ import { ST } from "../core/state";
 import { CAM_H, LANES, ROAD_W, SEG } from "../core/config";
 import { clamp } from "../core/util";
 import { BCOL, COL_LIT, P, SHBCOL, SHCOL, mixHex, toHex } from "./palette";
+import { type Terrain, roadRow, rowZ, terrainRow } from "./groundTex";
 import { CLIFF_OFF, GAR_BAY, GAR_OFF, galShoulder } from "./scenery";
 import { SLICES } from "./sprites";
 import { CROSS_H } from "../track/plan";
@@ -217,6 +218,31 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
         ST.ctx.fillRect(RR, y, gw, 1);
       }
     }
+    // textura leve do chão (presa ao mundo; só perto da câmera): grama, areia, terra e brita
+    if (ST.cfg.groundTex && !s.cross && !s.deep && !(s.tunnel && !s.gallery)) {
+      const zr = rowZ(s, s.p2.screen.scale + (s.p1.screen.scale - s.p2.screen.scale) * t),
+        tb: Terrain = s.biome === 'sand' ? 'sand' : s.biome === 'dirt' ? 'dirt' : 'grass',
+        gg = s.ground,
+        gwB = Math.round(wb * 1.3);
+      for (const [k, sd] of [['L', -1], ['R', 1]] as const) {
+        const gk = gg ? gg[k] : undefined,
+          base = sd < 0 ? gL.grass : gR.grass,
+          ea = sd < 0 ? 0 : RR, eb = sd < 0 ? L : ST.W; // faixa fora da pista (até a zebra)
+        if (gk === 'water') continue;
+        if (gk === 'sea') {
+          const xs = Math.round(x + sd * (w + SEA_OFF * wb));
+          terrainRow('sand', y, x, wb, sd < 0 ? Math.max(0, xs) : eb === ST.W ? RR : RR, sd < 0 ? L : Math.min(ST.W, xs), zr, base);
+          continue;
+        }
+        if (gk === 'gravel') {
+          const ga = sd < 0 ? Math.max(0, L - gwB) : RR, gb = sd < 0 ? L : Math.min(ST.W, RR + gwB);
+          terrainRow('gravel', y, x, wb, ga, gb, zr, (s.index >> 1) % 2 ? P.gravel : P.gravelD);
+          terrainRow(tb, y, x, wb, sd < 0 ? ea : gb, sd < 0 ? ga : eb, zr, base);
+          continue;
+        }
+        terrainRow(tb, y, x, wb, ea, eb, zr, base);
+      }
+    }
     // poço da cascata: água só entre a mureta (com folga, escondida atrás dela) e a encosta; a faixa entre a pista e a
     // mureta continua sendo chão, então quem encosta na mureta não passa por água
     if (s.cliff && !s.ground) {
@@ -276,6 +302,7 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
           ST.ctx.fillRect(Lr, y, b - Lr, 1);
         }
       }
+      if (ST.cfg.groundTex && !c.check) roadRow(s, y, x, w, wb, rowZ(s, s.p2.screen.scale + (s.p1.screen.scale - s.p2.screen.scale) * t), gL.road!, gR.road!);
       // faixas contínuas: as duas linhas centrais acompanham o afunilamento; ao alargar, novas linhas nascem onde ficava a borda
       // ao afunilar abaixo de 100%, as duas linhas centrais convergem e viram uma só no centro (3 -> 2 faixas, completo em 70%)
       if (c.lane) {

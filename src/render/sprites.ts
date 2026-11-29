@@ -1,5 +1,6 @@
 // Sprites gerados por código, carros em camadas e arte editada (planilha de objetos).
 import { billboard, brakeBoard, chevron, cone, controlTower, footbridge, gantry, jersey, lamp, textSign, tireStack } from "./signs";
+import { cliffTexture, forestTexture } from "./scenery";
 import { canopyImg, sprayImg, bushImg, cactusImg, palmImg, pineImg, postImg, rockImg, treeImg } from "./props";
 import { t } from "../core/i18n";
 import type { SpriteDef } from "../core/types";
@@ -165,7 +166,7 @@ export interface ImageBank {
   tree: Canvas; pine: Canvas; bush: Canvas; rock: Canvas; palm: Canvas; cactus: Canvas;
   sign: Canvas; signOfertas: Canvas; signGames: Canvas; signTurbo: Canvas;
   chevR: Canvas; chevL: Canvas; archNuuvem: Canvas; archDrive: Canvas; archS: Canvas; archF: Canvas; archCP: Canvas;
-  brk150: Canvas; brk100: Canvas; brk50: Canvas; tires: Canvas; tiresR: Canvas; footbridge: Canvas; tower: Canvas; canopy: Canvas; spray: Canvas;
+  brk150: Canvas; brk100: Canvas; brk50: Canvas; tires: Canvas; tiresR: Canvas; footbridge: Canvas; tower: Canvas; canopy: Canvas; spray: Canvas; cliffRock: Canvas; cliffSand: Canvas; cliffForest: Canvas;
   pylon: Canvas; cone: Canvas; post: Canvas; lampL: Canvas; lampR: Canvas; barrier: Canvas; stand: Canvas;
 }
 /** Imagem de objeto do cenário pelo nome (as mesmas chaves de T). */
@@ -536,6 +537,11 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
     canopy: canopyImg(),
     spray: sprayImg()
   });
+  yield;
+  // texturas das encostas (cascata e cânion): geradas uma vez, trocam de cor com o horário pela paleta indexada
+  out.cliffRock = cliffTexture(false);
+  out.cliffSand = cliffTexture(true);
+  out.cliffForest = forestTexture();
   yield;
   out.player = playerParts(0);
   out.playerL = playerParts(-1);

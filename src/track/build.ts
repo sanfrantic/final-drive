@@ -341,6 +341,11 @@ export function addChevrons() {
     if (Math.abs(c) >= 3 && Math.abs(cp) < 3) {
       const side = c > 0 ? -1 : 1;
       for (const d of [-8, 0, 8]) addSprite(n + d, c > 0 ? T.chevR : T.chevL, side * 1.12);
+      // marcas de freada na aproximação (dois carros diferentes, em pontos diferentes)
+      for (let m = 0; m < 2; m++) {
+        const st = n - 50 + m * 14, len = 18 + ((n * 7 + m * 13) % 14), off = (m ? 0.35 : -0.3) * (c > 0 ? 1 : -1);
+        for (let q = st; q < st + len && q < n; q++) if (ST.segs[q] && ST.segs[q].skid === undefined) ST.segs[q].skid = off + (q - st) * 0.004 * (c > 0 ? 1 : -1);
+      }
       // placas de frenagem (150, 100 e 50 m) no lado de fora, se a aproximação for reta o bastante
       // (só as que ficam antes de qualquer outra curva forte e longe da largada)
       let reach = 0;

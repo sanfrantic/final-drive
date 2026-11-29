@@ -1,4 +1,5 @@
 // Menus, pausa, ajustes, painel de testes e escala da tela.
+import { menuActivate } from "./mainMenu";
 import { horizonChoice, setHorizonChoice } from "../render/horizons";
 import { initSettingsTabs } from "./settingsTabs";
 import { carChoice, curModel, liveryChoice, setCarChoice, setLiveryChoice } from "../render/carModels";
@@ -87,7 +88,7 @@ export function primary() {
     return;
   }
   if (ST.state === 'menu') {
-    ST.SHOW_CAMPAIGN ? start() : openGpMenu();
+    ST.SHOW_CAMPAIGN ? start() : menuActivate();
   } else if (ST.state === 'results') start();else if (ST.state === 'paused' && ST.mode === 'test') togglePause();else if (ST.state === 'paused') togglePause();
 }
 export function togglePause() {
@@ -319,6 +320,9 @@ export function init() {
   };
   $('fPosts').onchange = e => {
     ST.cfg.posts = field(e).checked;
+  };
+  $('fGround').onchange = e => {
+    ST.cfg.groundTex = field(e).checked;
   };
   $('fPostHit').onchange = e => {
     T.post.impact = field(e).value as SpriteDef['impact'];

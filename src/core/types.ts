@@ -102,6 +102,8 @@ export interface Segment {
   shadow?: boolean;
   /** borda da sombra (penumbra): metade das linhas na cor da sombra */
   shadeEdge?: boolean;
+  /** marcas de freada no asfalto (posição lateral do carro que freou, em larguras de pista) */
+  skid?: number;
   ground?: Partial<Record<SideKey, GroundType>>;
   wall?: Partial<Record<SideKey, WallPiece>>;
   deep?: number;
@@ -321,6 +323,8 @@ export interface Settings {
   stack: boolean;
   tireFx: boolean;
   posts: boolean;
+  /** textura leve no chão e no asfalto (render/groundTex.ts) */
+  groundTex: boolean;
   vibe: boolean;
   res: string;
   color: string;

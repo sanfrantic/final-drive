@@ -41,6 +41,7 @@ export function init() {
     stack: true,
     tireFx: true,
     posts: true,
+    groundTex: true,
     vibe: true,
     res: '320x180',
     color: 'snes',

@@ -137,6 +137,7 @@ export function buildTest() {
     addRoad(30, 90, 30, -3, 0);
     addRoad(30, 90, 30, 3, 0);
     ST.pendingZones.push([a + 10, ST.segs.length - 10, 'canyon', 0]);
+    for (let n = a; n < ST.segs.length; n++) ST.segs[n].biome = 'dirt';
   });
   straight(LEN.M);
   sec('21 PONTE CASCATA', () => {

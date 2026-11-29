@@ -16,6 +16,9 @@ import { buildCircuit } from "../track/plan";
 import { $ } from "../ui/dom";
 import { el, fit, setMode, setRes, show } from "../ui/screens";
 import { ATT, startBoot } from "../ui/attract";
+import { menuGo } from "../ui/mainMenu";
+import { setLang } from "../ui/lang";
+import type { Lang } from "../core/i18n";
 
 export function menuBackdrop() {
   if (ST.SHOW_CAMPAIGN) {
@@ -70,6 +73,9 @@ export function init() {
     get attract() {
       return ATT.phase;
     },
+    /** menu principal no canvas: escolhe um item (testes) */
+    menuGo: (id: string) => menuGo(id),
+    setLang: (l: string) => setLang(l as Lang),
     rc,
     startGp,
     get vEnv() {

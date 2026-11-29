@@ -55,7 +55,39 @@ export const GLYPHS: Record<string, string> = {
 };
 /** caractere → 7 linhas de '0'/'1' (5 colunas) */
 export const FONT: Record<string, string[]> = {};
+// glifos prontos (por caractere, cor e escala) para o texto do HUD: uma cópia por letra em vez de um retângulo por pixel
+const GC = new Map<string, HTMLCanvasElement | null>();
+function glyphCanvas(ch: string, color: string, s: number) {
+  const key = ch + '|' + color + '|' + s;
+  let c = GC.get(key);
+  if (c === undefined) {
+    const jp = !FONT[ch] && FONT_JP[ch];
+    if (!FONT[ch] && !jp) c = null;
+    else {
+      c = document.createElement('canvas');
+      c.width = (jp ? 8 : 5) * s;
+      c.height = (jp ? 9 : 7) * s;
+      const g2 = c.getContext('2d')!;
+      // desenha com o próprio drawStr (caminho pixel a pixel), deslocado para o glifo japonês caber (linha -1)
+      drawStrPx(g2, ch, 0, jp ? s : 0, color, s);
+    }
+    if (GC.size > 4000) GC.clear();
+    GC.set(key, c);
+  }
+  return c;
+}
 export function drawStr(g: CanvasRenderingContext2D, str: string, x: number, y: number, color: string, s: number) {
+  // na tela do jogo usa os glifos prontos; nos sprites (paleta indexada, transformações) segue pixel a pixel
+  if (g !== ST.ctx || !Number.isInteger(x) || !Number.isInteger(y)) return drawStrPx(g, str, x, y, color, s);
+  let cx = x;
+  for (const ch of str) {
+    const c = glyphCanvas(ch, color, s);
+    const jp = !FONT[ch] && !!FONT_JP[ch];
+    if (c) g.drawImage(c, cx, jp ? y - s : y);
+    cx += (jp ? 8 : 6) * s;
+  }
+}
+function drawStrPx(g: CanvasRenderingContext2D, str: string, x: number, y: number, color: string, s: number) {
   g.fillStyle = color;
   let cx = x;
   for (const ch of str) {

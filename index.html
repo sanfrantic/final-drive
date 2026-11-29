@@ -61,6 +61,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 #rotate{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
 @media (pointer:coarse){.kbonly{display:none!important}}
+  /* menu principal desenhado no canvas (ui/mainMenu.ts): o antigo, em HTML, fica guardado e escondido */
+  body.cmenu #menu { display: none !important; }
 </style>
 </head>
 <body>
@@ -200,6 +202,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
     <div class="row"><label for="fRumble">Faixas da pista e zebras</label>
       <select id="fRumble"><option value="3">longas (antes)</option><option value="2" selected>curtas</option></select></div>
     <div class="row"><label for="fPosts">Balizas na beira da pista</label><input type="checkbox" id="fPosts" checked></div>
+    <div class="row"><label for="fGround">Textura no chão e no asfalto</label><input type="checkbox" id="fGround" checked></div>
     <div class="row"><label for="fPostHit">Impacto ao bater nas balizas</label>
       <select id="fPostHit"><option value="none">sem colisão</option><option value="light">leve (perde 25%)</option><option value="medium" selected>médio (perde 50%)</option><option value="heavy">forte (como árvores)</option></select></div>
     <div class="row"><label for="fVibe">Vibração do carro em alta velocidade</label><input type="checkbox" id="fVibe" checked></div>

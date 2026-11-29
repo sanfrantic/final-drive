@@ -24,6 +24,7 @@ import { init as ui_gpScreens_init } from "./ui/gpScreens";
 import { init as ui_setupScreen_init } from "./ui/setupScreen";
 import { init2 as game_loop_init2 } from "./game/loop";
 import { init as ui_attract_init } from "./ui/attract";
+import { init as ui_mainMenu_init } from "./ui/mainMenu";
 import { init as main_boot_init } from "./main/boot";
 
 core_config_init();
@@ -52,4 +53,5 @@ ui_setupScreen_init();
 ui_lang_init();
 game_loop_init2();
 ui_attract_init();
+ui_mainMenu_init();
 main_boot_init();

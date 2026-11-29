@@ -121,7 +121,7 @@ export function render() {
       nearT = null;
       nearC = -1;
     }
-    if (s === pSeg && ST.state !== 'title') {
+    if (s === pSeg && ST.state !== 'title' && ST.state !== 'menu') {
       if (ST.state === 'intro' && ST.introT < INTRO_MOVE) {
         // o mesmo desenho do carro da corrida, só reposicionado e reduzido pela perspectiva: no fim da introdução a transformação vira a identidade (sem salto)
         const sc0 = ST.CAM_DEPTH / ST.PLAYER_Z,
