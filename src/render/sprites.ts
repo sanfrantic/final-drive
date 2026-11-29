@@ -9,7 +9,7 @@ import { clamp, rng } from "../core/util";
 import { drawStr, text, textW } from "./font";
 import { CAP, P, mixHex, setPalette } from "./palette";
 import { captureSheet, captureSprites, recolorSprites } from "./indexed";
-import { curModel, liveryChoice, modelBrake, modelShadow, modelSlices, modelWheels } from "./carModels";
+import { curModel, liveryChoice, setModelScale, modelBrake, modelShadow, modelSlices, modelWheels } from "./carModels";
 
 // ================= Sprites provisórios (desenhados por código) =================
 export const hashN = (a: number, b: number) => ((Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) >>> 0) % 1000 / 1000;
@@ -740,6 +740,7 @@ export function init() {
     };
     im.src = 'sprites/objetos.png';
   }
+  setModelScale(+String(ST.cfg.res).split('x')[0] || 320); // versão do carro para a resolução salva
   captureSprites();
   recolorSprites();
 

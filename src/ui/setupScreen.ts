@@ -95,10 +95,12 @@ const liveryName = (id: string) => { const k = 'lv_' + id, s = t(k); return s ==
 function trackPreview(g: CanvasRenderingContext2D, x: number, y: number) {
   const m = curModel();
   if (!m || !IMG.slices || !IMG.slices.length) return;
-  const st = sliceStep(m), n = IMG.slices.length;
+  // a tela de acerto ainda é fixa em 320x180: o carro ampliado (telas largas) volta ao tamanho de 80x40 aqui
+  const st = sliceStep(m), n = IMG.slices.length, k = 80 / m.w, w = 80, h = Math.round(m.h * k);
   for (let i = n - 1; i >= 0; i--) {
-    if (i === m.wheelF || i === m.wheelR) g.drawImage(IMG.wheelSlice, x, y + Math.round(-st.up * i));
-    g.drawImage(IMG.slices[i], x, y + Math.round(-st.up * i));
+    const yy = y + Math.round(-st.up * k * i);
+    if (i === m.wheelF || i === m.wheelR) g.drawImage(IMG.wheelSlice, x, yy, w, h);
+    g.drawImage(IMG.slices[i], x, yy, w, h);
   }
 }
 function change(id: ItemId, d: number) {

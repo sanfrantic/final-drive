@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 120** (30/11/2026)
+Última versão: **Protótipo 121** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -183,6 +183,13 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Fundo** em cor sólida com listras diagonais sutis (a pista não é mais desenhada atrás do menu, o que também poupa processamento).
   - **Fonte pequena 3×5** (`render/fontSmall.ts`) na faixa de dica, na legenda de botões, na versão e nos títulos das seções; japonês cai na fonte normal.
   - Multiplayer: avaliado e adiado (decisão do Victor); a opção fica no menu, trancada.
+- **P121, carro ampliado para 426×240 (pedido do Victor: redesenhar a partir do sprite atual, sem voltar ao 3D):**
+  - **Nova versão `bernoullia_lm_hd` (106×53, 12 fatias)** em `art/carros/bernoullia_lm_hd/`, gerada por `tools/car-upscale.mjs` (Scale2x duas vezes + redução 3:1 por voto, com prioridade para vincos, lanternas e faróis). As 11 pinturas foram ampliadas junto.
+  - **Retoque da traseira:** lanternas em 3 gomos com brilho, aba escura sob o aerofólio, difusor com aletas verticais e escapamentos redondos cromados.
+  - **Troca automática pela resolução:** largura ≥ 400 px usa a versão ampliada (o carro ocupa a mesma fração da tela que o de 80×40 em 320×180); abaixo disso, a original. Trocar a resolução refaz os sprites (`setModelScale` em `render/carModels.ts`). Oponentes usam a mesma versão.
+  - A tela de acerto (ainda fixa em 320×180) mostra o carro reduzido a 80×40 na prévia da pintura.
+  - `tools/png.mjs`: leitura e gravação de PNG compartilhadas por `car-sheet` e `car-upscale`.
+  - **Próximo:** mais detalhe nas outras fatias (laterais, cabine, bico) e, se aprovado, 426×240 como padrão, HUD e tela de acerto redesenhados para ela.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

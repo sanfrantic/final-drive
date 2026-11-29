@@ -2,7 +2,7 @@
 import { menuActivate } from "./mainMenu";
 import { horizonChoice, setHorizonChoice } from "../render/horizons";
 import { initSettingsTabs } from "./settingsTabs";
-import { carChoice, curModel, liveryChoice, setCarChoice, setLiveryChoice } from "../render/carModels";
+import { carChoice, curModel, liveryChoice, setCarChoice, setLiveryChoice, setModelScale } from "../render/carModels";
 import { rebuildSprites } from "../render/indexed";
 import { U, setUnits } from "../core/units";
 import { applyTuning, resetTuning, tuningChanged, tuningText } from "../core/tuning";
@@ -167,6 +167,8 @@ export function setRes() {
     willReadFrequently: true
   })!;
   ST.ctx.imageSmoothingEnabled = false;
+  // telas largas usam o carro ampliado (mesma proporção): refaz os sprites quando a versão muda
+  if (setModelScale(ST.W)) rebuildSprites();
   buildBG();
   fit();
   info();

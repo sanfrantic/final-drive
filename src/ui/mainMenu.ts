@@ -12,7 +12,6 @@ import { t, I18N, LANGS, type Lang } from "../core/i18n";
 import { text, textW } from "../render/font";
 import { P, mixHex } from "../render/palette";
 import { IMG } from "../render/sprites";
-import { curModel, sliceStep } from "../render/carModels";
 import { sfx, audioInit } from "../audio/audio";
 import { openGpMenu, openPrMenu } from "./gpScreens";
 import { startEndless } from "../modes/endless";

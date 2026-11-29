@@ -1,0 +1,198 @@
+{
+  "nome": "Bernoullia LM Coupe",
+  "id": "bernoullia_lm_hd",
+  "largura": 106,
+  "altura": 53,
+  "fatias": 12,
+  "ordem": "células de 106x53 lado a lado: 0 = traseira ... 11 = bico; a última célula são os pneus vistos de trás",
+  "rodaTraseira": 2,
+  "rodaDianteira": 9,
+  "pinturas": [
+    {
+      "id": "listra",
+      "nome": "Listra central",
+      "arquivo": "pintura_listra.png"
+    },
+    {
+      "id": "duplas",
+      "nome": "Faixas duplas",
+      "arquivo": "pintura_duplas.png"
+    },
+    {
+      "id": "bicolor",
+      "nome": "Two-tone",
+      "arquivo": "pintura_bicolor.png"
+    },
+    {
+      "id": "topo",
+      "nome": "Capô e teto",
+      "arquivo": "pintura_topo.png"
+    },
+    {
+      "id": "lateral",
+      "nome": "Faixa lateral",
+      "arquivo": "pintura_lateral.png"
+    },
+    {
+      "id": "banana",
+      "nome": "Banana",
+      "arquivo": "pintura_banana.png"
+    },
+    {
+      "id": "traseira",
+      "nome": "Traseira",
+      "arquivo": "pintura_traseira.png"
+    },
+    {
+      "id": "diagonais",
+      "nome": "Diagonais",
+      "arquivo": "pintura_diagonais.png"
+    },
+    {
+      "id": "alvo",
+      "nome": "Alvo",
+      "arquivo": "pintura_alvo.png"
+    },
+    {
+      "id": "tigre",
+      "nome": "Tigre",
+      "arquivo": "pintura_tigre.png"
+    },
+    {
+      "id": "cunha",
+      "nome": "Cunha",
+      "arquivo": "pintura_cunha.png"
+    }
+  ],
+  "cores": {
+    "S": {
+      "papel": "carroceria reflexo",
+      "rgb": [
+        200,
+        232,
+        252
+      ]
+    },
+    "A": {
+      "papel": "carroceria clara",
+      "rgb": [
+        120,
+        190,
+        240
+      ]
+    },
+    "B": {
+      "papel": "carroceria",
+      "rgb": [
+        40,
+        128,
+        196
+      ]
+    },
+    "C": {
+      "papel": "carroceria escura",
+      "rgb": [
+        20,
+        70,
+        120
+      ]
+    },
+    "O": {
+      "papel": "carroceria sombra",
+      "rgb": [
+        10,
+        36,
+        66
+      ]
+    },
+    "L": {
+      "papel": "vinco (linha de painel)",
+      "rgb": [
+        6,
+        24,
+        46
+      ]
+    },
+    "D": {
+      "papel": "detalhe claro",
+      "rgb": [
+        236,
+        236,
+        236
+      ]
+    },
+    "E": {
+      "papel": "detalhe escuro",
+      "rgb": [
+        150,
+        150,
+        160
+      ]
+    },
+    "k": {
+      "papel": "preto",
+      "rgb": [
+        16,
+        16,
+        24
+      ]
+    },
+    "d": {
+      "papel": "cinza escuro",
+      "rgb": [
+        38,
+        38,
+        58
+      ]
+    },
+    "g": {
+      "papel": "vidro escuro",
+      "rgb": [
+        76,
+        156,
+        200
+      ]
+    },
+    "G": {
+      "papel": "vidro claro",
+      "rgb": [
+        134,
+        212,
+        244
+      ]
+    },
+    "w": {
+      "papel": "branco (farol)",
+      "rgb": [
+        240,
+        240,
+        240
+      ]
+    },
+    "r": {
+      "papel": "cromado",
+      "rgb": [
+        140,
+        140,
+        150
+      ]
+    },
+    "t": {
+      "papel": "lanterna",
+      "rgb": [
+        255,
+        90,
+        60
+      ]
+    },
+    "T": {
+      "papel": "lanterna acesa",
+      "rgb": [
+        255,
+        200,
+        180
+      ]
+    }
+  },
+  "origem": "ampliado de bernoullia_lm (80x40) por tools/car-upscale.mjs; pode ser retocado à mão"
+}

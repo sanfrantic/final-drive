@@ -2,6 +2,7 @@
 // Cada pixel é uma letra: as letras da carroceria e do detalhe viram as cores de cada carro; as outras são cores fixas.
 import { P, mixHex } from "./palette";
 import { BERNOULLIA_LM } from "../data/cars/bernoullia_lm";
+import { BERNOULLIA_LM_HD } from "../data/cars/bernoullia_lm_hd";
 
 export interface CarModel {
   id: string;
@@ -21,7 +22,18 @@ export interface CarModel {
   liveries?: { id: string; name: string; masks: string[][] }[];
 }
 
-export const CAR_MODELS: Record<string, CarModel> = { bernoullia_lm: BERNOULLIA_LM };
+export const CAR_MODELS: Record<string, CarModel> = { bernoullia_lm: BERNOULLIA_LM, bernoullia_lm_hd: BERNOULLIA_LM_HD };
+/** versão ampliada de cada carro, usada nas telas largas (426x240): mesma proporção na tela que a original em 320x180 */
+const HD: Record<string, string> = { bernoullia_lm: 'bernoullia_lm_hd' };
+/** a partir desta largura de tela o jogo usa a versão ampliada */
+export const HD_MIN_W = 400;
+let big = false;
+/** Escolhe a versão do carro pela largura da tela; devolve true se mudou (é preciso refazer os sprites). */
+export function setModelScale(w: number) {
+  const b = w >= HD_MIN_W, ch = b !== big;
+  big = b;
+  return ch;
+}
 /** 'classico' = o carro desenhado por código (o antigo) */
 export const CAR_CHOICES = ['bernoullia_lm', 'classico'];
 const KEY = 'finaldrive.carModel';
@@ -42,7 +54,7 @@ export function setLiveryChoice(id: string) {
   try { localStorage.setItem(LKEY, id); } catch (_) { /* sem armazenamento */ }
 }
 /** Modelo em uso (null = carro antigo). */
-export const curModel = (): CarModel | null => CAR_MODELS[choice] || null;
+export const curModel = (): CarModel | null => CAR_MODELS[(big && HD[choice]) || choice] || null;
 
 /** Cor de cada letra. c1/c2/hl: carroceria (meio, escura, clara; S = reflexo, O = sombra, misturas delas); w1/w2: detalhe (claro, escuro). */
 function colorOf(ch: string, c1: string, c2: string, hl: string, w1: string, w2: string): string | null {
