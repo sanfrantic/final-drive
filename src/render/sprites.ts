@@ -1,5 +1,6 @@
 // Sprites gerados por código, carros em camadas e arte editada (planilha de objetos).
-import { bushImg, cactusImg, palmImg, pineImg, postImg, rockImg, treeImg } from "./props";
+import { billboard, brakeBoard, chevron, cone, controlTower, footbridge, gantry, jersey, lamp, textSign, tireStack } from "./signs";
+import { canopyImg, bushImg, cactusImg, palmImg, pineImg, postImg, rockImg, treeImg } from "./props";
 import { t } from "../core/i18n";
 import type { SpriteDef } from "../core/types";
 import { ST } from "../core/state";
@@ -164,6 +165,7 @@ export interface ImageBank {
   tree: Canvas; pine: Canvas; bush: Canvas; rock: Canvas; palm: Canvas; cactus: Canvas;
   sign: Canvas; signOfertas: Canvas; signGames: Canvas; signTurbo: Canvas;
   chevR: Canvas; chevL: Canvas; archNuuvem: Canvas; archDrive: Canvas; archS: Canvas; archF: Canvas; archCP: Canvas;
+  brk150: Canvas; brk100: Canvas; brk50: Canvas; tires: Canvas; tiresR: Canvas; footbridge: Canvas; tower: Canvas; canopy: Canvas;
   pylon: Canvas; cone: Canvas; post: Canvas; lampL: Canvas; lampR: Canvas; barrier: Canvas; stand: Canvas;
 }
 /** Imagem de objeto do cenário pelo nome (as mesmas chaves de T). */
@@ -171,49 +173,11 @@ export const spriteImg = (k: string): HTMLCanvasElement | undefined => (IMG as u
 export const IMG = {} as ImageBank;
 // portais: mesma estrutura (dois pilares + faixa), muda a arte. style: 'xadrez' (largada/chegada), 'luzes', 'treliça'
 export function archImg(label: string, bg?: string, fg?: string, trim?: string, style = 'xadrez', art?: (g: CanvasRenderingContext2D) => void) {
-  bg = bg || P.pur;
-  fg = fg || P.white;
-  trim = trim || P.purD;
-  return mk(160, 60, g => {
-    if (style === 'trelica') {
-      for (const x of [0, 150]) {
-        R(g, P.rockD, x, 0, 10, 60);
-        for (let y = 2; y < 60; y += 6) {
-          R(g, P.rockL, x + 1, y, 8, 1);
-          R(g, P.rockL, x + 1 + (y / 6 % 2 ? 6 : 0), y, 2, 6);
-        }
-      }
-    } else {
-      R(g, P.dark, 0, 0, 8, 60);
-      R(g, P.rockL, 2, 0, 3, 60);
-      R(g, P.dark, 152, 0, 8, 60);
-      R(g, P.rockL, 155, 0, 3, 60);
-    }
-    R(g, P.black, 0, 4, 160, 22);
-    if (style === 'xadrez') for (let k = 0; k < 40; k++) {
-      R(g, k % 2 ? P.white : P.black, k * 4, 4, 4, 2);
-      R(g, k % 2 ? P.black : P.white, k * 4, 24, 4, 2);
-    }
-    if (style === 'luzes') for (let k = 0; k < 20; k++) {
-      R(g, k % 2 ? P.gold : P.tailL, 4 + k * 8, 5, 3, 2);
-      R(g, k % 2 ? P.tailL : P.gold, 4 + k * 8, 23, 3, 2);
-    }
-    if (style === 'trelica') {
-      R(g, trim, 0, 4, 160, 3);
-      R(g, trim, 0, 23, 160, 3);
-    }
-    R(g, bg, 8, 7, 144, 16);
-    if (label) text(g, label, 80 - Math.floor(textW(label) / 2), 11, fg, 1, trim);
-    if (art) art(g);
-  });
+  return gantry(label, bg || P.pur, fg || P.white, trim || P.purD, style, art);
 }
 // placas (outdoors): mesma estrutura e colisão, artes diferentes
-export function boardImg(draw: (g: CanvasRenderingContext2D) => void) {
-  return mk(56, 40, g => {
-    R(g, P.dark, 10, 24, 3, 16);
-    R(g, P.dark, 43, 24, 3, 16);
-    draw(g);
-  });
+export function boardImg(draw: (g: CanvasRenderingContext2D) => void, frame = P.black, t = 2) {
+  return billboard(frame, t, draw);
 }
 // ---------- logos genéricos (sem marcas reais) para placas, faixas e portal ----------
 /** larguras das barras do 'código de barras' (estilo das pinturas de F1 dos anos 90) */
@@ -235,26 +199,10 @@ export function chevrons(g: CanvasRenderingContext2D, x0: number, x1: number, y:
 }
 // placas de curva: setas brancas sobre fundo vermelho (dir = 1 direita, -1 esquerda)
 export function chevronImg(dir: number) {
-  return mk(16, 24, g => {
-    R(g, P.dark, 7, 14, 2, 10);
-    R(g, P.black, 0, 0, 16, 15);
-    R(g, P.rumR, 1, 1, 14, 13);
-    for (let r = 0; r < 11; r++) {
-      const o = r < 6 ? r : 10 - r;
-      const x = dir > 0 ? 4 + o : 11 - o;
-      R(g, P.white, x, 2 + r, 2, 1);
-    }
-  });
+  return chevron(dir);
 }
 export function signImg(label: string) {
-  const w = Math.max(40, textW(label) + 12);
-  return mk(w, 34, g => {
-    R(g, P.dark, 6, 20, 3, 14);
-    R(g, P.dark, w - 9, 20, 3, 14);
-    R(g, P.black, 0, 0, w, 22);
-    R(g, P.yel, 1, 1, w - 2, 20);
-    text(g, label, Math.floor((w - textW(label)) / 2), 8, P.black, 1, null);
-  });
+  return textSign(label);
 }
 // ---------- Carro em camadas (sprite stacking em profundidade) ----------
 // O carro é uma pilha de 10 fatias vistas de trás: a 0 é a traseira (o sprite que já existia) e as seguintes são cortes
@@ -405,6 +353,15 @@ export const T: Record<string, SpriteDef> = {
     col: 0.6,
     impact: 'medium'
   },
+  // placas de frenagem: 1,5 m de largura, 2,5 m de altura com o poste
+  brk150: { w: 300, col: 0.5, impact: 'medium' },
+  brk100: { w: 300, col: 0.5, impact: 'medium' },
+  brk50: { w: 300, col: 0.5, impact: 'medium' },
+  // pilha de pneus (1,2 m), passarela sobre a pista (18 m) e torre de controle (6,4 m de largura, ~22 m de altura)
+  tires: { w: 240, col: 0.9, impact: 'light' },
+  tiresR: { w: 240, col: 0.9, impact: 'light' },
+  footbridge: { w: 3600, noCol: true },
+  tower: { w: 1280, col: 0.9, impact: 'heavy' },
   archNuuvem: {
     w: 3000,
     noCol: true
@@ -461,16 +418,7 @@ export const T: Record<string, SpriteDef> = {
 };
 // sprites são gerados a partir da paleta atual; ao trocar dia/entardecer/noite, são refeitos
 export function lampImg(side: number) {
-  return mk(24, 80, g => {
-    const px = side < 0 ? 3 : 19,
-      dir = side < 0 ? 1 : -1;
-    R(g, P.dark, px - 1, 8, 3, 72);
-    R(g, P.black, px - 2, 76, 5, 4);
-    for (let i = 0; i < 14; i++) R(g, P.dark, px + dir * i, 8 - Math.floor(i / 6), 1, 2);
-    const hx = side < 0 ? 14 : 2;
-    R(g, P.dark, hx, 5, 8, 3);
-    R(g, P.lamp, hx + 1, 8, 6, 2);
-  });
+  return lamp(side);
 }
 // ---------- Arte editada (spritesheet) ----------
 // sprites/objetos.png é a folha editada; só os sprites listados aqui substituem os gerados por código.
@@ -535,11 +483,11 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
     // placas com logos genéricos (as artes com marcas ficaram guardadas em art/marcas/, fora do jogo)
     sign: boardImg(g => {
       // código de barras sobre branco, com cunha vermelha (estilo das pinturas de F1 dos anos 90)
-      R(g, P.black, 0, 0, 56, 26);
+      R(g, P.rock, 0, 0, 56, 26);
       R(g, P.white, 1, 1, 54, 24);
       for (let r = 0; r < 24; r++) R(g, P.red, 1, 1 + r, Math.max(0, 14 - Math.floor(r * 0.55)), 1);
       barcode(g, 18, 50, 5, 16, P.black);
-    }),
+    }, P.rock, 2),
     archS: archImg(t('archStart')),
     archF: archImg(t('archFinish')),
     archCP: archImg(t('checkpoint'), P.purD, P.gold, P.black),
@@ -553,10 +501,10 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
       R(g, P.redD, 22, 11, 12, 2);
       for (let k = 0; k < 3; k++) R(g, P.yel, 4, 8 + k * 4, 8 - k * 2, 1);
       R(g, P.white, 6, 19, 44, 1);
-    }),
+    }, P.redD, 4),
     signGames: boardImg(g => {
       // bandeira quadriculada tremulando e setas
-      R(g, P.black, 0, 0, 56, 26);
+      R(g, P.dark, 0, 0, 56, 26);
       R(g, P.bluD, 2, 2, 52, 22);
       R(g, P.rockL, 6, 5, 1, 17);
       for (let cx = 0; cx < 5; cx++) for (let cy = 0; cy < 4; cy++) {
@@ -564,7 +512,7 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
         R(g, (cx + cy) % 2 ? P.black : P.white, 7 + cx * 3, 6 + cy * 3 + wave, 3, 3);
       }
       chevrons(g, 28, 52, 9, 9, P.yel, 7);
-    }),
+    }, P.dark, 4),
     signTurbo: boardImg(g => {
       R(g, P.goldD, 0, 0, 56, 26);
       R(g, P.black, 2, 2, 52, 22);
@@ -573,9 +521,17 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
         const o = r < 4 ? r : 6 - r;
         R(g, P.orange, 36 + k * 5 + o, 9 + r, 2, 1);
       }
-    }),
+    }, P.goldD, 4),
     chevR: chevronImg(1),
-    chevL: chevronImg(-1)
+    chevL: chevronImg(-1),
+    brk150: brakeBoard(150),
+    brk100: brakeBoard(100),
+    brk50: brakeBoard(50),
+    tires: tireStack(false),
+    tiresR: tireStack(true),
+    footbridge: footbridge(),
+    tower: controlTower(),
+    canopy: canopyImg()
   });
   yield;
   out.player = playerParts(0);
@@ -637,22 +593,10 @@ export function* spriteStages(out: ImageBank): Generator<void, void, void> {
     R(g, ST.P_DAY.goldD, 62, 6, 4, 3);
   });
   out.post = postImg();
-  out.cone = mk(10, 12, g => {
-    R(g, P.black, 0, 10, 10, 2);
-    for (let r = 0; r < 10; r++) {
-      const hw = Math.round(1 + r * 0.4);
-      R(g, r > 3 && r < 6 ? P.white : P.orange, 5 - hw, r, hw * 2, 1);
-    }
-  });
+  out.cone = cone();
   out.lampL = lampImg(-1);
   out.lampR = lampImg(1);
-  out.barrier = mk(20, 12, g => {
-    R(g, P.rockD, 0, 3, 20, 9);
-    R(g, P.rock, 1, 2, 18, 8);
-    R(g, P.rockL, 2, 2, 16, 2);
-    R(g, P.rockD, 0, 10, 20, 2);
-    R(g, P.orange, 8, 5, 4, 2);
-  });
+  out.barrier = jersey();
   // torre de ponte estaiada: dois pilares com travessas, por cima da pista
   out.pylon = mk(160, 170, g => {
     for (const x of [6, 140]) {

@@ -22,6 +22,6 @@ Primeiro carro com fatias geradas a partir de um modelo 3D (v1, 28/11/2026).
 
 ## Pinturas (liveries)
 - `pintura_<id>.png`: uma máscara por pintura, no mesmo layout de `fatias.png` (células lado a lado; a dos pneus fica vazia). Pixel branco = a carroceria ali vai para a **cor de detalhes**, com os mesmos tons de luz (reflexo, claro, normal, escuro, sombra). Transparente = continua na cor principal.
-- A lista fica em `carro.json > pinturas` (id, nome e arquivo). Pinturas atuais: `listra` (listra central de ponta a ponta) e `duplas` (faixas duplas).
+- A lista fica em `carro.json > pinturas` (id, nome e arquivo). Pinturas atuais (P108): `listra`, `duplas`, `bicolor` (two-tone), `topo` (capô e teto), `lateral`, `banana`, `traseira`, `diagonais`, `alvo`, `tigre` e `cunha`. As regras de cada uma ficam em `tools/carro3d/model.py > LIVERIES`; `python livprev.py` mostra todas lado a lado.
 - Para criar ou editar: pinte a máscara em branco no Aseprite ou no Photoshop (uma camada por cima das fatias ajuda a alinhar), salve e rode `npm run carros`.
-- No jogo: Ajustes → Carro → "Pintura do seu carro". Os oponentes alternam entre as pinturas, com detalhes brancos nos carros escuros e grafite nos claros.
+- No jogo: tela de acerto → PINTURA (ou Ajustes → Carro → "Pintura do seu carro"). Os oponentes alternam entre as pinturas, com detalhes brancos nos carros escuros e grafite nos claros.

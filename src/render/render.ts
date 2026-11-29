@@ -11,7 +11,7 @@ import { drawPlayer, hud } from "./hud";
 import { P, toHex } from "./palette";
 import { renderPit } from "./pitScene";
 import { TW, drawSeg, project, rectC } from "./road";
-import { TRAFFIC_W, drawBarriers, drawCables, drawStackCar, drawTunnelSeg, garageFill, overpassBackFill, overpassFill, pylonLegs, rivalFlame, sideWallFill, spr, standFill } from "./scenery";
+import { TRAFFIC_W, canopyFill, canopyTop, drawBarriers, drawCables, drawStackCar, drawTunnelSeg, galSlab, galWall, garageFill, overpassBackFill, overpassFill, pylonLegs, rivalFlame, sideWallFill, spr, standFill } from "./scenery";
 import { IMG, R } from "./sprites";
 
 export function render() {
@@ -56,7 +56,8 @@ export function render() {
     maxy = Math.min(maxy, s.p2.screen.y);
   }
   if (ST.dark > 0.5 && ST.brakeOn) drawBrakeGlow();
-  let nearT = null;
+  let nearT = null,
+    nearC = -1;
   for (let n = DRAW_DIST - 1; n > 0; n--) {
     let idx = base.index + n;
     if (ST.loop) idx %= NS;
@@ -64,6 +65,7 @@ export function render() {
     if (!s) continue;
     if (s.p1.camera.z > ST.CAM_DEPTH * 0.5) {
       if (s.tunnel) nearT = drawTunnelSeg(s);
+      if (s.canopy) nearC = canopyFill(s).top;
       if (s.overpassBack !== undefined) overpassBackFill(s);
       if (s.overpass) overpassFill(s);
       if (s.pylon) pylonLegs(s);
@@ -111,7 +113,10 @@ export function render() {
         const oy = sp.item ? -1.8 - 0.3 * Math.sin(ST.tGlobal * 5 + s.index) : -1;
         spr(sp.t.img!, sp.t.w, sc, sx, sy, ox, oy, s.clip);
       }
-    } else nearT = null;
+    } else {
+      nearT = null;
+      nearC = -1;
+    }
     if (s === pSeg) {
       if (ST.state === 'intro' && ST.introT < INTRO_MOVE) {
         // o mesmo desenho do carro da corrida, só reposicionado e reduzido pela perspectiva: no fim da introdução a transformação vira a identidade (sem salto)
@@ -157,11 +162,18 @@ export function render() {
       }
     }
   }
+  if (base.canopy && nearC > 0) canopyTop(nearC, camPos, camXw);
   // dentro do túnel: completa as bordas da tela além do trecho mais próximo desenhado
   if (base.tunnel && nearT) {
-    rectC(0, 0, nearT.xl, nearT.yf, TW.wallA);
-    rectC(nearT.xr, 0, ST.W - nearT.xr, nearT.yf, TW.wallA);
-    rectC(nearT.xl, 0, nearT.xr - nearT.xl, nearT.top, TW.ceilB);
+    if (base.gallery) {
+      // galeria: completa só o lado fechado e o teto; do lado aberto continua a paisagem
+      if (base.gallery > 0) rectC(0, 0, nearT.xl, nearT.yf, galWall());else rectC(nearT.xr, 0, ST.W - nearT.xr, nearT.yf, galWall());
+      rectC(0, 0, ST.W, nearT.top, galSlab());
+    } else {
+      rectC(0, 0, nearT.xl, nearT.yf, TW.wallA);
+      rectC(nearT.xr, 0, ST.W - nearT.xr, nearT.yf, TW.wallA);
+      rectC(nearT.xl, 0, nearT.xr - nearT.xl, nearT.top, TW.ceilB);
+    }
   }
   hud();
 }

@@ -3,8 +3,8 @@ import type { SegColor, SegPoint, Segment } from "../core/types";
 import { ST } from "../core/state";
 import { CAM_H, LANES, ROAD_W, SEG } from "../core/config";
 import { clamp } from "../core/util";
-import { COL_LIT, P, mixHex, toHex } from "./palette";
-import { GAR_BAY, GAR_OFF } from "./scenery";
+import { BCOL, COL_LIT, P, mixHex, toHex } from "./palette";
+import { GAR_BAY, GAR_OFF, galShoulder } from "./scenery";
 import { SLICES } from "./sprites";
 import { CROSS_H } from "../track/plan";
 
@@ -12,6 +12,8 @@ import { CROSS_H } from "../track/plan";
 // ---------- Túneis ----------
 export const TUN_H = 1900;
 export const WALL_GAP = 0.3;
+/** galeria: uma coluna (e uma viga no teto) a cada GAL_STEP segmentos */
+export const GAL_STEP = 4;
 export const TCOL: Record<'LIGHT' | 'DARK', SegColor> = {
   LIGHT: {
     road: '#50505c',
@@ -67,8 +69,17 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
     lo = litOn && lit > 1 ? COL_LIT[lit - 1][par] : c0,
     c = hi,
     side = s.litSide || 1;
-  const gL = side > 0 ? lo : hi,
+  let gL = side > 0 ? lo : hi,
     gR = side > 0 ? hi : lo; // lado do poste mais claro, o outro um nível abaixo
+  // galeria: do lado aberto, o chão lá fora fica ao sol (a pista e a zebra seguem na sombra do teto)
+  let sun: string | null = null;
+  if (s.gallery) {
+    const o = (s.biome ? BCOL[s.biome] : ST.COL)[par];
+    if (s.gallery < 0) gL = Object.assign({}, gL, { grass: o.grass });
+    else gR = Object.assign({}, gR, { grass: o.grass });
+    // faixas de sol entre as colunas, perto da mureta; a sombra da coluna cai no segmento dela
+    if (s.index % GAL_STEP !== 0 && ST.dark < 0.6) sun = o.road!;
+  }
   const yA = Math.max(0, Math.ceil(y2)),
     yB = Math.min(Math.ceil(y1), Math.ceil(maxy), ST.H),
     dy = y1 - y2,
@@ -89,6 +100,12 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
     ST.ctx.fillRect(0, y, Math.max(0, xc), 1);
     ST.ctx.fillStyle = gR.grass;
     ST.ctx.fillRect(xc, y, ST.W - xc, 1);
+    if (s.gallery) {
+      // calçada de concreto na sombra entre a pista e a parede/mureta
+      const gw = w + WALL_GAP * wb;
+      ST.ctx.fillStyle = galShoulder();
+      ST.ctx.fillRect(Math.round(x - gw), y, Math.round(2 * gw), 1);
+    }
     if (s.cross) {
       // chão lá embaixo com a outra passagem da pista cruzando (plano mais baixo, em perspectiva)
       const cr = s.cross,
@@ -208,6 +225,31 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
       ST.ctx.fillRect(Lr, y, xc - Lr, 1);
       ST.ctx.fillStyle = gR.road!;
       ST.ctx.fillRect(xc, y, Rr - xc, 1);
+      if (s.canopy && ST.dark < 0.6) {
+        // manchas de sol entre as folhas: algumas por segmento, em posições estáveis
+        const h0 = (s.index * 2654435761) >>> 0,
+          o = ((par === 'LIGHT' ? ST.COL.LIGHT : ST.COL.DARK)).road!;
+        ST.ctx.fillStyle = o;
+        for (let k = 0; k < 2; k++) {
+          const h = (h0 >>> (k * 9)) & 511;
+          if (h % 3) continue;
+          const cu = (h / 511) * 1.7 - 0.85,
+            hw = 0.07 + ((h >> 4) & 7) * 0.025,
+            ea = Math.round(x + (cu - hw) * w),
+            eb = Math.round(x + (cu + hw) * w);
+          if (eb > ea) ST.ctx.fillRect(ea, y, eb - ea, 1);
+        }
+      }
+      if (sun) {
+        ST.ctx.fillStyle = sun;
+        if (s.gallery! > 0) {
+          const a = Math.round(x + w * 0.5);
+          ST.ctx.fillRect(a, y, Rr - a, 1);
+        } else {
+          const b = Math.round(x - w * 0.5);
+          ST.ctx.fillRect(Lr, y, b - Lr, 1);
+        }
+      }
       // faixas contínuas: as duas linhas centrais acompanham o afunilamento; ao alargar, novas linhas nascem onde ficava a borda
       // ao afunilar abaixo de 100%, as duas linhas centrais convergem e viram uma só no centro (3 -> 2 faixas, completo em 70%)
       if (c.lane) {
@@ -283,7 +325,7 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
         ST.ctx.globalCompositeOperation = 'source-over';
       }
     }
-    if ((ST.cfg.fog || ST.dark > 0.02 || ST.warm > 0.02) && s.fog < 1 && !s.tunnel) {
+    if ((ST.cfg.fog || ST.dark > 0.02 || ST.warm > 0.02) && s.fog < 1 && (!s.tunnel || s.gallery)) {
       ST.ctx.globalAlpha = 1 - s.fog;
       ST.ctx.fillStyle = P.fog;
       ST.ctx.fillRect(0, y, ST.W, 1);

@@ -7,9 +7,28 @@ NONE, BODY, DETAIL, CARBON, GLASS, HEAD, TAIL, TIRE, RIM, MESH, CHROME, BRAKE, P
 MAT_NAMES = ['vazio', 'carroceria', 'detalhe', 'carbono', 'vidro', 'farol', 'lanterna', 'pneu', 'roda', 'grade', 'cromado', 'freio', 'vinco', 'pintura']
 # pintura (livery) em uso: regiões da carroceria que vão para a cor de detalhes (None = sem pintura)
 LIVERY = None
+def _sst(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+# cada pintura: (nome, regra(ax, y, z) -> máscara). ax = |x| (simétrica), y = altura, z = 0 na traseira até ~4,45 no bico.
+# Inspiradas em pinturas de corrida dos anos 90, sem logos nem marcas.
 LIVERIES = {
     'listra': ('Listra central', lambda ax, y, z: ax < 0.22),
     'duplas': ('Faixas duplas', lambda ax, y, z: np.abs(ax - 0.17) < 0.06),
+    'bicolor': ('Two-tone', lambda ax, y, z: y < 0.58 + 0.03 * np.sin(z * 2.2)),
+    'topo': ('Capô e teto', lambda ax, y, z: (y > 0.70) & (ax < 0.58)),
+    'lateral': ('Faixa lateral', lambda ax, y, z: (ax > 0.55) & (y > 0.36) & (y < 0.54)),
+    'banana': ('Banana', lambda ax, y, z: ((ax > 0.42) & (np.abs(y - (0.30 + 0.85 * np.clip((4.3 - z) / 2.4, 0, 1) ** 1.6)) < 0.13))
+               | ((y > 0.98) & (np.abs(z - 1.8) < 0.26))),
+    'traseira': ('Traseira', lambda ax, y, z: z < 0.95 + 0.25 * (y - 0.5)),
+    'diagonais': ('Diagonais', lambda ax, y, z: (np.mod(z + 1.5 * y, 0.62) < 0.2) & (z < 2.7)),
+    'alvo': ('Alvo', lambda ax, y, z: ((np.mod(np.sqrt((z - 2.3) ** 2 + ((y - 0.52) * 1.4) ** 2), 0.22) < 0.11) & (np.sqrt((z - 2.3) ** 2 + ((y - 0.52) * 1.4) ** 2) < 0.56) & (ax > 0.6))
+             | ((np.mod(np.sqrt(ax ** 2 + ((y - 0.56) * 1.3) ** 2), 0.2) < 0.1) & (np.sqrt(ax ** 2 + ((y - 0.56) * 1.3) ** 2) < 0.5) & (z < 0.45))
+             | ((np.mod(np.sqrt(ax ** 2 + (z - 3.85) ** 2), 0.22) < 0.11) & (np.sqrt(ax ** 2 + (z - 3.85) ** 2) < 0.5) & (y > 0.6))),
+    'tigre': ('Tigre', lambda ax, y, z: np.mod(z * 2.6 + 1.4 * y + 0.35 * np.sin(y * 11 + ax * 6) + 0.3 * ax, 1.0) < 0.3),
+    'cunha': ('Cunha', lambda ax, y, z: z + 1.3 * (y - 0.45) > 2.7),
 }
 MAT_RGB = {BODY: (34, 126, 190), DETAIL: (236, 236, 240), CARBON: (34, 36, 42), GLASS: (24, 34, 52), HEAD: (232, 238, 250),
            TAIL: (220, 40, 36), PANEL: (12, 48, 84), LIV: (236, 236, 240), TIRE: (22, 22, 24), RIM: (92, 96, 104), MESH: (16, 16, 20), CHROME: (190, 194, 200), BRAKE: (200, 30, 30)}

@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 107.1** (28/11/2026)
+Última versão: **Protótipo 110** (29/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -94,6 +94,28 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
 - **P107.1, pintura na tela de acerto (pedido do Victor):**
   - item **PINTURA** (LIVERY / カラーリング) logo abaixo de COR DETALHES: setas ou clique trocam entre nenhuma, listra e faixas; o painel de baixo lista as opções e mostra o carro como fica na pista (vista de trás, com as cores e a pintura escolhidas). Troca refaz os sprites (~0,1 s). A escolha é a mesma de Ajustes → Carro.
   - **No box do treino** (carro já na pista), a tela de acerto não mostra COR PRINCIPAL, COR DETALHES nem PINTURA: só o acerto e a vista (`SetupOpen.paint = false`).
+- **P108, mais pinturas (o Victor aprovou a listra na pista):** 11 pinturas + nenhuma, todas geradas do modelo 3D e controladas pelas duas cores:
+  - simples: listra, faixas duplas, two-tone (metade de baixo), capô e teto, faixa lateral, banana (faixa curva da lateral ao teto, estilo JGTC), traseira (tampa e para-choque);
+  - elaboradas, inspiradas nas referências do Victor sem logos nem marcas: diagonais (estilo HKS), alvo (círculos concêntricos na traseira, nas portas e no capô, estilo BASF), tigre (listras onduladas), cunha (frente em diagonal, estilo GT-One 1998).
+  - Na pista (vista de trás) as que mais aparecem são traseira, capô e teto, alvo, tigre, two-tone e listra; banana, faixa lateral e cunha aparecem mais nas curvas.
+  - Tela de acerto: PINTURA agora mostra "< NOME >" com a posição (ex.: 3/12) e a prévia do carro na pista; as setas também são clicáveis.
+  - As máscaras foram compactadas no arquivo do jogo (corridas de vazio/marcado por linha).
+  - Os oponentes passam por todas as pinturas.
+- **Decisão (29/11):** as pinturas ficam só com as duas cores (base e detalhes). Formas grandes e a traseira são prioridade, porque detalhes finos somem com a distância.
+- **P109, placas, pórticos e postes no estilo do guia + galeria:**
+  - novo `render/signs.ts`: outdoors, placas de seta, placas de texto, pórticos, postes de luz, cones e blocos de concreto em resolução dobrada (mesmo tamanho no mundo), com volume por tons, bordas um tom acima/abaixo, sem contorno preto, estrutura metálica sombreada e sombra em xadrez no chão. A arte das placas continua na grade antiga (ampliada 2×);
+  - objeto novo: placas de frenagem (150, 100 e 50 m) antes das curvas fortes, no lado de fora, quando a aproximação permite (`addChevrons`);
+  - trecho novo: **galeria**, túnel aberto de um lado (estilos `galeriaL` / `galeriaR` em `setTunnel` e nas zonas `tunnel` da planta): teto com vigas, parede com meio-fio zebrado no lado fechado, mureta zebrada, colunas a cada 4 m e viga de borda no lado aberto, faixas de sol no asfalto entre as colunas, chão lá fora ao sol, neblina normal e boca com encosta de morro. A física é a do túnel (mureta no lugar da parede);
+  - a galeria aparece na pista de testes (seção 17; o box virou 18) e no infinito (35% dos túneis no campo e no cânion). Ainda não está em nenhuma pista oficial.
+- **P110, trechos e objetos novos (o Victor escolheu as sugestões 3 a 7):**
+  - **Túnel de árvores** (zona `canopy`, `setCanopy` em `track/build.ts`): copa vista de baixo desenhada linha a linha com uma textura de folhas com buracos de céu (`canopyImg` em `render/props.ts`, `canopyFill` e `canopyTop` em `render/scenery.ts`), fileira densa de árvores dos dois lados, asfalto na sombra com manchas de sol. Na pista de testes (seção 18) e no infinito (campo).
+  - **Áreas de escape** (`addRunoff`): guard-rail metálico por fora das curvas fortes, a 0,75 largura da borda (estilo de muro `runoff`, com colisão de muro), e pilhas de pneus (brancas ou vermelhas e brancas) no meio da curva, na frente do guard-rail. Só onde o lado de fora está livre; a arquibancada substitui o guard-rail. Vale para todas as pistas que passam por `finalizeTrack` (Victory Bay, Oito, testes); o infinito ainda não.
+  - **Largada:** torre de controle (~22 m) do lado do box, logo depois da linha, e passarela de pedestres envidraçada sobre a pista, depois da arquibancada da saída (Victory Bay e Oito).
+  - **Cascata** (zona e estilo de muro `falls`): paredão de pedra com quedas d'água animadas a cada 40 m (listras descendo, espuma nas bordas e névoa na base). Na pista de testes (seção 19) e no infinito (parte dos paredões do campo).
+  - **Muros no estilo do guia:** concreto com capa clara, sombra em xadrez, juntas entre placas e base escura; paredão em blocos irregulares com fendas e mato no topo; guard-rail com lâmina de dupla onda sombreada e postes; arenito com juntas. Prédio dos boxes: beiral com sombra e a ponta do prédio (empena) com janelas, faixa na sombra, porta de serviço e tubo de descida.
+  - **Pista de testes:** 20 seções (18 árvores, 19 cascata, 20 box).
+  - **A "cunha escura" das capturas automáticas** era a transição de persianas do box: as capturas punham o carro direto na faixa do box. Não é um defeito do jogo. Aproveitei para corrigir o beiral das garagens perto da câmera, que podia descer além do lugar.
+  - **Paleta indexada:** os sprites passaram de ~0,5 para ~1 milhão de pixels (objetos em resolução dobrada); a troca de horário ficou em ~9 ms, ainda idêntica pixel a pixel ao desenho direto.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.
@@ -313,7 +335,7 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Horário:** o ciclo de horário dura 16 checkpoints.
   - **Recorde:** salvo no navegador.
   - **Acerto:** usa o carro padrão.
-- **Pista de testes (debug):** 18 seções. B leva ao box e V à vitrine de objetos.
+- **Pista de testes (debug):** 20 seções. B leva ao box e V à vitrine de objetos.
 - **Campanha antiga (guardada):** abre com `?campanha=1` no endereço.
 - **Menu principal:** Enter abre a corrida única, com o circuito Nuuvem ao fundo. Desde o P95 o menu tem só o nome; a cor foi para a tela de acerto.
 

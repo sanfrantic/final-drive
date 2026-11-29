@@ -170,8 +170,21 @@ function* genChunk(): Generator<void, void, void> {
       const s = a + 120 + Math.floor(r() * (CP_LEN - 450)),
         e = s + 120 + Math.floor(r() * 160);
       if (!free(s - 10, e + 4)) continue;
-      setTunnel(s, e, scene === 'campo' && r() < 0.5 ? 'mountain' : 'wall'); // a fachada de morro verde só combina com o campo
+      // galeria (aberta de um lado) no campo e no cânion; a fachada de morro verde só combina com o campo
+      const g = r();
+      setTunnel(s, e, g < 0.35 ? (g < 0.175 ? 'galeriaL' : 'galeriaR') : scene === 'campo' && r() < 0.5 ? 'mountain' : 'wall');
       reserve(s - 10, e + 4, [-1, 1]);
+      break;
+    }
+  }
+  // túnel de árvores (só no campo)
+  if (scene === 'campo' && r() < 0.3 + 0.2 * lv) {
+    for (let tries = 0; tries < 6; tries++) {
+      const s = a + 120 + Math.floor(r() * (CP_LEN - 450)),
+        e = s + 150 + Math.floor(r() * 120);
+      if (!free(s - 10, e + 10)) continue;
+      setZone(s, e, 'canopy');
+      reserve(s - 10, e + 10, [-1, 1]);
       break;
     }
   }
@@ -194,7 +207,8 @@ function* genChunk(): Generator<void, void, void> {
       setZone(s + 10, e - 5, 'gravel', out);
       reserve(s + 10, e - 5, [out]);
     } else if (r() < 0.15 + 0.25 * lv && !(scene === 'praia' && out === EN.seaSide)) {
-      setZone(s, e, scene === 'campo' ? r() < 0.5 ? 'plain' : 'rock' : scene === 'deserto' ? 'canyon' : 'plain', out);
+      const rk = r();
+      setZone(s, e, scene === 'campo' ? rk < 0.5 ? 'plain' : rk < 0.8 ? 'rock' : 'falls' : scene === 'deserto' ? 'canyon' : 'plain', out);
       reserve(s, e, [out]);
     }
   }

@@ -104,7 +104,27 @@ export function buildTest() {
   });
   straight(LEN.L);
   straight(LEN.M);
-  sec('17 BOX', () => {
+  sec('17 GALERIA', () => {
+    const a = ST.segs.length;
+    addRoad(30, 70, 30, 3, 0);
+    addRoad(30, 80, 30, -2, 0);
+    ST.pendingTunnels.push([a + 10, ST.segs.length - 10, 'galeriaL']);
+  });
+  straight(LEN.M);
+  sec('18 ARVORES', () => {
+    const a = ST.segs.length;
+    addRoad(30, 80, 30, 2, 0);
+    addRoad(30, 60, 30, -3, 0);
+    ST.pendingZones.push([a + 10, ST.segs.length - 10, 'canopy', 0]);
+  });
+  straight(LEN.M);
+  sec('19 CASCATA', () => {
+    const a = ST.segs.length;
+    addRoad(30, 120, 30, 2, 0);
+    ST.pendingZones.push([a + 10, ST.segs.length - 10, 'falls', -1]);
+  });
+  straight(LEN.M);
+  sec('20 BOX', () => {
     ST.pendingPit = ST.segs.length;
     addRoad(110, 110, 110, 0, 0);
   });

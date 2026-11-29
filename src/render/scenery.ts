@@ -2,10 +2,10 @@
 import { curModel, sliceStep } from "./carModels";
 import type { CablePiece, SegPoint, Segment, WallPiece, WallStyle } from "../core/types";
 import { ST } from "../core/state";
-import { ROAD_W, SEG } from "../core/config";
+import { CAM_H, ROAD_W, SEG } from "../core/config";
 import { clamp, lerp } from "../core/util";
 import { P, mixHex } from "./palette";
-import { TUN_H, TW, rectC, tGeom, type TunnelEdge } from "./road";
+import { GAL_STEP, TUN_H, TW, rectC, tGeom, type TunnelEdge } from "./road";
 import { IMG, R, SKINS, SLICES, ST_DEPTH, ST_HB, ST_HR, ST_HT, ST_ROWS, WHEEL_F, WHEEL_R, hashN } from "./sprites";
 import { BRIDGE_DEPTH } from "../track/build";
 
@@ -136,6 +136,10 @@ export function barrierFill(p1: SegPoint, p2: SegPoint, off: number, s: Segment)
     }
     ST.ctx.fillStyle = P.white;
     ST.ctx.fillRect(x, Yt, 1, 1);
+    if (hgt >= 6 && (x + Yt) % 2 === 0) {
+      ST.ctx.fillStyle = P.rockD;
+      ST.ctx.fillRect(x, Yt + 2, 1, 1); // sombra sob a capa
+    }
   }
 }
 /** altura do prédio dos boxes: 9 m (portões de ~5 m e um andar de cima com janelas) */
@@ -187,8 +191,17 @@ export function garageFill(s: Segment) {
     }
     ST.ctx.fillStyle = P.rockL;
     ST.ctx.fillRect(x, Yw1, 1, Math.max(1, Math.round(h * 0.03))); // laje entre os andares
-    ST.ctx.fillStyle = P.black;
-    ST.ctx.fillRect(x, Yt, 1, Math.max(1, Math.round(h * 0.04))); // beiral
+    // beiral: a altura vem do topo real (sem o recorte em 0); perto da câmera o topo fica acima da tela e o beiral
+    // não pode descer junto (era a 'cunha escura' no canto de cima, dentro da faixa do box)
+    const Ye = Math.round(ta + (tb - ta) * t + Math.max(1, h * 0.04));
+    if (Ye > Yt) {
+      ST.ctx.fillStyle = P.dark;
+      ST.ctx.fillRect(x, Yt, 1, Ye - Yt); // beiral
+    }
+    if (h > 20 && Ye >= 0 && (x + Ye) % 2 === 0) {
+      ST.ctx.fillStyle = P.rockL;
+      ST.ctx.fillRect(x, Ye, 1, 1); // sombra do beiral na fachada
+    }
     ST.ctx.fillStyle = bayN % 2 ? P.pur : P.purL;
     ST.ctx.fillRect(x, Ys, 1, Math.max(1, Math.round(h * 0.08))); // faixa da equipe
     if (pillar) {
@@ -205,18 +218,42 @@ export function garageFill(s: Segment) {
     ST.ctx.fillStyle = P.rockD;
     ST.ctx.fillRect(x, Yf - 1, 1, 1);
   }
-  // ponta do prédio (vista de frente) no começo e no fim
+  // ponta do prédio (vista de frente) no começo e no fim: empena em meia-sombra, com os mesmos andares da fachada,
+  // beiral com sombra em xadrez, porta de serviço, janelas do andar de cima e tubo de descida de água
   if (s.garage === 0 || s.garageEnd) {
     const p = s.garageEnd ? p2 : p1,
       X = p.screen.x + off * p.screen.wb,
       X2 = p.screen.x + (off + GAR_DEPTH) * p.screen.wb,
+      Wd = X2 - X,
       yb2 = Math.min(p.screen.y, s.clip),
       top = p.screen.y - p.screen.scale * GAR_H * ST.H / 2,
-      hh = p.screen.y - top;
-    rectC(X, top, X2 - X, yb2 - top, P.rockL);
-    rectC(X, top, X2 - X, Math.max(1, hh * 0.04), P.black);
-    rectC(X, p.screen.y - hh * 0.8, X2 - X, Math.max(1, hh * 0.08), P.pur);
-    for (let w = 0; w < 3; w++) rectC(X + (X2 - X) * (0.12 + w * 0.3), top + hh * 0.3, (X2 - X) * 0.16, hh * 0.22, P.glassD);
+      hh = p.screen.y - top,
+      yfl = p.screen.y,
+      eave = Math.max(1, hh * 0.04);
+    if (yb2 > top) {
+      rectC(X, top, Wd, yb2 - top, P.rockL);
+      rectC(X, top, Wd, eave, P.dark);
+      rectC(X, top, Wd, Math.max(1, eave * 0.3), P.rock);
+      for (let xx = Math.ceil(X); xx < X2; xx += 2) rectC(xx, top + eave, 1, 1, P.rock);
+      // andar de cima: janelas como as da fachada
+      const w0 = yfl - hh * 0.92, w1 = yfl - hh * 0.74;
+      for (let k = 0; k < 3; k++) {
+        const wx = X + Wd * (0.1 + k * 0.3), ww = Wd * 0.22;
+        rectC(wx, w0, ww, w1 - w0, P.glassD);
+        rectC(wx, w0, ww, Math.max(1, (w1 - w0) * 0.3), P.glass);
+        rectC(wx + ww - Math.max(1, ww * 0.1), w0, Math.max(1, ww * 0.1), w1 - w0, P.rock);
+      }
+      rectC(X, w1, Wd, Math.max(1, hh * 0.03), P.rock); // laje
+      rectC(X, yfl - hh * 0.66, Wd, Math.max(1, hh * 0.08), mixHex(P.pur, P.black, 0.2)); // faixa da equipe, na sombra
+      // porta de serviço e tubo de descida
+      const dx = X + Wd * 0.55, dw = Wd * 0.22, dt = yfl - hh * 0.42;
+      if (yb2 > dt) {
+        rectC(dx, dt, dw, yb2 - dt, P.dark);
+        rectC(dx + dw * 0.15, dt + hh * 0.04, dw * 0.7, hh * 0.12, P.glassD);
+      }
+      rectC(X + Wd * 0.04, top + eave, Math.max(1, Wd * 0.025), yb2 - top - eave, P.rock);
+      rectC(X, yb2 - Math.max(1, hh * 0.05), Wd, Math.max(1, hh * 0.05), P.rockD); // base
+    }
   }
 }
 // arquibancada de lado para a pista, elevada sobre um muro com patrocínios e com a área da torcida inclinada
@@ -463,35 +500,32 @@ export function standFill(s: Segment) {
   // ponta do bloco (perfil dos degraus), só a que fica de frente para quem chega
   if (st.k === 0) polyFill([V(p1, oIn, 0), V(p1, oIn, ST_HB), V(p1, oOut, ST_HT), V(p1, oOut, ST_HR + 260), V(p1, oOut, 0)], P.rock, clip);
 }
-// muros laterais: concreto (com faixa de patrocínio), paredão de pedra ou guard-rail metálico, desenhados como planos verticais
+// muros laterais: concreto (com faixa de patrocínio), paredão de pedra, cascata, guard-rail metálico, desenhados como
+// planos verticais coluna a coluna. Estilo do guia: capa do muro pegando luz, sombra em xadrez sob a capa, juntas entre
+// placas, base escura junto ao chão.
 export const SIDE_WALL: Record<WallStyle, { h: number; off: number }> = {
-  wall: {
-    h: 420,
-    off: 0.24
-  },
-  rock: {
-    h: 2600,
-    off: 0.3
-  },
-  rail: {
-    h: 200,
-    off: 0.22
-  },
-  plain: {
-    h: 420,
-    off: 0.24
-  },
-  canyon: {
-    h: 3200,
-    off: 0.3
-  }
+  wall: { h: 420, off: 0.24 },
+  rock: { h: 2600, off: 0.3 },
+  falls: { h: 2600, off: 0.3 },
+  rail: { h: 200, off: 0.22 },
+  /** guard-rail da área de escape, mais longe da pista (RUNOFF_OFF em track/build.ts) */
+  runoff: { h: 200, off: 0.75 },
+  plain: { h: 420, off: 0.24 },
+  canyon: { h: 3200, off: 0.3 }
+};
+/** número pseudoaleatório estável por bloco de pedra */
+const hh32 = (a: number, b: number) => {
+  let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263);
+  h = Math.imul(h ^ h >>> 13, 1274126177);
+  return (h ^ h >>> 16) >>> 0;
 };
 export function sideWallFill(s: Segment, sd: number, cfgW: WallPiece) {
   const st = SIDE_WALL[cfgW.style],
     w = Math.max(1, s.p1.world.w || 1),
     off = sd * (w + st.off),
     p1 = s.p1,
-    p2 = s.p2;
+    p2 = s.p2,
+    g = ST.ctx;
   const xa = p1.screen.x + off * p1.screen.wb,
     xb = p2.screen.x + off * p2.screen.wb,
     d = xb - xa,
@@ -501,6 +535,12 @@ export function sideWallFill(s: Segment, sd: number, cfgW: WallPiece) {
   if (x1 - x0 < 1) x1 = x0 + 1;
   x0 = Math.max(0, x0);
   x1 = Math.min(ST.W, x1);
+  const fill = (c: string, x: number, y: number, h: number) => {
+    if (h > 0) {
+      g.fillStyle = c;
+      g.fillRect(x, y, 1, h);
+    }
+  };
   for (let x = x0; x < x1; x++) {
     const t = Math.abs(d) < 1e-6 ? 0 : clamp((x - xa) / d, 0, 1),
       sc = lerp(p1.screen.scale, p2.screen.scale, t),
@@ -509,57 +549,97 @@ export function sideWallFill(s: Segment, sd: number, cfgW: WallPiece) {
     const top = Math.max(0, Math.round(yb - hh)),
       bot = Math.min(s.clip, Math.round(yb));
     if (bot <= top) continue;
-    const H0 = bot - top;
-    if (cfgW.style === 'canyon') {
-      // paredão de arenito: camadas marrons e alaranjadas, topo claro
+    const H0 = bot - top,
+      u = s.index + t; // posição ao longo da pista, em segmentos
+    const sty = cfgW.style;
+    if (sty === 'canyon') {
+      // paredão de arenito: camadas marrons e alaranjadas, topo claro, juntas verticais um tom abaixo
       const band = Math.floor((yb - top) / Math.max(1, hh) * 9 + s.index % 4 * 0.35);
-      ST.ctx.fillStyle = band % 3 === 0 ? P.trunkD : band % 3 === 1 ? P.trunk : P.gravelD;
-      ST.ctx.fillRect(x, top, 1, H0);
-      ST.ctx.fillStyle = P.gravel;
-      ST.ctx.fillRect(x, top, 1, Math.max(1, Math.round(H0 * 0.03)));
-    } else if (cfgW.style === 'rock') {
-      const band = Math.floor((yb - top) / Math.max(1, hh) * 6 + s.index % 3 * 0.5);
-      ST.ctx.fillStyle = band % 2 ? P.rock : P.rockD;
-      ST.ctx.fillRect(x, top, 1, H0);
-      ST.ctx.fillStyle = P.rockL;
-      ST.ctx.fillRect(x, top, 1, Math.max(1, Math.round(H0 * 0.04)));
-      if ((s.index + Math.round(t * 4)) % 5 === 0) {
-        ST.ctx.fillStyle = P.leaf0;
-        ST.ctx.fillRect(x, top, 1, Math.max(1, Math.round(H0 * 0.08)));
+      fill(band % 3 === 0 ? P.trunkD : band % 3 === 1 ? P.trunk : P.gravelD, x, top, H0);
+      fill(P.gravel, x, top, Math.max(1, Math.round(H0 * 0.03)));
+      if (hh32(Math.floor(u / 3), 7) % 5 === 0) fill(P.trunkD, x, top + Math.round(H0 * 0.1), Math.round(H0 * 0.6));
+      fill(mixHex(P.trunkD, P.black, 0.3), x, bot - Math.max(1, Math.round(H0 * 0.05)), Math.max(1, Math.round(H0 * 0.05)));
+    } else if (sty === 'rock' || sty === 'falls') {
+      // paredão de pedra em blocos irregulares: cada bloco tem um tom (luz de cima), topo com mato
+      const rows = 7,
+        bu = Math.floor(u / 2);
+      for (let r = 0; r < rows; r++) {
+        const ya = Math.round(yb - hh * (1 - r / rows)),
+          yb2 = Math.round(yb - hh * (1 - (r + 1) / rows)),
+          h = hh32(bu + (r % 2 ? 7 : 0), r) % 6,
+          c = h < 2 ? P.rockL : h < 4 ? P.rock : P.rockD;
+        const Ya = Math.max(top, ya), Yb = Math.min(bot, yb2);
+        fill(c, x, Ya, Yb - Ya);
+        if (Yb - Ya > 3) fill(mixHex(P.rockD, P.black, 0.25), x, Yb - 1, 1); // junta (sombra sob o bloco)
       }
-    } else if (cfgW.style === 'rail') {
-      ST.ctx.fillStyle = P.rockD;
-      ST.ctx.fillRect(x, top, 1, H0);
-      ST.ctx.fillStyle = P.rockL;
-      ST.ctx.fillRect(x, top, 1, Math.max(1, Math.round(H0 * 0.45)));
-      ST.ctx.fillStyle = P.white;
-      ST.ctx.fillRect(x, top, 1, 1);
-      if (s.index % 3 === 0 && t < 0.25) {
-        ST.ctx.fillStyle = P.dark;
-        ST.ctx.fillRect(x, top, 1, H0);
-      }
+      if (hh32(Math.floor(u * 2), 3) % 3 === 0) fill(mixHex(P.rockD, P.black, 0.2), x, top, H0); // fendas verticais
+      fill(P.rockL, x, top, Math.max(1, Math.round(H0 * 0.03)));
+      if (hh32(Math.floor(u), 11) % 3 !== 0) fill(hh32(Math.floor(u), 12) % 2 ? P.leaf0 : P.leaf1, x, top, Math.max(1, Math.round(H0 * (0.05 + (hh32(Math.floor(u * 2), 5) % 5) * 0.015))));
+      if (sty === 'falls') waterfall(s, u, x, top, bot, H0);
+    } else if (sty === 'rail' || sty === 'runoff') {
+      // guard-rail: lâmina dupla onda no terço de cima (reflexo, claro, vinco, sombra) e postes até o chão
+      const post = Math.floor(u * 2) % 4 === 0;
+      if (post) fill(P.dark, x, top, H0);
+      const b0 = top + Math.round(H0 * 0.1),
+        bh = Math.max(2, Math.round(H0 * 0.42));
+      fill(P.rockL, x, b0, bh);
+      fill(P.white, x, b0, 1);
+      fill(P.rock, x, b0 + Math.round(bh * 0.45), Math.max(1, Math.round(bh * 0.15)));
+      fill(P.rockD, x, b0 + bh - Math.max(1, Math.round(bh * 0.2)), Math.max(1, Math.round(bh * 0.2)));
+      if (!post && (x + b0 + bh) % 2 === 0) fill(P.black, x, b0 + bh, 1); // sombra da lâmina
+      if (sty === 'runoff' && post && H0 > 6) fill(P.rumR, x, top, Math.max(1, Math.round(H0 * 0.08)));
     } else {
-      ST.ctx.fillStyle = par ? P.rock : P.rockL;
-      ST.ctx.fillRect(x, top, 1, H0);
-      ST.ctx.fillStyle = P.white;
-      ST.ctx.fillRect(x, top, 1, 1);
+      // concreto: placas alternando o tom, capa clara com sombra em xadrez, juntas, base escura
+      fill(par ? P.rock : mixHex(P.rock, P.rockL, 0.5), x, top, H0);
+      const cap = Math.max(1, Math.round(H0 * 0.07));
+      fill(P.rockL, x, top, cap);
+      fill(P.white, x, top, 1);
+      if ((x + top) % 2 === 0) fill(P.rockD, x, top + cap, 1);
+      if ((u * 0.25) % 1 < 0.06) fill(P.rockD, x, top + cap, H0 - cap); // junta entre placas
+      fill(P.rockD, x, bot - Math.max(1, Math.round(H0 * 0.12)), Math.max(1, Math.round(H0 * 0.12)));
       const ba = Math.round(top + H0 * 0.25),
         bb = Math.round(top + H0 * 0.75);
-      if (cfgW.style === 'plain') {
-        // concreto liso: só uma faixa mais escura no meio, sem patrocínio
-        if (bb > ba) {
-          ST.ctx.fillStyle = P.rockD;
-          ST.ctx.fillRect(x, Math.round(top + H0 * 0.55), 1, Math.max(1, Math.round(H0 * 0.08)));
-        }
+      if (sty === 'plain') {
+        if (bb > ba) fill(P.rockD, x, Math.round(top + H0 * 0.55), Math.max(1, Math.round(H0 * 0.08)));
       } else if (bb > ba) {
-        const u = (s.index + t) * SEG / 1400,
-          bi = Math.floor(u),
+        const uu = u * SEG / 1400,
+          bi = Math.floor(uu),
           img = IMG.banners[(bi % IMG.banners.length + IMG.banners.length) % IMG.banners.length],
-          fr = sd > 0 ? 1 - (u - bi) : u - bi;
-        ST.ctx.drawImage(img, Math.min(img.width - 1, Math.floor(fr * img.width)), 0, 1, img.height, x, ba, 1, bb - ba);
+          fr = sd > 0 ? 1 - (uu - bi) : uu - bi;
+        g.drawImage(img, Math.min(img.width - 1, Math.floor(fr * img.width)), 0, 1, img.height, x, ba, 1, bb - ba);
+        if ((x + ba) % 2 === 0) fill(P.black, x, ba, 1);
       }
     }
   }
+}
+/** cascata sobre o paredão: quedas d'água a cada ~40 m, listras descendo com o tempo e espuma na base */
+export const FALLS_EVERY = 40;
+export const FALLS_W = 12;
+function waterfall(s: Segment, u: number, x: number, top: number, bot: number, H0: number) {
+  const k = ((u % FALLS_EVERY) + FALLS_EVERY) % FALLS_EVERY;
+  if (k >= FALLS_W) return;
+  const edge = k < 1.2 || k > FALLS_W - 1.2,
+    g = ST.ctx,
+    tm = ST.tGlobal * 6,
+    seed = (Math.floor(u * 3) * 7) % 11;
+  // listras verticais longas descendo (cada coluna da queda com a sua fase), espuma nas bordas e névoa na base
+  const cols = [P.water, mixHex(P.water, P.foam, 0.45), P.water, P.waterD, P.waterD, mixHex(P.water, P.foam, 0.2)];
+  const lipH = Math.max(1, Math.round(H0 * 0.04)),
+    step = Math.max(2, Math.round(H0 / 40));
+  for (let y = top + lipH; y < bot; y += step) {
+    const v = (y - top) / Math.max(1, H0),
+      i = Math.floor((y - top) / step * 0.5 - tm + seed);
+    g.fillStyle = edge ? (i & 1 ? P.foam : mixHex(P.water, P.foam, 0.5)) : cols[(i % 6 + 6) % 6];
+    g.fillRect(x, y, 1, Math.min(step, bot - y));
+    if (v > 0.82 && ((x + Math.floor(y / step)) & 1) === 0) {
+      g.fillStyle = P.foam;
+      g.fillRect(x, y, 1, Math.min(step, bot - y));
+    }
+  }
+  // borda de cima: a água passando pela crista
+  g.fillStyle = P.foam;
+  g.fillRect(x, top, 1, lipH);
+  void s;
 }
 // viaduto: tabuleiro atravessando a pista lá em cima, com faixa de patrocínio, guarda-corpo e pilares fora da pista
 export const OV_BOT = 1500;
@@ -918,6 +998,7 @@ export function drawTunnelSeg(s: Segment) {
   const a = tGeom(s.p1),
     b = tGeom(s.p2),
     par = Math.floor(s.index / ST.RUMBLE) % 2;
+  if (s.gallery) return drawGallerySeg(s, a, b);
   ceilFill(a, b, par ? TW.ceilA : TW.ceilB, s.index % 8 === 0);
   wallFill(a.xl, a.yf, a.top, b.xl, b.yf, b.top, par ? TW.wallA : TW.wallB, s.clip);
   wallFill(a.xr, a.yf, a.top, b.xr, b.yf, b.top, par ? TW.wallA : TW.wallB, s.clip);
@@ -941,4 +1022,194 @@ export function spr(img: HTMLCanvasElement, worldW: number, scale: number, dx: n
 export function init() {
   ST.crowdPats = null;
   ST.crowdPatSrc = null;
+}
+
+// ---------- Galeria: túnel aberto de um lado ----------
+// Teto de concreto com vigas, parede do lado fechado com meio-fio zebrado, mureta zebrada do lado aberto, colunas a
+// cada GAL_STEP segmentos e a viga de borda do teto. As cores saem da paleta atual (escurecem com o horário).
+export const GAL_PAR = 220;   // mureta: 1,1 m
+export const GAL_FAS = 260;   // viga de borda do teto
+export const GAL_COL = 150;   // coluna: 0,75 m
+let GC: Record<string, string> | null = null, GCkey = '';
+function galCols() {
+  const k = P.rock + P.rockL + P.white + P.dark;
+  if (GC && GCkey === k) return GC;
+  GCkey = k;
+  const sh = (c: string, t: number) => mixHex(c, P.black, t);
+  GC = {
+    slab: sh(P.rock, 0.3), beam: sh(P.rock, 0.5), beamL: sh(P.rockL, 0.35),
+    wallA: sh(P.rockL, 0.28), wallB: sh(P.rockL, 0.36), wallJ: sh(P.rock, 0.4),
+    kerbW: sh(P.white, 0.3), kerbD: sh(P.dark, 0.1),
+    parW: P.white, parD: P.dark, parT: P.rockL,
+    colF: mixHex(P.white, P.rockL, 0.5), colS: sh(P.rockL, 0.3), colE: P.rock,
+    fas: sh(P.rockL, 0.15), fasT: P.rockL, shoulder: sh(P.rock, 0.35),
+    rock: P.hill, rockD: mixHex(P.hill, P.black, 0.2), rockL: P.hillL, top: P.leaf1, topD: P.leaf0
+  };
+  return GC;
+}
+/** plano vertical entre duas pontas de segmento (alturas em unidades do mundo acima do chão) */
+function plane(xA: number, yA: number, sA: number, xB: number, yB: number, sB: number, h0: number, h1: number, col: string, clipY: number, topCol?: string) {
+  const d = xB - xA;
+  if (Math.abs(d) < 1e-6) return;
+  const x0 = Math.max(0, Math.ceil(Math.min(xA, xB))),
+    x1 = Math.min(ST.W, Math.ceil(Math.max(xA, xB)));
+  ST.ctx.fillStyle = col;
+  for (let x = x0; x < x1; x++) {
+    const t = (x - xA) / d,
+      y = yA + (yB - yA) * t,
+      k = (sA + (sB - sA) * t) * ST.H / 2,
+      Yt = Math.round(Math.max(0, y - h1 * k)),
+      Yb = Math.round(Math.min(clipY, y - h0 * k));
+    if (Yb > Yt) ST.ctx.fillRect(x, Yt, 1, Yb - Yt);
+  }
+  if (topCol) {
+    ST.ctx.fillStyle = topCol;
+    for (let x = x0; x < x1; x++) {
+      const t = (x - xA) / d,
+        y = yA + (yB - yA) * t,
+        k = (sA + (sB - sA) * t) * ST.H / 2,
+        Yt = Math.round(y - h1 * k);
+      if (Yt >= 0 && Yt < clipY) ST.ctx.fillRect(x, Yt, 1, 1);
+    }
+  }
+}
+export function drawGallerySeg(s: Segment, a: TunnelEdge, b: TunnelEdge) {
+  const C = galCols(),
+    open = s.gallery!,
+    p1 = s.p1.screen,
+    p2 = s.p2.screen,
+    beam = s.index % GAL_STEP === 0,
+    clip = s.clip;
+  // teto: laje com vigas transversais sobre as colunas; à noite, luminárias nas vigas
+  ceilFill(a, b, beam ? C.beam : C.slab, ST.dark > 0.4 && s.index % (GAL_STEP * 2) === 0);
+  if (beam) {
+    const lh = Math.max(1, Math.round((b.top - a.top) * 0.35));
+    rectC(Math.min(a.xl, b.xl), b.top - lh, Math.abs(a.xr - a.xl), lh, C.beamL);
+  }
+  // lado fechado: parede de concreto com juntas e meio-fio zebrado
+  const cx1 = open > 0 ? a.xl : a.xr,
+    cx2 = open > 0 ? b.xl : b.xr,
+    par = Math.floor(s.index / 2) % 2;
+  plane(cx1, a.yf, p1.scale, cx2, b.yf, p2.scale, 0, TUN_H, s.index % 8 === 0 ? C.wallJ : Math.floor(s.index / 8) % 2 ? C.wallA : C.wallB, clip);
+  plane(cx1, a.yf, p1.scale, cx2, b.yf, p2.scale, 0, 160, par ? C.kerbW : C.kerbD, clip);
+  // lado aberto: mureta zebrada, viga de borda do teto e colunas
+  const ox1 = open > 0 ? a.xr : a.xl,
+    ox2 = open > 0 ? b.xr : b.xl;
+  plane(ox1, a.yf, p1.scale, ox2, b.yf, p2.scale, 0, GAL_PAR, par ? C.parW : C.parD, clip, C.parT);
+  plane(ox1, a.yf, p1.scale, ox2, b.yf, p2.scale, TUN_H - GAL_FAS, TUN_H, C.fas, clip);
+  if (beam) {
+    // coluna: face interna (voltada para a pista, iluminada pela luz que entra) e face da frente
+    const u1 = GAL_COL * p1.scale * ST.W / 2,
+      kY = p1.scale * ST.H / 2,
+      yb = a.yf - GAL_PAR * kY,
+      yt = a.yf - (TUN_H - GAL_FAS) * kY,
+      xf = open > 0 ? ox1 : ox1 - u1,
+      xs2 = ox1 + (ox2 - ox1) * 0.75;
+    plane(ox1, a.yf, p1.scale, xs2, a.yf + (b.yf - a.yf) * 0.75, p1.scale + (p2.scale - p1.scale) * 0.75, GAL_PAR, TUN_H - GAL_FAS, C.colS, clip);
+    if (yb > yt) {
+      rectC(xf, yt, u1, Math.min(yb, clip) - yt, C.colF);
+      rectC(open > 0 ? xf + u1 - Math.max(1, u1 * 0.2) : xf, yt, Math.max(1, u1 * 0.2), Math.min(yb, clip) - yt, C.colE);
+    }
+  }
+  if (s.tunnelStart) galleryFacade(s, a, C);
+  return a;
+}
+/** Boca da galeria: encosta de pedra do lado fechado (subindo por cima do teto) e a testa da laje. */
+function galleryFacade(s: Segment, a: TunnelEdge, C: Record<string, string>) {
+  const p = s.p1.screen,
+    open = s.gallery!,
+    unit = p.scale * ST.W / 2,
+    kY = p.scale * ST.H / 2,
+    yf = Math.min(p.y, s.clip),
+    slab = 320 * kY,
+    ext = GAL_COL * 1.4 * unit,
+    ce = open > 0 ? a.xl : a.xr,   // borda do lado fechado
+    HW = ROAD_W * 10 * unit,
+    HH = (TUN_H + 4200) * kY,
+    roofY = a.top - slab;
+  const y0 = Math.max(0, Math.ceil(p.y - HH)),
+    y1 = Math.min(ST.H, Math.ceil(yf));
+  for (let y = y0; y < y1; y++) {
+    const k = (p.y - y) / HH,
+      hw = HW * Math.sqrt(Math.max(0, 1 - k * k)),
+      band = Math.floor((p.y - y) / (500 * kY)) % 2,
+      col = k > 0.82 ? (band ? C.top : C.topD) : band ? C.rock : C.rockL;
+    // por fora do lado fechado, a encosta inteira; acima da laje, ela avança por cima do teto até o lado aberto
+    const out = open > 0 ? [ce - hw, ce] : [ce, ce + hw];
+    if (y < roofY) {
+      const over = open > 0 ? [ce, Math.min(ce + hw * 0.55, a.xr + ext)] : [Math.max(ce - hw * 0.55, a.xl - ext), ce];
+      rectC(Math.min(out[0], over[0]), y, Math.max(out[1], over[1]) - Math.min(out[0], over[0]), 1, col);
+    } else rectC(out[0], y, out[1] - out[0], 1, col);
+    if ((y & 1) && band) rectC(open > 0 ? ce - hw : ce + hw - 1, y, 1, 1, C.rockD);
+  }
+  // testa da laje (de ponta a ponta, passando um pouco do lado aberto) e o pé da encosta junto à parede
+  const L = open > 0 ? a.xl : a.xl - ext,
+    Rr = open > 0 ? a.xr + ext : a.xr;
+  rectC(L, roofY, Rr - L, slab, C.fas);
+  rectC(L, roofY, Rr - L, Math.max(1, slab * 0.15), C.fasT);
+  rectC(L, a.top - Math.max(1, slab * 0.12), Rr - L, Math.max(1, slab * 0.12), C.beam);
+}
+export const galWall = () => galCols().wallA;
+export const galSlab = () => galCols().slab;
+export const galShoulder = () => galCols().shoulder;
+
+// ---------- Túnel de árvores ----------
+/** altura da copa sobre a pista (8,5 m) e até onde ela se estende para os lados (em larguras de pista) */
+export const CAN_H = 1700;
+export const CAN_SPAN = 3.4;
+export interface CanopyEdge { top: number; xl: number; xr: number }
+function canEdge(p: SegPoint): CanopyEdge {
+  const k = p.screen.scale * ST.H / 2;
+  return { top: p.screen.y - CAN_H * k, xl: p.screen.x - CAN_SPAN * p.screen.wb, xr: p.screen.x + CAN_SPAN * p.screen.wb };
+}
+/** Copa vista de baixo: cada linha da tela entre as duas pontas do segmento recebe uma linha da textura, esticada na
+ *  largura da copa naquela distância (as folhas crescem ao se aproximar). Na entrada, a borda da copa pendendo. */
+export function canopyFill(s: Segment) {
+  const a = canEdge(s.p1),
+    b = canEdge(s.p2),
+    img = IMG.canopy,
+    g = ST.ctx;
+  if (!img) return a;
+  const d = b.top - a.top;
+  if (d > 0) {
+    // ao menos uma linha por segmento (de longe a copa fica fina e as linhas não podem sumir entre os segmentos)
+    const yA = Math.max(0, Math.floor(a.top)),
+      yB = Math.min(ST.H, Math.max(yA + 1, Math.ceil(b.top)));
+    for (let y = yA; y < yB; y++) {
+      const t = clamp((y - a.top) / d, 0, 1),
+        l = a.xl + (b.xl - a.xl) * t,
+        r = a.xr + (b.xr - a.xr) * t,
+        v = ((s.index * 3 + Math.floor(t * 3)) % img.height + img.height) % img.height;
+      g.drawImage(img, 0, v, img.width, 1, Math.round(l), y, Math.max(1, Math.round(r - l)), 1);
+    }
+  }
+  const prev = ST.segs[(s.index - 1 + ST.segs.length) % ST.segs.length];
+  if (!prev.canopy) {
+    // borda da copa na entrada: um pano de folhas pendendo, de recorte irregular (as linhas transparentes da textura)
+    const hgt = Math.max(1, (s.p1.screen.y - a.top) * 0.22),
+      y0 = Math.max(0, Math.round(a.top - hgt)),
+      y1 = Math.min(ST.H, Math.round(a.top + hgt * 0.4));
+    for (let y = y0; y < y1; y++) {
+      const v = Math.floor((y - y0) / Math.max(1, y1 - y0) * img.height);
+      g.drawImage(img, 0, v, img.width, 1, Math.round(a.xl), y, Math.max(1, Math.round(a.xr - a.xl)), 1);
+    }
+  }
+  return a;
+}
+/** completa a copa acima do segmento mais próximo desenhado, quando o carro está debaixo dela: cada linha da tela
+ *  é um plano à altura da copa, com a distância e a largura calculadas pela própria projeção (sem esticar). */
+export function canopyTop(top: number, camZ: number, camX: number) {
+  const img = IMG.canopy;
+  if (!img) return;
+  const hEye = CAN_H - CAM_H;
+  for (let y = 0; y < Math.min(ST.H, Math.ceil(top)); y++) {
+    const dy = (ST.H / 2 - y) / (ST.H / 2);
+    if (dy <= 0.001) continue;
+    const sc = dy / hEye,
+      z = ST.CAM_DEPTH / sc,
+      half = CAN_SPAN * ROAD_W * sc * ST.W / 2,
+      cx = ST.W / 2 - camX * sc * ST.W / 2,
+      v = ((Math.floor((camZ + z) / SEG * 3)) % img.height + img.height) % img.height;
+    ST.ctx.drawImage(img, 0, v, img.width, 1, Math.round(cx - half), y, Math.max(1, Math.round(2 * half)), 1);
+  }
 }

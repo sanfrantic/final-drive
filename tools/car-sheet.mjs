@@ -89,7 +89,9 @@ function convert(id) {
     if (!fs.existsSync(f)) { console.warn(`  aviso: ${pt.arquivo} não encontrado`); return null; }
     const im = readPng(f);
     const cellM = c => Array.from({ length: CH }, (_, y) => Array.from({ length: CW }, (_, x) => im.px[((y * im.w) + c * CW + x) * 4 + 3] >= 128 ? 'x' : '.').join(''));
-    return { id: pt.id, name: pt.nome, masks: Array.from({ length: N }, (_, c) => cellM(c)) };
+    // compactado: cada linha vira as corridas alternadas de '.' e 'x' ("12,5,30" = 12 vazios, 5 marcados, 30 vazios)
+    const rle = (row) => { const out = []; let cur = '.', n = 0; for (const ch of row) { if (ch === cur) n++; else { out.push(n); cur = ch; n = 1; } } out.push(n); return out.join(','); };
+    return { id: pt.id, name: pt.nome, masks: Array.from({ length: N }, (_, c) => cellM(c).map(rle)) };
   }).filter(Boolean);
   const name = id.replace(/[^a-z0-9]/gi, '_').toUpperCase();
   const out = `// GERADO por tools/car-sheet.mjs a partir de art/carros/${id}/ (não editar à mão: edite o PNG e rode "npm run carros")

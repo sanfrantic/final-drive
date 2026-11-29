@@ -17,6 +17,51 @@
       "id": "duplas",
       "nome": "Faixas duplas",
       "arquivo": "pintura_duplas.png"
+    },
+    {
+      "id": "bicolor",
+      "nome": "Two-tone",
+      "arquivo": "pintura_bicolor.png"
+    },
+    {
+      "id": "topo",
+      "nome": "Capô e teto",
+      "arquivo": "pintura_topo.png"
+    },
+    {
+      "id": "lateral",
+      "nome": "Faixa lateral",
+      "arquivo": "pintura_lateral.png"
+    },
+    {
+      "id": "banana",
+      "nome": "Banana",
+      "arquivo": "pintura_banana.png"
+    },
+    {
+      "id": "traseira",
+      "nome": "Traseira",
+      "arquivo": "pintura_traseira.png"
+    },
+    {
+      "id": "diagonais",
+      "nome": "Diagonais",
+      "arquivo": "pintura_diagonais.png"
+    },
+    {
+      "id": "alvo",
+      "nome": "Alvo",
+      "arquivo": "pintura_alvo.png"
+    },
+    {
+      "id": "tigre",
+      "nome": "Tigre",
+      "arquivo": "pintura_tigre.png"
+    },
+    {
+      "id": "cunha",
+      "nome": "Cunha",
+      "arquivo": "pintura_cunha.png"
     }
   ],
   "cores": {

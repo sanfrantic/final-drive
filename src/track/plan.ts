@@ -392,6 +392,10 @@ export function buildCircuit() {
   addStands(8, 5, -1); // saída da largada
   for (const st of PL.stands || []) addStands(vm[st.v] - st.before, st.count, st.side);
   if (crossInfo) ST.segs[((crossInfo.under - 2) % N + N) % N].ovCross = crossInfo;
+  // perto da largada: torre de controle do lado do box (depois da linha) e passarela depois da arquibancada da saída
+  for (let n = 12; n < 30; n++) ST.segs[n].sprites = ST.segs[n].sprites.filter(o => o.item || o.onRoad || o.offset < 1.5 || o.offset > 4.5);
+  addSprite(18, T.tower, 2.1, { cx: -0.5 });
+  addArch(100, T.footbridge);
   if (PL === CIRCUIT) {
     addArch(Math.round(N * 0.3), T.archNuuvem);
     addArch(Math.round(N * 0.6), T.archDrive);

@@ -17,7 +17,7 @@ export interface CarModel {
   exhaust: number[][];
   slices: string[][];
   wheels: string[];
-  /** pinturas: máscara por fatia ('x' = carroceria que vai para a cor de detalhes, com os mesmos tons) */
+  /** pinturas: máscara por fatia, linha a linha em corridas alternadas de vazio e marcado ("12,5,30"); marcado = a carroceria vai para a cor de detalhes, com os mesmos tons */
   liveries?: { id: string; name: string; masks: string[][] }[];
 }
 
@@ -76,6 +76,12 @@ function mk(w: number, h: number, fn: (g: CanvasRenderingContext2D) => void) {
   return c;
 }
 const BODY_CH = 'SABCO';
+/** "12,5,30" -> 12 '.', 5 'x', 30 '.' */
+function unRle(r: string) {
+  let out = '', ch = '.';
+  for (const n of r.split(',')) { out += ch.repeat(+n); ch = ch === '.' ? 'x' : '.'; }
+  return out;
+}
 function paint(rows: string[], w: number, h: number, c1: string, c2: string, hl: string, w1: string, w2: string, mask?: string[]) {
   // rampa da cor de detalhes para a pintura: os mesmos 5 tons da carroceria
   const dS = mask ? mixHex(w1, '#ffffff', 0.55) : '', dA = mask ? mixHex(w1, '#ffffff', 0.25) : '', dO = mask ? mixHex(w2, P.black, 0.45) : '';
@@ -99,7 +105,7 @@ function paint(rows: string[], w: number, h: number, c1: string, c2: string, hl:
 /** Fatias pintadas: c1/c2/hl = carroceria; w1/w2 = detalhes (aerofólio e pintura); liv = id da pintura ('nenhuma' ou vazio = sem). */
 export function modelSlices(m: CarModel, c1: string, c2: string, hl: string, w1: string, w2: string, liv = '') {
   const L = liv && m.liveries ? m.liveries.find(l => l.id === liv) : undefined;
-  return m.slices.map((s, i) => paint(s, m.w, m.h, c1, c2, hl, w1, w2, L ? L.masks[i] : undefined));
+  return m.slices.map((s, i) => paint(s, m.w, m.h, c1, c2, hl, w1, w2, L ? L.masks[i].map(unRle) : undefined));
 }
 export const modelWheels = (m: CarModel) => paint(m.wheels, m.w, m.h, P.black, P.black, P.black, P.black, P.black);
 /**

@@ -202,7 +202,7 @@ export function recolor(a = 0, b = ST.segs.length) {
     if (q.color === ST.COL.CHECK) continue;
     const d = Math.floor(q.index / ST.RUMBLE) % 2;
     const base = q.biome ? BCOL[q.biome] : null;
-    q.color = q.tunnel ? d ? TCOL.DARK : TCOL.LIGHT : q.shadow ? d ? SHCOL.DARK : SHCOL.LIGHT : base ? d ? base.DARK : base.LIGHT : d ? ST.COL.DARK : ST.COL.LIGHT;
+    q.color = q.tunnel && !q.gallery ? d ? TCOL.DARK : TCOL.LIGHT : q.shadow || q.gallery || q.canopy ? d ? SHCOL.DARK : SHCOL.LIGHT : base ? d ? base.DARK : base.LIGHT : d ? ST.COL.DARK : ST.COL.LIGHT;
   }
 }
 // Largura variável: 'target' é o multiplicador da largura (1 = normal); 'ramp' = trechos de transição suave
@@ -256,6 +256,10 @@ export function setZone(a: number, b: number, type: ZoneType, side?: number) {
     }
     return;
   }
+  if (type === 'canopy') {
+    setCanopy(a, b);
+    return;
+  }
   for (let n = a; n < b; n++) {
     const q = ST.segs[(n + ST.segs.length) % ST.segs.length];
     for (const sd of sides) {
@@ -264,7 +268,7 @@ export function setZone(a: number, b: number, type: ZoneType, side?: number) {
         q.ground = q.ground || {};
         q.ground[k] = type;
       }
-      if (type === 'wall' || type === 'rock' || type === 'plain' || type === 'canyon') {
+      if (type === 'wall' || type === 'rock' || type === 'plain' || type === 'canyon' || type === 'falls') {
         q.wall = q.wall || {};
         q.wall[k] = {
           style: type,
@@ -287,10 +291,14 @@ export function setWidth(a: number, b: number, target: number, ramp: number) {
   }
 }
 export function setTunnel(a: number, b: number, style?: string) {
+  // 'galeriaL' / 'galeriaR': túnel aberto à esquerda / à direita (colunas sobre a mureta); o que fica do lado aberto,
+  // longe da pista, continua à vista entre as colunas
+  const gal = style === 'galeriaL' ? -1 : style === 'galeriaR' ? 1 : 0;
   for (let n = a; n < b; n++) {
     const q = ST.segs[n];
     q.tunnel = true;
-    q.sprites = q.sprites.filter(o => o.item || o.onRoad);
+    if (gal) q.gallery = gal;
+    q.sprites = q.sprites.filter(o => o.item || o.onRoad || gal && o.offset * gal > 2.4);
   }
   ST.segs[a].tunnelStart = true;
   ST.segs[a].facade = style || 'wall';
@@ -304,6 +312,15 @@ export function addChevrons() {
     if (Math.abs(c) >= 3 && Math.abs(cp) < 3) {
       const side = c > 0 ? -1 : 1;
       for (const d of [-8, 0, 8]) addSprite(n + d, c > 0 ? T.chevR : T.chevL, side * 1.12);
+      // placas de frenagem (150, 100 e 50 m) no lado de fora, se a aproximação for reta o bastante
+      // (só as que ficam antes de qualquer outra curva forte e longe da largada)
+      let reach = 0;
+      while (reach < 160 && n - reach - 1 > 0 && Math.abs(ST.segs[n - reach - 1].curve) < 3 && ST.segs[n - reach - 1].color !== ST.COL.CHECK) reach++;
+      ([[150, T.brk150], [100, T.brk100], [50, T.brk50]] as [number, SpriteDef][]).filter(([d]) => d + 8 <= reach && Math.abs(ST.segs[n - d].curve) < 2).forEach(([d, t]) => {
+        const q = ST.segs[n - d];
+        q.sprites = q.sprites.filter(o => o.item || o.offset * side < 1 || o.offset * side > 1.6);
+        addSprite(n - d, t, side * 1.2);
+      });
       n += 30;
     }
   }
@@ -333,6 +350,7 @@ export function finalizeTrack() {
     setPit(ST.pendingPit);
     ST.pendingPit = null;
   }
+  addRunoff();
   recolor();
 }
 // Faixa do box: bifurca para a direita na última reta, separada por um canteiro com cones, e volta a se juntar à pista.
@@ -347,6 +365,9 @@ export function addStands(n: number, count: number, side: number) {
     const q = ST.segs[m];
     if (!q) continue;
     q.sprites = q.sprites.filter(o => o.item || o.onRoad || !(Math.sign(o.offset) === side && Math.abs(o.offset) > 0.95));
+    // a arquibancada fica no lugar do guard-rail da área de escape
+    const wk = side < 0 ? 'L' : 'R';
+    if (q.wall && q.wall[wk] && q.wall[wk]!.style === 'runoff') delete q.wall[wk];
     if (m >= n - 2 && m < n + len + 2) q.lit = 0;
     if (m >= n && m < n + len) q.stand = {
       side,
@@ -357,7 +378,7 @@ export function addStands(n: number, count: number, side: number) {
   for (let k = 0; k < count; k++) ST.stands.push(n + k * 14);
 }
 /** segmentos em que a faixa do box vai de largura zero à largura cheia (na entrada e na saída) */
-export const PIT_TAPER = 60;
+export const PIT_TAPER = 70;
 export function setPit(a: number) {
   const E0 = a + 10,
     E1 = a + 140,
@@ -409,11 +430,58 @@ export function setPit(a: number) {
     if (q) q.sprites = q.sprites.filter(o => o.offset < q.pit!.b + 0.4 || o.offset > 6);
   }
 }
+// túnel de árvores: copas se fechando por cima da pista (desenhadas em render/scenery.ts > canopyFill) e uma fileira
+// densa de árvores dos dois lados; o asfalto fica na sombra, com manchas de sol
+export function setCanopy(a: number, b: number) {
+  const N = ST.segs.length,
+    S = (n: number) => ST.segs[(n % N + N) % N],
+    r = rng(a * 7 + 3);
+  for (let n = a - 4; n < b + 4; n++) {
+    const q = S(n);
+    q.sprites = q.sprites.filter(o => o.item || o.onRoad || o.t.post || Math.abs(o.offset) > 4);
+    if (n >= a && n < b) q.canopy = true;
+  }
+  for (let n = a - 4; n < b + 4; n += 3) for (const sd of [-1, 1]) {
+    addSprite(((n + (sd > 0 ? 1 : 0)) % N + N) % N, T[r() < 0.8 ? 'tree' : 'pine'], sd * (1.3 + r() * 0.35), { cx: -0.5 });
+    if (r() < 0.6) addSprite(((n + 2) % N + N) % N, T.tree, sd * (1.9 + r() * 0.8), { cx: -0.5 });
+  }
+}
+// áreas de escape: guard-rail metálico por fora das curvas fortes e pilhas de pneus no trecho do meio da curva
+export const RUNOFF_OFF = 0.75;
+export function addRunoff() {
+  const N = ST.segs.length;
+  for (let n = 20; n < N - 20; n++) {
+    const c = ST.segs[n].curve;
+    if (Math.abs(c) < 3 || Math.abs(ST.segs[n - 1].curve) >= 3) continue;
+    let e = n;
+    while (e < N - 1 && Math.abs(ST.segs[e].curve) >= 3) e++;
+    const side = c > 0 ? -1 : 1,
+      k = side < 0 ? 'L' : 'R',
+      a = n - 10,
+      b = Math.min(N - 2, e + 15);
+    // só se o lado de fora estiver livre (sem muro, água, túnel, box, arquibancada ou largada)
+    let ok = true;
+    for (let m = a; m < b && ok; m++) {
+      const q = ST.segs[m];
+      if (!q || q.tunnel || q.canopy || q.wall || q.ground || q.pit || q.stand || q.garage !== undefined || q.color === ST.COL.CHECK || q.overpass) ok = false;
+    }
+    if (ok && b - a >= 25) {
+      for (let m = a; m < b; m++) {
+        const q = ST.segs[m];
+        q.wall = { [k]: { style: 'runoff', k: m - a } };
+        q.sprites = q.sprites.filter(o => o.item || o.onRoad || o.t === T.lampL || o.t === T.lampR || Math.sign(o.offset) !== side || Math.abs(o.offset) < 1.25 || Math.abs(o.offset) > 2.3);
+      }
+      const L = e - n;
+      for (let m = n + Math.round(L * 0.25); m < n + Math.round(L * 0.8); m += 2) addSprite(m, T[(m >> 1) % 2 ? 'tires' : 'tiresR'], side * (1 + RUNOFF_OFF - 0.14), { cx: -0.5 });
+    }
+    n = e + 15;
+  }
+}
 // postes de iluminação: acesos à noite, com um trecho iluminado no asfalto
 export function addLamps() {
   let side = 1;
   for (let n = 30; n < ST.segs.length - 5; n += 45) {
-    if (ST.segs[n].tunnel || ST.segs[n].color === ST.COL.CHECK || ST.segs[n].ground || ST.segs[n].wall) continue;
+    if (ST.segs[n].tunnel || ST.segs[n].canopy || ST.segs[n].color === ST.COL.CHECK || ST.segs[n].ground || ST.segs[n].wall) continue;
     side = -side;
     addSprite(n, side < 0 ? T.lampL : T.lampR, side * 1.3, {
       cx: side < 0 ? -3 / 24 : -20 / 24

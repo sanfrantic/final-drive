@@ -332,14 +332,15 @@ function draw(g: CanvasRenderingContext2D) {
     text(g, t('c' + idx), 113, 129, gold, 1, null);
     text(g, t(cur === 'color' ? 'colBody' : 'colTrim'), 311 - textW(t(cur === 'color' ? 'colBody' : 'colTrim')), 129, grey, 1, null);
   } else if (cur === 'livery') {
-    // opções clicáveis à esquerda e o carro como fica na pista à direita
-    const L = liveryList();
-    L.forEach((id, i) => {
-      const nm = liveryName(id), on = id === liveryChoice(), x = 113, yy = 104 + i * 8;
-      text(g, (on ? '> ' : '  ') + nm, x, yy, on ? gold : grey, 1, null);
-      S.hit.push({ x, y: yy - 1, w: 90, h: 8, fn: () => { S.sel = items.findIndex(q => q.id === 'livery'); change('livery', i - Math.max(0, L.indexOf(liveryChoice()))); } });
-    });
-    text(g, t('d_livery1'), 113, 106 + L.length * 8, '#8a86a0', 1, null);
+    // nome da pintura com setas clicáveis à esquerda e o carro como fica na pista à direita
+    const L = liveryList(), i = Math.max(0, L.indexOf(liveryChoice())), nm = liveryName(L[i]);
+    text(g, '<', 113, 112, gold, 1, null);
+    text(g, nm, 123, 112, gold, 1, null);
+    text(g, '>', 125 + textW(nm), 112, gold, 1, null);
+    text(g, (i + 1) + '/' + L.length, 113, 104, '#8a86a0', 1, null);
+    S.hit.push({ x: 109, y: 108, w: 12, h: 14, fn: () => { S.sel = items.findIndex(q => q.id === 'livery'); change('livery', -1); } });
+    S.hit.push({ x: 121 + textW(nm), y: 108, w: 14, h: 14, fn: () => { S.sel = items.findIndex(q => q.id === 'livery'); change('livery', 1); } });
+    text(g, t('d_livery1'), 113, 124, '#8a86a0', 1, null);
     g.save();
     g.beginPath();
     g.rect(109, 102, 206, 38);

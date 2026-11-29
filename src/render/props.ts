@@ -14,7 +14,7 @@ function toneOf(lam: number, x: number, y: number, tones: string[], cuts: number
   return tones[tones.length - 1];
 }
 /** sombra em xadrez no chão (elipse achatada na base) */
-function groundShadow(g: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number) {
+export function groundShadow(g: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number) {
   for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
     const u = (x - cx) / rx, v = (y - cy) / ry;
     if (u * u + v * v < 1 && (x + y) % 2 === 0) px(g, P.black, x, y);
@@ -192,5 +192,36 @@ export function postImg() {
     R(g, mixHex(P.rumR, P.black, 0.3), 4, 3, 2, 4);
     R(g, P.white, 0, 0, 6, 1);
     R(g, P.rockD, 0, 18, 6, 2);
+  });
+}
+/**
+ * Copa do túnel de árvores (textura 192×48 desenhada linha a linha por baixo da pista): manchas de folhas em 4 tons,
+ * com buracos transparentes onde aparece o céu. Ruído suave de duas escalas, repetindo nas bordas.
+ */
+export function canopyImg() {
+  const W = 192, H = 48, r = rng(91);
+  const g1: number[] = [], g2: number[] = [];
+  const G1W = 24, G1H = 12, G2W = 48, G2H = 24;
+  for (let i = 0; i < G1W * G1H; i++) g1.push(r());
+  for (let i = 0; i < G2W * G2H; i++) g2.push(r());
+  const smooth = (gr: number[], gw: number, gh: number, u: number, v: number) => {
+    const x = u * gw, y = v * gh, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    const at = (i: number, j: number) => gr[((j % gh + gh) % gh) * gw + ((i % gw + gw) % gw)];
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    return (at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx) * (1 - sy) + (at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx) * sy;
+  };
+  const tones = [P.leaf2, P.leaf1, P.leaf0, mixHex(P.leaf0, P.black, 0.35)];
+  return mk(W, H, g => {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const n = smooth(g1, G1W, G1H, x / W, y / H) * 0.65 + smooth(g2, G2W, G2H, x / W, y / H) * 0.35;
+      if (n < 0.34 || n < 0.37 && (x + y) % 2) continue; // céu entre as folhas
+      // por baixo, a copa é escura; as bordas dos buracos pegam luz
+      const lam = n < 0.42 ? 0.9 : n < 0.52 ? 0.6 : n < 0.64 ? 0.35 : 0.1;
+      let c = lam > 0.8 ? tones[0] : lam > 0.5 ? tones[1] : lam > 0.3 ? tones[2] : tones[3];
+      const h = (x * 73 + y * 151) % 13;
+      if (h === 0) c = tones[Math.max(0, tones.indexOf(c) - 1)];
+      else if (h === 6) c = tones[Math.min(3, tones.indexOf(c) + 1)];
+      px(g, c, x, y);
+    }
   });
 }

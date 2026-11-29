@@ -22,10 +22,10 @@ export type GroundType = 'grass' | 'gravel' | 'water' | 'sea';
 /** Cor do chão fora da pista (sem valor = grama). */
 export type Biome = 'sand' | 'dirt';
 /** plain = muro de concreto sem faixas de patrocínio (modo infinito). */
-export type WallStyle = 'rail' | 'wall' | 'rock' | 'plain' | 'canyon';
+export type WallStyle = 'rail' | 'wall' | 'rock' | 'plain' | 'canyon' | 'falls' | 'runoff';
 export type ZoneType =
   | 'width' | 'tunnel' | 'gravel' | 'water' | 'bridge' | 'highbridge'
-  | 'overpass' | 'wall' | 'rock' | 'plain' | 'canyon';
+  | 'overpass' | 'wall' | 'rock' | 'plain' | 'canyon' | 'falls' | 'canopy';
 
 export interface Vec3 { x: number; y: number; z: number }
 /** Ponta de um segmento: posição no mundo, na câmera e na tela (preenchidas a cada quadro). */
@@ -90,6 +90,10 @@ export interface Segment {
   litSide?: number;
   tunnel?: boolean;
   tunnelStart?: boolean;
+  /** galeria (túnel aberto de um lado): lado aberto, -1 esquerda, 1 direita */
+  gallery?: number;
+  /** túnel de árvores: copas fechando por cima da pista */
+  canopy?: boolean;
   facade?: string;
   shadow?: boolean;
   ground?: Partial<Record<SideKey, GroundType>>;

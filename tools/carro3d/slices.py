@@ -244,8 +244,22 @@ def edge_dark(tok):
     return out
 
 
-def pipeline():
-    S_ = sample()
+def with_livery(S_, lid):
+    """Mesma amostragem, com a pintura aplicada só onde já é carroceria (sem refazer a forma)."""
+    xs, ys, zs, F, MT = S_
+    if not lid:
+        return S_
+    X, Y = np.meshgrid(xs, ys)
+    MT2 = MT.copy()
+    fn = M.LIVERIES[lid][1]
+    for i, z in enumerate(zs):
+        Z = np.full(X.shape, z)
+        sel = (MT[i] == M.BODY) & fn(np.abs(X), Y, Z)
+        MT2[i][sel] = M.LIV
+    return xs, ys, zs, F, MT2
+
+
+def pipeline(S_):
     sl, wt = build(S_)
     slices = [down(t) for t in sl]
     slices = [lines(t, rear=(i == 0)) for i, t in enumerate(slices)]
@@ -256,11 +270,14 @@ def pipeline():
 
 if __name__ == '__main__':
     M.LIVERY = None
-    slices, wheel = pipeline()
+    S0 = sample()
+    slices, wheel = pipeline(S0)
     masks = {}
+    only = os.environ.get('FD_LIV')
     for lid in M.LIVERIES:
-        M.LIVERY = lid
-        ls, _ = pipeline()
+        if only and lid not in only.split(','):
+            continue
+        ls, _ = pipeline(with_livery(S0, lid))
         masks[lid] = [[''.join('x' if ch in 'sabco' else '.' for ch in row) for row in s] for s in ls]
     M.LIVERY = None
     # eixos -> fatia das rodas
