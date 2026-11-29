@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 119** (30/11/2026)
+Última versão: **Protótipo 120** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -174,6 +174,15 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Controles:** setas ou direcional, Enter / Espaço / A escolhe, Esc / B volta à tela de título, clique ou toque nos cartões. O fundo é a pista com a câmera passeando devagar.
   - **Layout relativo à resolução** (256×224 a 426×240); nomes longos quebram em duas linhas nos cartões pequenos. Textos em i18n (`mm_*`), sem acentos (a fonte do jogo não tem).
   - Os submenus (corrida única, treino) e os resultados continuam em HTML por enquanto. O teste de fumaça usa `__game.menuGo(id)` e `__game.setLang(l)`.
+- **P120, menu reorganizado (pedidos do Victor):**
+  - **Abas JOGAR, OPÇÕES e RECORDES.**
+  - **JOGAR:** o cartão grande ficou reservado à **CAMPANHA** (trancada, com cadeado e EM BREVE; escolher faz um som e o cartão treme); menores: **CORRIDA ÚNICA**, **MULTIPLAYER** (trancado), **INFINITO** e **TIME ATTACK** (o treino livre atual, com outro nome no menu). Sem subtítulo nem carro andando; ícones em pixel art (troféu, bandeira tremulando, dois controles, ∞, cronômetro).
+  - **OPÇÕES** (lista com rolagem, seções em fonte pequena): perfil (nome, sobrenome, idioma), unidades (velocidade, distância, peso), som (música, efeitos e motor, torcida, com barra), gráficos para aparelhos mais fracos (resolução, textura do chão, balizas, névoa) e AJUSTES AVANÇADOS (abre o painel F2). Cada linha usa o controle equivalente dos Ajustes, então salva e aplica do mesmo jeito.
+  - **RECORDES:** melhor volta do Time Attack e da corrida única por circuito (novo `race/records.ts`, guardado no navegador em `finaldrive.records`; a demonstração não conta) e a maior distância do Infinito.
+  - **Pista de testes** saiu do menu: Ajustes (F2) → Geral → ABRIR, ou tecla T no menu.
+  - **Fundo** em cor sólida com listras diagonais sutis (a pista não é mais desenhada atrás do menu, o que também poupa processamento).
+  - **Fonte pequena 3×5** (`render/fontSmall.ts`) na faixa de dica, na legenda de botões, na versão e nos títulos das seções; japonês cai na fonte normal.
+  - Multiplayer: avaliado e adiado (decisão do Victor); a opção fica no menu, trancada.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

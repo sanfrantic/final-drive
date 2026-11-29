@@ -12,6 +12,7 @@ import { draftAt, draftEase, findSeg, nitro, nitroRecharge, resetRace } from "..
 import { CAR_CW, RIVALS, diffOf, elasOf, fuelDurNow, gripOf, pc, rc, tireDurNow } from "./rules";
 import { applyTOD } from "../render/palette";
 import { RIVAL_N } from "../render/sprites";
+import { recordLap } from "./records";
 import { ghostDiscard, ghostLapDone, ghostStart, ghostTick, practiceBest } from "./ghost";
 import { buildCircuit } from "../track/plan";
 import { FULL_MAX, cleanName, shortName } from "../ui/profile";
@@ -296,6 +297,8 @@ export function gpTick(dt: number) {
       ST.gp.last = lt;
       isBest = !ST.gp.best || lt < ST.gp.best;
       if (isBest) ST.gp.best = lt;
+      // recordes guardados (aba RECORDES do menu); a demonstração não conta
+      if (!ST.demo) recordLap(ST.gp.practice ? 'lap' : 'gpLap', rc.track, lt);
     }
     if (ST.gp.practice) {
       if (partial) {

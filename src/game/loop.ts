@@ -104,7 +104,7 @@ export function frame(now: number) {
     if (n === 8) ST.acc = 0;
   }
   if (ST.state === 'setup') setupFrame(dt);
-  else render();
+  else if (ST.state !== 'menu' || ST.settingsOpen) render(); // o menu principal tem fundo próprio
   attractDraw();
   menuDraw();
   drawTrans();

@@ -212,6 +212,7 @@ export function init() {
     toMenu();
   };
   el.btnTest.onclick = startTest;
+  $('btnTestDbg').onclick = () => { closeSettings(); startTest(); };
   el.btnMenu.onclick = () => {
     show(el.pause, false);
     if (ST.mode === 'endless' || ST.mode === 'gp') {
