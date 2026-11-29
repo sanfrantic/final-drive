@@ -28,8 +28,9 @@ export function lightAt(z: number, x: number): CarLight {
   let dark = 0, light = 0, tunnel = false;
   if (s.tunnel && !s.gallery) {
     tunnel = true;
-    dark = 0.4 * (1 - 0.7 * night); // o túnel é iluminado: à noite a paleta já escureceu o carro
-    if (s.index % 8 === 0 || s.index % 8 === 1) light = 0.12; // luminárias do teto
+    // ambiente fechado: sombra e luz mais fortes que nos trechos abertos (pedido do Victor, P114.1)
+    dark = 0.55 * (1 - 0.6 * night); // o túnel é iluminado: à noite a paleta já escureceu o carro
+    if (s.index % 8 === 0 || s.index % 8 === 1) light = 0.2; // luminárias do teto
   } else if (s.gallery) {
     // colunas: sombra cheia no segmento da coluna; entre elas, sol entrando pelo lado aberto
     const openSide = x * s.gallery > -0.3;

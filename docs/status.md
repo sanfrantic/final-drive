@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 114** (30/11/2026)
+Última versão: **Protótipo 114.1** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -140,6 +140,7 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Túnel de árvores:** manchas de sol fixas por segmento passando pelo carro.
   - **Noite:** passar sob um poste aceso clareia o carro de leve.
   - A sombra em xadrez no chão fica de fora do efeito; luzes de freio e fogo do nitro também (são luz própria).
+  - **P114.1 (Victor: túnel mais forte, por ser fechado):** sombra no túnel de 40% para 55% (à noite, 22%) e luz das luminárias de 12% para 20%.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.
