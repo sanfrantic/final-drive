@@ -5,7 +5,9 @@
 /** Tela/fase atual do jogo. */
 export type GameStateName =
   | 'menu' | 'gpmenu' | 'prmenu' | 'intro' | 'countdown' | 'race' | 'pit'
-  | 'paused' | 'finished' | 'fuelout' | 'results' | 'setup';
+  | 'paused' | 'finished' | 'fuelout' | 'results' | 'setup'
+  /** abertura: logos e tela de título (ui/attract.ts) */
+  | 'title';
 /** race = campanha antiga (A→B); gp = corrida única e treino livre; test = pista de testes. */
 export type GameMode = 'race' | 'gp' | 'test' | 'endless';
 /** Horário: fixo (dia, entardecer, noite) ou mudando ao longo da corrida (cycle = dia → entardecer → noite). */

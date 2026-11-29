@@ -6,7 +6,7 @@ await server.listen();
 const browser = await chromium.launch(); const page = await browser.newPage();
 page.on('pageerror', e => console.log('ERR', e.message));
 await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
-await page.goto(`http://localhost:${port}/`); await page.waitForTimeout(2500);
+await page.goto(`http://localhost:${port}/?abertura=0`); await page.waitForTimeout(2500);
 console.log(await page.evaluate(async () => {
   const { ST } = await import('/src/core/state.ts');
   const S = await import('/src/render/sprites.ts'); const pal = await import('/src/render/palette.ts'); const I = await import('/src/render/indexed.ts');

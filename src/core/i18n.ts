@@ -53,6 +53,8 @@ const D: Record<string, Tr> = {
   sc_canion: ['CANION', 'CANYON', 'キャニオン'],
   sc_deserto: ['DESERTO', 'DESERT', '砂漠'],
   archStart: ['LARGADA', 'START', 'スタート'],
+  attPress: ['APERTE START', 'PRESS START', 'PRESS START'],
+  attDemo: ['DEMONSTRACAO', 'DEMO', 'DEMO'],
   archFinish: ['CHEGADA', 'FINISH', 'ゴール'],
   player: ['JOGADOR', 'PLAYER', 'プレイヤー'],
   // ---------- box ----------

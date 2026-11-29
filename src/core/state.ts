@@ -267,6 +267,8 @@ export interface GameState {
   segs: Segment[];
   /** ui/screens */
   settingsOpen: boolean;
+  /** demonstração da abertura em andamento (piloto automático no carro do jogador) */
+  demo: boolean;
   /** audio/audio */
   sfxBus: GainNode | null;
   /** game/world */
@@ -461,6 +463,7 @@ export const ST = {
   sections: undefined, // track/build
   segs: undefined, // track/build
   settingsOpen: undefined, // ui/screens
+  demo: undefined, // ui/attract
   sfxBus: undefined, // audio/audio
   shake: undefined, // game/world
   slip: undefined, // game/world

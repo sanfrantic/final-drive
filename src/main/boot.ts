@@ -15,6 +15,7 @@ import { buildRace } from "../track/build";
 import { buildCircuit } from "../track/plan";
 import { $ } from "../ui/dom";
 import { el, fit, setMode, setRes, show } from "../ui/screens";
+import { ATT, startBoot } from "../ui/attract";
 
 export function menuBackdrop() {
   if (ST.SHOW_CAMPAIGN) {
@@ -53,6 +54,7 @@ export function init() {
   }
   el.mTarget.textContent = fmt(ST.target);
   menuBackdrop();
+  startBoot();
   if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
     show(el.touch, true);
     ST.touchUsed = true;
@@ -64,6 +66,9 @@ export function init() {
   window.__game = {
     get gp() {
       return ST.gp;
+    },
+    get attract() {
+      return ATT.phase;
     },
     rc,
     startGp,

@@ -7,7 +7,7 @@ let html = readFileSync(root + 'dist/index.html', 'utf8');
 const m = /<script type="module" crossorigin src="\.\/(assets\/[^"]+\.js)"><\/script>/.exec(html);
 if (!m) throw new Error('script do build não encontrado em dist/index.html');
 let js = readFileSync(root + 'dist/' + m[1], 'utf8');
-const ASSETS = [['music.mp3', 'audio/mpeg'], ['crowd.wav', 'audio/wav'], ['sprites/objetos.png', 'image/png']];
+const ASSETS = [['music.mp3', 'audio/mpeg'], ['crowd.wav', 'audio/wav'], ['sprites/objetos.png', 'image/png'], ['sprites/logo_estudio.png', 'image/png'], ['sprites/logo_jogo.png', 'image/png']];
 for (const [file, mime] of ASSETS) {
   const p = root + 'public/' + file;
   if (!existsSync(p)) { console.log('(sem ' + file + ': fica de fora)'); continue; }

@@ -3,7 +3,7 @@
 import { $ } from "./dom";
 
 const TABS: [string, string, string[]][] = [
-  ['geral', 'Geral', ['sLang', 'sUSpeed', 'sUDist', 'sUWeight', 'sTod', 'sAuto']],
+  ['geral', 'Geral', ['sLang', 'sUSpeed', 'sUDist', 'sUWeight', 'sTod', 'sAuto', 'sSkipIntro']],
   ['graficos', 'Gráficos', ['sRes', 'sColor', 'sScale', 'sHorizon', 'fFov', 'fRumble', 'sFog', 'fPosts', 'sDebug']],
   ['som', 'Som', ['sSound', 'sMusic', 'vMaster', 'vMusic', 'vCrowd', 'vSfx']],
   ['carro', 'Carro', ['sCarModel', 'sLivery', 'fxStack', 'yaw', 'susp', 'fVibe', 'fxTire', 'slipTh', 'sparkF']],

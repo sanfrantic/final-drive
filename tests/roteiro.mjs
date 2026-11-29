@@ -23,7 +23,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.addInitScript(() => { let s = 12345; Math.random = () => { s = (s * 1103515245 + 12345) >>> 0; return s / 4294967296; }; window.requestAnimationFrame = () => 0; });
-await page.goto(`http://localhost:${port}/`); await page.waitForTimeout(2500);
+await page.goto(`http://localhost:${port}/?abertura=0`); await page.waitForTimeout(2500);
 const res = await page.evaluate(async () => {
   const { ST } = await import('/src/core/state.ts');
   const { frame } = await import('/src/game/loop.ts');

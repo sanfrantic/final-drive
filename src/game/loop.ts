@@ -14,6 +14,7 @@ import { render } from "../render/render";
 import { IMG, T } from "../render/sprites";
 import { el, showResults } from "../ui/screens";
 import { setupFrame } from "../ui/setupScreen";
+import { attractDraw, attractTick } from "../ui/attract";
 
 export function tick(dt: number) {
   updateTrans(dt);
@@ -69,6 +70,7 @@ export function tick(dt: number) {
       showResults();
     }
   }
+  attractTick(dt);
   update(dt);
   if (ST.mode === 'gp') gpTick(dt);
   if (ST.mode === 'endless') endlessTick(dt);
@@ -101,6 +103,7 @@ export function frame(now: number) {
   }
   if (ST.state === 'setup') setupFrame(dt);
   else render();
+  attractDraw();
   drawTrans();
   quantize();
   engineUpdate();

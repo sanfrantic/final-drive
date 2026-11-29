@@ -190,7 +190,7 @@ export function introCard() {
   if (ST.introT > INTRO_MOVE && Math.floor(ST.tGlobal * 3) % 2) text(ST.ctx, t('ready'), Math.round(ST.W / 2 - textW(t('ready'), 2) / 2), Math.round(ST.H * 0.42), P.gold, 2);
 }
 export function hudInner() {
-  if (ST.state === 'menu' || ST.state === 'gpmenu' || ST.state === 'prmenu') return; // menu: só a pista ao fundo
+  if (ST.state === 'menu' || ST.state === 'gpmenu' || ST.state === 'prmenu' || ST.state === 'title') return; // menu: só a pista ao fundo
   if (ST.state === 'intro') {
     introCard();
     return;

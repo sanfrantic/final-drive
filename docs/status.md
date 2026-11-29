@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 110** (29/11/2026)
+Última versão: **Protótipo 111** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -116,6 +116,14 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Pista de testes:** 20 seções (18 árvores, 19 cascata, 20 box).
   - **A "cunha escura" das capturas automáticas** era a transição de persianas do box: as capturas punham o carro direto na faixa do box. Não é um defeito do jogo. Aproveitei para corrigir o beiral das garagens perto da câmera, que podia descer além do lugar.
   - **Paleta indexada:** os sprites passaram de ~0,5 para ~1 milhão de pixels (objetos em resolução dobrada); a troca de horário ficou em ~9 ms, ainda idêntica pixel a pixel ao desenho direto.
+- **P111, abertura no estilo da época (pedido do Victor; sem tela de recordes):** `src/ui/attract.ts`.
+  - **Sequência:** logo do estúdio (entra e sai em degraus de xadrez, ~3,4 s) → tela de título com o logo do jogo e "APERTE START" piscando (fundo: a câmera passeia pelo Victory Bay, sem carro) → depois de 25 s sem comando, **demonstração** → volta ao título → laço até o comando.
+  - **Comando:** qualquer tecla, clique, toque ou botão do controle. No logo, pula para o título; no título ou na demonstração, vai ao menu principal (com a transição de persianas). F2 e os Ajustes continuam funcionando.
+  - **Demonstração:** corrida única sorteada (Victory Bay 60% / Oito, 5 a 8 oponentes, dia/entardecer/noite, sem combustível e pneus), 45 s de corrida depois da introdução. O carro do jogador é guiado por um piloto automático com o traçado e os limites de curva dos oponentes, desvio de quem está à frente e nitro nas retas (medido: nada de fora da pista nem de raspadas, chega entre 3º e 5º). Textos "DEMONSTRACAO" e "APERTE START" piscando. As escolhas da corrida única e o horário dos Ajustes são restaurados ao sair.
+  - **Som:** o navegador só libera o áudio depois do primeiro comando; a abertura e as demonstrações antes disso ficam mudas.
+  - **Logos:** `public/sprites/logo_estudio.png` e `public/sprites/logo_jogo.png` (instruções em `art/logos/LEIA.md`); sem eles, aparecem logos provisórios. O `build:file` embute os dois.
+  - **Desenvolvimento:** `?abertura=0` no endereço ou Ajustes → Geral → "Pular a abertura" vão direto ao menu. Os testes `roteiro` e `paleta` usam `?abertura=0`; o teste de fumaça passa pela abertura.
+  - A versão do `package.json` aparece no canto do título (`__VERSION__`, definido no `vite.config.ts`).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

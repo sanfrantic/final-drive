@@ -15,7 +15,12 @@ const st = () => page.evaluate(() => window.__game.st);
 const check = (cond, msg) => { if (!cond) { console.error('FALHOU:', msg); process.exitCode = 1; } else console.log('ok -', msg); };
 
 await page.goto(url); await wait(600);
-check(await st() === 'menu', 'menu principal abre');
+// abertura: logo → título (APERTE START) → menu principal
+check(await st() === 'title', 'abertura começa nos logos');
+await page.keyboard.press('Enter'); await wait(200);
+check(await page.evaluate(() => window.__game.attract) === 'title', 'tecla pula o logo');
+await page.keyboard.press('Enter'); await wait(900);
+check(await st() === 'menu', 'APERTE START leva ao menu principal');
 // idiomas: inglês e japonês no menu e de volta ao português
 await page.click('.langBtn[data-lang="en"]'); await wait(100);
 check(await page.textContent('#btnGp') === 'SINGLE RACE', 'idioma inglês aplica nos menus');
