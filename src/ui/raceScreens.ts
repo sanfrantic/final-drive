@@ -16,6 +16,7 @@ import { sfx, audioInit, stopMusic } from "../audio/audio";
 import { RIVALS, pc, rc } from "../race/rules";
 import { racersSorted, startGp } from "../race/ai";
 import { records } from "../race/records";
+import { fmtGap, qualiRows, raceFromQuali, restartQuali, skipQuali, startSingleRace } from "../race/quali";
 import { buildPlan } from "../track/plan";
 import { startEndless, fmtKm } from "../modes/endless";
 import { FULL_MAX, playerName, saveProfile } from "./profile";
@@ -51,6 +52,7 @@ const gpRows: Row[] = [
   named('rs_tod', cyc(['day', 'dusk', 'night', 'day2dusk', 'dusk2night', 'night2day'] as TimeOfDay[], () => rc.tod, v => { rc.tod = v; }, v => t('rs_' + v))),
   named('rs_fuel', cyc(MULS, () => (rc.fuelOn ? rc.fuelMul : 0), v => { rc.fuelOn = v > 0; rc.fuelMul = v || 1; }, v => t(MUL_K[v]))),
   named('rs_tire', cyc(MULS, () => (rc.tireOn ? rc.tireMul : 0), v => { rc.tireOn = v > 0; rc.tireMul = v || 1; }, v => t(MUL_K[v]))),
+  { ...named('rs_quali', cyc([true, false], () => rc.quali, v => { rc.quali = v; }, v => t(v ? 'rs_qualiFly' : 'rs_qualiSkip'))), desc: () => t('rs_dQuali') },
   { label: () => t('rs_rivals'), act: () => { RS.names = true; RS.nSel = 0; RS.nScroll = 0; RS.t = 0; sfx('go'); } },
   { label: () => t('rs_go'), act: () => go(), main: true }
 ];
@@ -88,7 +90,7 @@ export const openPrMenu = () => openRaceMenu('pr');
 export function go() {
   audioInit();
   sfx('go');
-  if (RS.kind === 'gp') openSetup({ title: t('singleRace') + ' - ' + trackName(), go: t('st_go'), onGo: () => startGp(), onBack: openGpMenu, flyby: true });
+  if (RS.kind === 'gp') openSetup({ title: t('singleRace') + ' - ' + trackName(), go: t('st_go'), onGo: () => startSingleRace(), onBack: openGpMenu, flyby: true });
   else openSetup({ title: t('mm_timeAttack') + ' - ' + trackName(), go: t('st_start'), onGo: () => startGp(true), onBack: openPrMenu, flyby: true });
 }
 function trackStep(d: number) {
@@ -185,7 +187,8 @@ function raceMenuDraw(g: G) {
     trackCard(g);
     LISTHIT = drawList(g, rows(), RS.sel, RS.scroll, L.lx, L.top, L.lw, L.bot - L.top, RS.t);
   }
-  const tip = textEditing() ? t('mm_editHint') : RS.names ? t('rs_dRivals') : RS.sel === -1 ? t('rs_dTrack') : RS.kind === 'gp' ? t('rs_dGp') : t('rs_dPr');
+  const cr = RS.sel >= 0 ? rows()[RS.sel] : null;
+  const tip = textEditing() ? t('mm_editHint') : RS.names ? t('rs_dRivals') : RS.sel === -1 ? t('rs_dTrack') : cr && cr.desc ? cr.desc() : RS.kind === 'gp' ? t('rs_dGp') : t('rs_dPr');
   ticker(g, tip, RS.t);
   prompts(g, [['A', t('mm_select')], ['B', t('mm_back')]]);
 }
@@ -237,21 +240,24 @@ function raceMenuClick(px: number, py: number) {
 }
 
 // ======================= JANELAS SOBRE O JOGO =======================
-type DlgKind = '' | 'pause' | 'gp' | 'en' | 'fuel';
+type DlgKind = '' | 'pause' | 'gp' | 'quali' | 'en' | 'fuel';
 /** janela aberta: pausa, resultado da corrida única, do Infinito ou sem combustível */
 export const DLG = { kind: '' as DlgKind, t: 0, sel: 0, scroll: 0, sub: false, subSel: 0, title: '', en: { dist: 0, cp: 0, best: 0, rec: false } };
 let BTNS: Rect[] = [], DLGHIT: { i: number; r: Rect }[] = [], SUBHEAD: Rect = [0, 0, 0, 0];
-const pauseRows: Row[] = [
+const PAUSE_BASE: Row[] = [
   { label: () => t('rs_resume'), value: () => '', act: () => closePause() },
   { label: () => t('rs_restart'), value: () => '', act: () => restart() },
-  { label: () => t('mm_sound'), act: () => { DLG.sub = true; DLG.subSel = 0; DLG.t = 0; sfx('go'); } },
-  { label: () => t('rs_menu'), value: () => '', act: () => { DLG.kind = ''; toMenu(); } }
+  { label: () => t('mm_sound'), act: () => { DLG.sub = true; DLG.subSel = 0; DLG.t = 0; sfx('go'); } }
 ];
+const PAUSE_SKIP: Row = { label: () => t('rs_skipQuali'), value: () => '', act: () => { DLG.kind = ''; skipQuali(); } };
+const PAUSE_MENU: Row = { label: () => t('rs_menu'), value: () => '', act: () => { DLG.kind = ''; toMenu(); } };
+let pauseRows: Row[] = [];
 let soundRows: Row[] = [];
 /** recomeça a corrida/modo em andamento */
 function restart() {
   DLG.kind = '';
   if (ST.mode === 'test') startTest();
+  else if (ST.mode === 'gp' && ST.gp && ST.gp.quali) restartQuali();
   else if (ST.mode === 'gp') startGp(!!(ST.gp && ST.gp.practice));
   else if (ST.mode === 'endless') startEndless();
   else start();
@@ -261,6 +267,8 @@ export function openPause() {
   ST.state = 'paused';
   Object.assign(DLG, { kind: 'pause', t: 0, sel: 0, sub: false });
   soundRows = blockRows('sound');
+  // na qualificação dá para pular direto para a corrida (largando em último)
+  pauseRows = [...PAUSE_BASE, ...(ST.mode === 'gp' && ST.gp && ST.gp.quali ? [PAUSE_SKIP] : []), PAUSE_MENU];
 }
 export function closePause() {
   if (ST.state !== 'paused') return;
@@ -271,6 +279,10 @@ export function showGpResultsC() {
   ST.state = 'results';
   Object.assign(DLG, { kind: 'gp', t: 0, sel: 0, scroll: -1 });
 }
+export function showQualiResultsC() {
+  ST.state = 'results';
+  Object.assign(DLG, { kind: 'quali', t: 0, sel: 0, scroll: -1 });
+}
 export function showEndlessResultsC(dist: number, cp: number, best: number, rec: boolean) {
   Object.assign(DLG, { kind: 'en', t: 0, sel: 0, en: { dist, cp, best, rec } });
 }
@@ -279,8 +291,12 @@ export function showFuelOut() {
 }
 const dlgOn = () => DLG.kind !== '' && (DLG.kind === 'pause' ? ST.state === 'paused' : DLG.kind === 'fuel' ? ST.state === 'fuelout' : ST.state === 'results');
 function buttons(): { label: string; run: () => void }[] {
+  if (DLG.kind === 'quali') return [
+    { label: t('rs_startRace'), run: () => { DLG.kind = ''; raceFromQuali(); } },
+    { label: t('rs_menu'), run: () => { DLG.kind = ''; toMenu(); } }
+  ];
   if (DLG.kind === 'gp') return [
-    { label: t('rs_raceAgain'), run: () => { DLG.kind = ''; startGp(); } },
+    { label: t('rs_raceAgain'), run: () => { DLG.kind = ''; startSingleRace(); } },
     { label: t('rs_editRace'), run: () => { DLG.kind = ''; stopMusic(0.6); openGpMenu(); } },
     { label: t('rs_menu'), run: () => { DLG.kind = ''; toMenu(); } }
   ];
@@ -340,22 +356,29 @@ function gpTable(): ResRow[] {
   });
 }
 let RESROWS: ResRow[] = [], RES_V = 0;
+/** grid da qualificação: posição, nome, tempo e diferença para a pole */
+function qualiTable(): ResRow[] {
+  const q = qualiRows(), p = q[0] ? q[0].time : 0;
+  return q.map((r, k) => ({ pos: k + 1, name: r.name, tm: r.time < 900 ? fmt(r.time) : '--', best: r.time < 900 ? fmtGap(r.time - p) : '', stops: '', me: r.me }));
+}
 function gpResDraw(g: G) {
-  const M = margin(), x = M, y = 6, w = ST.W - 2 * M, h = ST.H - 12;
-  if (DLG.t === 0 || !RESROWS.length) RESROWS = gpTable();
-  const me = RESROWS.find(r => r.me)!, title = me.pos === 1 ? t('rs_victory') : me.pos <= 3 ? t('rs_podium') + ' ' + t('place', me.pos) : t('place', me.pos);
+  const M = margin(), x = M, y = 6, w = ST.W - 2 * M, h = ST.H - 12, Q = DLG.kind === 'quali';
+  if (DLG.t === 0 || !RESROWS.length) RESROWS = Q ? qualiTable() : gpTable();
+  const me = RESROWS.find(r => r.me)!,
+    title = Q ? (me.pos === 1 ? t('rs_polePos') : t('rs_gridPos', me.pos)) : me.pos === 1 ? t('rs_victory') : me.pos <= 3 ? t('rs_podium') + ' ' + t('place', me.pos) : t('place', me.pos);
   panel(g, x, y, w, h, P.dark, 8, P.purD);
   const s = textW(title, 2) <= w - 20 ? 2 : 1;
   text(g, title, x + Math.round((w - textW(title, s)) / 2), y + 6, me.pos <= 3 ? P.gold : P.white, s, P.black);
-  const sub = trackName() + ' - ' + rc.laps + ' ' + t('rs_laps');
+  const sub = trackName() + ' - ' + (Q ? t('rs_quali') : rc.laps + ' ' + t('rs_laps'));
   smallText(g, sub, x + Math.round((w - smallW(sub)) / 2), y + 8 + 8 * s + 3, P.rock, null);
   // colunas
   const ty = y + 8 + 8 * s + 14, cx = [x + 10, x + 28, x + Math.round(w * 0.66), x + Math.round(w * 0.86), x + w - 10];
   smallText(g, '#', cx[0], ty, P.goldD, null);
   smallText(g, t('rs_hDriver'), cx[1], ty, P.goldD, null);
   smallText(g, t('rs_hTime'), cx[2] - smallW(t('rs_hTime')), ty, P.goldD, null);
-  smallText(g, t('rs_hBest'), cx[3] - smallW(t('rs_hBest')), ty, P.goldD, null);
-  smallText(g, t('rs_hStops'), cx[4] - smallW(t('rs_hStops')), ty, P.goldD, null);
+  const h3 = Q ? t('rs_hGap') : t('rs_hBest');
+  smallText(g, h3, cx[3] - smallW(h3), ty, P.goldD, null);
+  if (!Q) smallText(g, t('rs_hStops'), cx[4] - smallW(t('rs_hStops')), ty, P.goldD, null);
   const by = y + h - 19, rowsTop = ty + 8, RH = 9;
   RES_V = Math.max(3, Math.floor((by - 4 - rowsTop) / RH));
   if (DLG.scroll < 0) DLG.scroll = clamp(me.pos - 1 - Math.floor(RES_V / 2), 0, Math.max(0, RESROWS.length - RES_V));
@@ -398,7 +421,7 @@ function fuelDraw(g: G) {
 function dlgDraw(g: G) {
   dimGame(g);
   if (DLG.kind === 'pause') pauseDraw(g);
-  else if (DLG.kind === 'gp') gpResDraw(g);
+  else if (DLG.kind === 'gp' || DLG.kind === 'quali') gpResDraw(g);
   else if (DLG.kind === 'en') enResDraw(g);
   else if (DLG.kind === 'fuel') fuelDraw(g);
 }
@@ -418,7 +441,7 @@ function dlgMove(k: string) {
   const n = buttons().length;
   if (k === 'ArrowLeft' && DLG.sel > 0) { DLG.sel--; sfx('beep'); }
   if (k === 'ArrowRight' && DLG.sel < n - 1) { DLG.sel++; sfx('beep'); }
-  if (DLG.kind === 'gp' && (k === 'ArrowUp' || k === 'ArrowDown')) DLG.scroll += k === 'ArrowUp' ? -1 : 1;
+  if ((DLG.kind === 'gp' || DLG.kind === 'quali') && (k === 'ArrowUp' || k === 'ArrowDown')) DLG.scroll += k === 'ArrowUp' ? -1 : 1;
 }
 function dlgActivate() {
   audioInit();
@@ -500,12 +523,13 @@ export function init() {
     if (inMenu()) {
       if (RS.names) raceMenuMove(d);
       else RS.scroll = clamp(RS.scroll + (d === 'ArrowDown' ? 1 : -1), 0, Math.max(0, rows().length - visRows(L.bot - L.top)));
-    } else if (DLG.kind === 'gp') DLG.scroll += d === 'ArrowDown' ? 1 : -1;
+    } else if (DLG.kind === 'gp' || DLG.kind === 'quali') DLG.scroll += d === 'ArrowDown' ? 1 : -1;
     e.preventDefault();
   }, { passive: false });
 }
 /** testes automáticos: escolhe o circuito e o número de oponentes e larga (sem passar pelos controles) */
-export function testSetGp(track: string, opp: number) {
+export function testSetGp(track: string, opp: number, quali = false) {
   rc.track = track;
   rc.opp = opp;
+  rc.quali = quali;
 }

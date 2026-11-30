@@ -22,7 +22,7 @@ import { applyTOD } from "../render/palette";
 import { T } from "../render/sprites";
 import { buildRace, recolor } from "../track/build";
 import { $, field } from "./dom";
-import { DLG, closePause, openPause, showGpResultsC } from "./raceScreens";
+import { DLG, closePause, openPause, showGpResultsC, showQualiResultsC } from "./raceScreens";
 
 // ================= Telas =================
 /** Elementos da página por id. Tipados como campo de formulário porque muitos são inputs/selects. */
@@ -83,7 +83,8 @@ export function togglePause() {
 }
 export function showResults() {
   if (ST.mode === 'gp') {
-    showGpResultsC();
+    if (ST.gp && ST.gp.quali) showQualiResultsC();
+    else showGpResultsC();
     return;
   }
   if (ST.mode === 'endless') {

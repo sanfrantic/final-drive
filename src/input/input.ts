@@ -140,7 +140,7 @@ export function init() {
       }
     }
     // treino livre: R recomeça do ponto de partida escolhido (o fantasma da melhor volta continua)
-    if (e.code === 'KeyR' && ST.mode === 'gp' && ST.gp && ST.gp.practice && (ST.state === 'race' || ST.state === 'paused')) startGp(true);
+    if (e.code === 'KeyR' && ST.mode === 'gp' && ST.gp && ST.gp.practice && !ST.gp.quali && (ST.state === 'race' || ST.state === 'paused')) startGp(true);
     if (e.code === 'KeyT' && ST.mode === 'test') {
       el.tpBody.classList.toggle('hidden');
       fit();

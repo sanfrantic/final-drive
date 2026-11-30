@@ -145,6 +145,8 @@ export type Row = {
   info?: boolean;
   /** valor logo depois do rótulo, alinhado à esquerda (listas de nomes) */
   inline?: boolean;
+  /** dica própria na faixa de baixo quando a linha está escolhida */
+  desc?: () => string;
 };
 export const ROW_H = 16, ROW_IN = 12;
 /** quantas linhas cabem na altura h */

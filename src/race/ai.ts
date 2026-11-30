@@ -19,6 +19,8 @@ import { FULL_MAX, cleanName, shortName } from "../ui/profile";
 import { $ } from "../ui/dom";
 import { el, fit, show } from "../ui/screens";
 
+/** Qualificação (race/quali.ts): tempo e parciais da pole (referência na tela) e o aviso de volta completada. */
+export const QH = { pole: null as { time: number; splits: number[]; name: string } | null, done: null as null | ((lap: number) => void) };
 /** Na corrida única todos os carros da lista são oponentes. */
 export const rivals = () => ST.cars as Rival[];
 // limite de velocidade em curva (fração da velocidade máxima) usando a mesma física do jogador
@@ -63,9 +65,34 @@ export function restoreTod() {
   if (todBefore !== null) applyTOD(todBefore);
   todBefore = null;
 }
-export function startGp(practice?: boolean) {
-  practice = practice === true;
-  if (practice) restoreTod();
+/** Dados fixos de cada oponente (sorteados uma vez): a qualificação usa os mesmos na corrida. */
+export interface RosterEntry { name: string; pace: number; cornerK: number; accK: number; bias: number; react: number; aggr: number }
+/** Sorteia os oponentes da corrida única (ritmo pela dificuldade; nomes da lista do perfil em ordem aleatória). */
+export function makeRoster(n: number): RosterEntry[] {
+  const d = diffOf(rc.diff), r = Math.random, paces: number[] = [];
+  for (let i = 0; i < n; i++) paces.push(Math.min(1, n > 1 ? d.hi - (d.hi - d.lo) * (i / (n - 1)) + (r() - 0.5) * 0.015 : (d.lo + d.hi) / 2));
+  paces.sort((a, b) => b - a);
+  const names = ST.profile.rivals.slice(0, n).map((v, i) => cleanName(v, FULL_MAX) || RIVALS[i]).sort(() => r() - 0.5);
+  return paces.map((pace, i) => ({
+    name: names[i], pace,
+    cornerK: d.ckLo + (d.ckHi - d.ckLo) * (d.hi > d.lo ? clamp((pace - d.lo) / (d.hi - d.lo), 0, 1) : 0.5), // os de ritmo maior também fazem curva melhor
+    accK: 0.85 + (pace - 0.85),
+    bias: (r() - 0.5) * 0.25,
+    react: 0.15 + r() * 0.45,
+    aggr: d.nitro * (0.8 + r() * 0.4)
+  }));
+}
+/** Grid definido de fora (qualificação): oponentes já na ordem de largada e a posição do jogador (0 = pole). */
+export interface GridSpec { roster: RosterEntry[]; playerSlot: number }
+/** Volta lançada: distância antes da linha em que o carro aparece andando (segmentos). */
+export const QUALI_RUNUP = 120;
+/**
+ * practice = treino (Time Attack); grid = largada definida pela qualificação; quali = a volta lançada de qualificação
+ * (sem oponentes, uma volta, ver race/quali.ts).
+ */
+export function startGp(practice?: boolean, grid?: GridSpec, quali = false) {
+  practice = practice === true || quali;
+  if (practice && !quali) restoreTod();
   else {
     if (todBefore === null) todBefore = ST.tod;
     applyTOD(rc.tod);
@@ -79,14 +106,10 @@ export function startGp(practice?: boolean) {
   show(el.testPanel, false);
   fit();
   const L = ST.trackLength,
-    n = practice ? 0 : rc.opp,
-    d = diffOf(rc.diff),
-    r = Math.random;
-  // grid: pares, o mais rápido na frente; o jogador larga em último
-  const paces = [];
-  for (let i = 0; i < n; i++) paces.push(Math.min(1, n > 1 ? d.hi - (d.hi - d.lo) * (i / (n - 1)) + (r() - 0.5) * 0.015 : (d.lo + d.hi) / 2));
-  paces.sort((a, b) => b - a);
-  const names = ST.profile.rivals.slice(0, n).map((v, i) => cleanName(v, FULL_MAX) || RIVALS[i]).sort(() => r() - 0.5);
+    // grid: pares; sem qualificação, o mais rápido na frente e o jogador em último
+    roster = practice ? [] : grid ? grid.roster : makeRoster(rc.opp),
+    n = roster.length,
+    pSlot = grid ? clamp(grid.playerSlot, 0, n) : n;
   const slot = (k: number) => ({
     dist: SEG * (3 + k * 4),
     x: k % 2 ? 0.42 : -0.42
@@ -94,7 +117,8 @@ export function startGp(practice?: boolean) {
   ST.cars = [];
   for (const s of ST.segs) s.cars.length = 0;
   for (let i = 0; i < n; i++) {
-    const s = slot(i),
+    const R0 = roster[i],
+      s = slot(i < pSlot ? i : i + 1),
       z = L - s.dist;
     const c: Rival = {
       z,
@@ -102,11 +126,11 @@ export function startGp(practice?: boolean) {
       speed: 0,
       ci: i % RIVAL_N,
       pct: 0,
-      name: names[i],
-      pace: paces[i],
-      cornerK: d.ckLo + (d.ckHi - d.ckLo) * (d.hi > d.lo ? clamp((paces[i] - d.lo) / (d.hi - d.lo), 0, 1) : 0.5), // os de ritmo maior também fazem curva melhor
-      accK: 0.85 + (paces[i] - 0.85),
-      bias: (r() - 0.5) * 0.25,
+      name: R0.name,
+      pace: R0.pace,
+      cornerK: R0.cornerK,
+      accK: R0.accK,
+      bias: R0.bias,
       prog: -s.dist,
       lapsDone: 0,
       lapStart: 0,
@@ -119,7 +143,7 @@ export function startGp(practice?: boolean) {
       fuelLap: 0,
       fuelAtLap: 1,
       pit: null,
-      react: 0.15 + r() * 0.45,
+      react: R0.react,
       dodgeX: 0,
       dodgeT: 0,
       ai: true,
@@ -130,7 +154,7 @@ export function startGp(practice?: boolean) {
         wait: 0,
         cool: 0
       },
-      aggr: d.nitro * (0.8 + r() * 0.4),
+      aggr: R0.aggr,
       secT: [],
       bumpT: 0,
       draft: 0
@@ -138,7 +162,7 @@ export function startGp(practice?: boolean) {
     findSeg(z).cars.push(c);
     ST.cars.push(c);
   }
-  const ps = slot(n);
+  const ps = slot(pSlot);
   ST.pos = ((L - ps.dist - ST.PLAYER_Z) % L + L) % L;
   ST.playerX = ps.x * (findSeg(ST.pos + ST.PLAYER_Z).p1.world.w || 1);
   ST.gp = {
@@ -161,9 +185,20 @@ export function startGp(practice?: boolean) {
     split: { ahead: null, behind: null, self: null },
     curSplits: [],
     bestSplits: null,
-    partial: false
+    partial: false,
+    quali
   };
-  if (practice) {
+  if (quali) {
+    // volta lançada: o carro aparece QUALI_RUNUP segmentos antes da linha, já andando; a volta conta ao cruzar a linha
+    const z0 = L - QUALI_RUNUP * SEG,
+      q = findSeg(z0);
+    ST.pos = ((z0 - ST.PLAYER_Z) % L + L) % L;
+    ST.playerX = 0;
+    ST.speed = Math.min(0.85, ST.vEnv[q.index] || 0.85) * ST.MAX_SPEED;
+    ST.gp.prog = L - QUALI_RUNUP * SEG; // como no treino por setor: cruzar a linha fecha a "volta 0" (parcial) e abre a cronometrada
+    ST.gp.lastPos = ST.pos;
+    ST.gp.partial = true;
+  } else if (practice) {
     ghostStart(rc.track);
     const pb = practiceBest(rc.track); // a melhor volta do treino continua depois de recomeçar
     if (pb) {
@@ -298,9 +333,12 @@ export function gpTick(dt: number) {
       isBest = !ST.gp.best || lt < ST.gp.best;
       if (isBest) ST.gp.best = lt;
       // recordes guardados (aba RECORDES do menu); a demonstração não conta
-      if (!ST.demo) recordLap(ST.gp.practice ? 'lap' : 'gpLap', rc.track, lt);
+      if (!ST.demo) recordLap(ST.gp.practice && !ST.gp.quali ? 'lap' : 'gpLap', rc.track, lt);
     }
-    if (ST.gp.practice) {
+    if (ST.gp.quali) {
+      if (partial) ST.flash = { txt: t('timed'), t: 1.2 };
+      else if (QH.done) QH.done(lt);
+    } else if (ST.gp.practice) {
       if (partial) {
         ghostDiscard();
         ST.flash = { txt: t('timed'), t: 1.2 }; // a partir daqui a volta conta
@@ -342,12 +380,60 @@ export function gpTick(dt: number) {
   }
   if (ST.gp.started) updateRacers(dt);
   // depois dos oponentes, que refazem as listas de carros dos segmentos
-  if (ST.gp.practice && (ST.state === 'race' || ST.state === 'pit')) ghostTick(ST.gp.time - ST.gp.lapStart, pc.ghost && !ST.gp.partial && ST.state === 'race');
+  if (ST.gp.practice && !ST.gp.quali && (ST.state === 'race' || ST.state === 'pit')) ghostTick(ST.gp.time - ST.gp.lapStart, pc.ghost && !ST.gp.partial && ST.state === 'race');
   const order = racersSorted();
   ST.gp.order = order;
   ST.gp.place = order.findIndex(o => !o.ai) + 1;
   if (ST.gp.place < ST.gp.prevPlace && ST.state === 'race' && ST.gp.time > 3) sfx('item');
   ST.gp.prevPlace = ST.gp.place;
+}
+/**
+ * Volta lançada de um oponente sozinho na pista (qualificação), com as mesmas regras de velocidade da corrida
+ * (limite de curva, ritmo, nitro nas retas, aceleração, frenagem e gravidade), sem tráfego, box nem elástico.
+ * Devolve o tempo da volta e os tempos acumulados em cada divisa (1..setores), como as parciais do jogador.
+ */
+export function simFlyingLap(e: RosterEntry, secB: number[]): { time: number; splits: number[] } {
+  const L = ST.trackLength, dt = 1 / 60, WK = weightK(), S = secB.length, MAX = ST.MAX_SPEED;
+  let z = L - QUALI_RUNUP * SEG, prog = -QUALI_RUNUP * SEG, gs = 0, t = 0, t0 = -1, nb = 1;
+  let speed = Math.min(0.85, ST.vEnv[findSeg(z).index] || 0.85) * MAX;
+  const nn = { tank: 1, active: false, empty: false, wait: 0, cool: 0 }, splits: number[] = [];
+  for (let step = 0; step < 60 * 600; step++) {
+    const seg = findSeg(z), i = seg.index;
+    const tCurve = ST.vEnv[i] * e.cornerK;
+    const canN = ST.vStr[i] * e.cornerK >= 1.05 && speed > MAX * 0.7 && !nn.empty && nn.tank > 0;
+    nn.active = canN && (nn.active || nn.tank >= 1 - 0.85 * Math.min(1, e.aggr) && Math.random() < dt * (1 + 6 * e.aggr));
+    if (nn.active) {
+      nn.tank -= dt / ST.phys.nDur;
+      nn.cool = ST.phys.nDelay;
+      if (nn.tank <= 0) { nn.tank = 0; nn.active = false; nn.empty = true; nn.wait = ST.phys.nWait; }
+    } else nitroRecharge(nn, dt);
+    const top = e.pace * (nn.active ? ST.BASE_SPEED * ST.phys.nTop / MAX : 1);
+    const tgt = Math.min(tCurve, top) * MAX;
+    if (speed < tgt) {
+      const cap = top * MAX;
+      speed = Math.min(tgt, speed + (ST.ACCEL_NEW * powerAt(speed / MAX) * WK.acc * e.accK + (nn.active ? MAX * ST.phys.nAcc * (1 - 0.5 * speed / cap) : 0)) * dt);
+    } else {
+      const onlyTop = tCurve * MAX >= speed && tgt > MAX * 0.5;
+      speed = Math.max(tgt, speed - (onlyTop ? MAX * ST.phys.nDecay * WK.decay : Math.abs(ST.BRAKE_NEW) * 0.8) * dt);
+    }
+    gs = easeSlope(gs, slopePct(seg), dt);
+    const eng = ST.ACCEL_NEW * powerAt(speed / MAX) * WK.acc * e.accK;
+    const g = climbG(gravAcc(gs), eng, speed / MAX);
+    if (g < 0) speed = Math.max(0, speed + g * dt);
+    else { const hi = top * MAX * (1 + WK.down); if (speed < hi) speed = Math.min(hi, speed + g * dt); }
+    const dz = speed * dt;
+    z = (z + dz) % L;
+    const before = prog;
+    prog += dz;
+    t += dt;
+    // cruzou a linha: a volta começa (tempo interpolado dentro do passo)
+    if (t0 < 0 && before < 0 && prog >= 0) t0 = t - dt * (prog / Math.max(1e-6, dz));
+    if (t0 >= 0) {
+      while (nb < S && prog >= secB[nb]) { splits[nb] = t - t0 - dt * ((prog - secB[nb]) / Math.max(1e-6, dz)); nb++; }
+      if (prog >= L) { const lap = t - t0 - dt * ((prog - L) / Math.max(1e-6, dz)); splits[S] = lap; return { time: lap, splits }; }
+    }
+  }
+  return { time: 999, splits: [] };
 }
 export function updateRacers(dt: number) {
   const gp = ST.gp!;

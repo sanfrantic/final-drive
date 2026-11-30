@@ -206,6 +206,8 @@ export interface RaceConfig {
   track: string;
   /** horário da corrida */
   tod: TimeOfDay;
+  /** volta lançada de qualificação antes da corrida (false = larga em último) */
+  quali: boolean;
 }
 /** Opções do treino livre. start: 0 = largada, 1 = setor 2, 2 = setor 3. */
 export interface PracticeConfig { start: number; ghost: boolean; fuelOn: boolean; tireOn: boolean; nitroLap: boolean }
@@ -239,6 +241,8 @@ export interface GpState {
   bestSplits: number[] | null;
   /** treino começado no meio da pista: a volta até a linha não vale (não conta tempo nem fantasma) */
   partial: boolean;
+  /** volta lançada de qualificação (corrida única): sem oponentes na pista, uma volta só (race/quali.ts) */
+  quali?: boolean;
 }
 /** Diferença de tempo medida numa divisa de setor: g em segundos, t = tempo restante na tela. */
 export interface SplitInfo { name: string; g: number; t: number }

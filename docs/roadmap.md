@@ -91,3 +91,13 @@ Tamanho do trabalho: P = pequeno, M = médio, G = grande.
 **Contra reescrever agora:** congelaria a criação de conteúdo (pistas, carros, interface) por meses, sem ganho visível no PC.
 
 **Recomendação (Claude):** seguir na base atual; medir numa máquina fraca quando der; protótipo em Electron perto da primeira versão jogável; reescrita só com consoles no plano ou se a medição na máquina fraca não passar. Decisão das plataformas continua com o Victor.
+
+## Tomada de tempo (decisão do Victor, 30/11)
+- **Feito no P128 para a corrida única** (volta lançada, tempos simulados dos oponentes, opção de pular = larga em último). Na campanha faltam: dinheiro pela pole, clima e acerto separado.
+- **Formato:** volta lançada única. O carro começa num ponto antes da linha de chegada, já em movimento, e faz uma volta cronometrada sozinho. Os tempos dos rivais vêm de uma simulação da volta de cada um (ritmo e habilidade de curva que eles já têm), com uma pequena variação; o resultado monta o grid.
+- **Pular a qualificação:** sempre disponível; quem pula larga em último (decisão do Victor).
+- **Dinheiro pela pole** (e talvez pelas primeiras posições), na economia da carreira.
+- **Clima:** a tomada de tempo tem previsão própria, junto com o sistema de chuva (etapa 3).
+- **Acerto separado:** um acerto para a tomada de tempo (pouco combustível, mapa forte) e outro, travado, para a corrida (estilo parc fermé).
+- **Base que já existe:** largada em movimento do Time Attack (ponto de partida por setor), setores, fantasma, grid por posições (`startGp` em `race/ai.ts`) e a tela de classificação no canvas (`ui/raceScreens.ts`).
+- **Avaliados e deixados de lado por enquanto:** sessão com tempo (pista vazia ou com rivais na pista), eliminatória Q1/Q2/Q3, bateria classificatória.

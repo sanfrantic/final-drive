@@ -6,7 +6,7 @@ import { ST } from "../core/state";
 import { stopMusic } from "../audio/audio";
 import { fmt } from "../core/util";
 import { menuBackdrop } from "../main/boot";
-import { restoreTod } from "../race/ai";
+import { QH, restoreTod } from "../race/ai";
 import { rc } from "../race/rules";
 import { text, textW } from "../render/font";
 import { P } from "../render/palette";
@@ -30,6 +30,21 @@ export function gpHud() {
   const gp = ST.gp!;
   const n = ST.cars.length + 1;
   drawMinimap();
+  if (gp.quali) {
+    // volta lançada: tempo correndo, a pole como referência e a diferença para ela em cada setor
+    const cur = gp.prog > 0 && !gp.partial ? (ST.state === 'finished' ? gp.last : gp.time - gp.lapStart) : 0, pl = QH.pole;
+    text(ST.ctx, t('rs_quali'), 6, 5, P.gold);
+    text(ST.ctx, fmt(cur), 6, 14, P.white, 2);
+    if (pl) text(ST.ctx, t('rs_pole') + ' ' + fmt(pl.time), 6, 33, P.white);
+    if (pl) text(ST.ctx, pl.name, 6, 42, P.rock);
+    const ss = gp.split.self;
+    if (ss) text(ST.ctx, ss.name + ' ' + (ss.g <= 0 ? '-' : '+') + Math.abs(ss.g).toFixed(2), 6, 51, ss.g <= 0 ? P.grn : P.rumR);
+    if (ST.goFlash > 0) {
+      const s = 3;
+      text(ST.ctx, t('go'), Math.round(ST.W / 2 - textW(t('go'), s) / 2), Math.round(ST.H * 0.32), P.gold, s);
+    }
+    return;
+  }
   if (gp.practice) {
     const cur = gp.prog > 0 ? gp.time - gp.lapStart : 0;
     text(ST.ctx, t('mm_timeAttack'), 6, 5, P.gold);

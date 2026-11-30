@@ -55,6 +55,18 @@ await page.keyboard.press('Enter'); await wait(3800);
 check(await st() === 'race', 'corrida única no Oito larga');
 check(await page.evaluate(() => window.__game.cars.length) === 5, 'cinco oponentes no grid');
 await page.keyboard.press('Escape'); await wait(100); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(200);
+// qualificação: volta lançada, grid e largada
+await page.evaluate(() => { window.__game.menuGo('gp'); window.__game.raceSet('nuuvem', 5, true); window.__game.raceGo(); }); await wait(100);
+await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await wait(2500);
+check(await page.evaluate(() => !!(window.__game.gp && window.__game.gp.quali)) && await st() === 'race', 'qualificação começa (volta lançada)');
+await wait(2600);
+await page.evaluate(() => { const g = window.__game, L = g.trackLength; g.keys.gas = true; g.gp.prog = 2 * L - 40 * 200; g.posv = ((L - 40 * 200 - g.PLAYER_Z_()) % L + L) % L; g.gp.lastPos = g.posv; });
+await wait(4500);
+check(await page.evaluate(() => window.__game.dlg) === 'quali', 'qualificação mostra o grid');
+await page.evaluate(() => { window.__game.keys.gas = false; });
+await page.keyboard.press('Enter'); await wait(300);
+check(await page.evaluate(() => window.__game.cars.length) === 5 && !(await page.evaluate(() => window.__game.gp.quali)), 'larga com o grid da qualificação');
+await page.keyboard.press('Escape'); await wait(100); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(200);
 // modo infinito
 await page.evaluate(() => window.__game.menuGo('endless')); await wait(200); await page.keyboard.press('Enter'); await wait(3800);
 check(await st() === 'race', 'modo infinito larga');

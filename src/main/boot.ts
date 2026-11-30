@@ -79,7 +79,7 @@ export function init() {
     /** menu principal no canvas: escolhe um item (testes) */
     menuGo: (id: string) => menuGo(id),
     /** testes: circuito e oponentes da corrida única, LARGAR/COMECAR e a janela aberta (pausa, resultados) */
-    raceSet: (track: string, opp: number) => testSetGp(track, opp),
+    raceSet: (track: string, opp: number, quali = false) => testSetGp(track, opp, quali),
     raceGo: () => raceGo(),
     get dlg() {
       return DLG.kind;

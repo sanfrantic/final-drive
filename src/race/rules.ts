@@ -28,7 +28,8 @@ export const rc: RaceConfig = {
   tireOn: true,
   tireMul: 1,
   track: 'nuuvem',
-  tod: 'day'
+  tod: 'day',
+  quali: true
 };
 /** Opções do treino livre (menu próprio). */
 export const pc: PracticeConfig = {
@@ -43,10 +44,10 @@ export const RIVALS = ['MARCOS ALVES', 'LUCAS BRUNO', 'RENATA COSTA', 'PAULO DUA
 /** Nomes padrão antigos (só sobrenome, até o P98): perfis salvos com eles passam para os nomes completos. */
 export const RIVALS_OLD = ['ALVES', 'BRUNO', 'COSTA', 'DUARTE', 'ESTEVES', 'FARIAS', 'GOMES', 'HORTA', 'IKEDA', 'JARDIM', 'KLEIN', 'LIMA', 'MOURA', 'NUNES', 'OTTO', 'PRADO', 'QUEIROZ', 'RIBAS', 'SALLES'];
 export function fuelActive() {
-  return ST.mode === 'test' ? ST.cfg.fuelOn : ST.mode === 'gp' ? ST.gp && ST.gp.practice ? pc.fuelOn : rc.fuelOn : false;
+  return ST.mode === 'test' ? ST.cfg.fuelOn : ST.mode === 'gp' ? ST.gp && ST.gp.practice ? !ST.gp.quali && pc.fuelOn : rc.fuelOn : false;
 }
 export function tireActive() {
-  return ST.mode === 'test' ? ST.cfg.fuelOn && ST.cfg.tireOn : ST.mode === 'gp' ? ST.gp && ST.gp.practice ? pc.tireOn : rc.tireOn : false;
+  return ST.mode === 'test' ? ST.cfg.fuelOn && ST.cfg.tireOn : ST.mode === 'gp' ? ST.gp && ST.gp.practice ? !ST.gp.quali && pc.tireOn : rc.tireOn : false;
 }
 export function fuelDurNow() {
   return ST.mode === 'gp' && !(ST.gp && ST.gp.practice) ? ST.phys.fuelDur / rc.fuelMul : ST.phys.fuelDur;

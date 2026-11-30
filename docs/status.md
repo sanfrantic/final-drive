@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 127** (30/11/2026)
+Última versão: **Protótipo 128** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -216,6 +216,14 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Tela de acerto** (`ui/setupScreen.ts`) desenhada direto na resolução da tela (antes: 320×180 ampliada, 1,33× em 426×240), com layout relativo e as peças do menu (fundo listrado, cabeçalho com caminho, painéis chanfrados, item escolhido com borda dourada, LARGAR em roxo, legenda de botões). Câmeras do carro em frações do quadro; paleta de cores, régua, prévia da pintura (o carro no tamanho real da pista) e barras de atributos se ajustam à largura. Em 320×180 os rótulos das barras usam a fonte pequena.
   - "TREINO" virou **TIME ATTACK** também no HUD, no título da tela de acerto e no box.
   - **Stills de todas as telas** em `art/telas/` (31 telas: abertura, menu e opções, corrida única, adversários, time attack, acerto, introdução, largada, HUD, pausa, resultados, box, infinito, sem combustível): `1x/` em 426×240, `4x/` ampliadas sem suavização e `indice.png`. Gerar de novo: `npm run telas` (`tools/capture-telas.mjs`). Para o Victor revisar o design no Figma.
+- **P128, qualificação na corrida única (pedido do Victor; antes estava só para a campanha):**
+  - **Volta lançada única** (`race/quali.ts`): o carro aparece 120 m antes da linha, já andando, sozinho na pista; a volta conta ao cruzar a linha e termina na volta seguinte. Sem combustível nem desgaste.
+  - **Tempos dos oponentes** (`simFlyingLap` em `race/ai.ts`): a volta de cada um é simulada com as mesmas regras de velocidade da corrida (limite de curva, ritmo, nitro nas retas, aceleração, frenagem e gravidade), sem tráfego, mais uma variação de ±0,3% e, em 12% dos casos, um errinho (1% a 2,5%). Medido (11 oponentes): Victory Bay difícil 33,8 a 35,8 s, médio 35,4 a 38,0 s; Oito difícil 34,5 a 36,3 s — a mesma faixa das voltas deles em corrida. Cálculo de ~50 a 130 ms ao entrar.
+  - **HUD:** QUALIFICAÇÃO, o tempo correndo, POLE com o tempo e o nome de quem a tem, e a diferença para a pole em cada setor (verde/vermelho).
+  - **Grid:** tela no canvas com posição, piloto, tempo e diferença para a pole (POLE POSITION! ou P2 NO GRID); LARGAR começa a corrida com os mesmos oponentes na ordem da qualificação (`startGp(false, { roster, playerSlot })`; `makeRoster` sorteia os oponentes uma vez).
+  - **Opção no menu:** QUALIFICAÇÃO = VOLTA LANÇADA (padrão) ou PULAR (larga em último). Na pausa da qualificação: RECOMEÇAR (refaz a volta, com os mesmos tempos dos oponentes) e PULAR QUALIFICAÇÃO. CORRER DE NOVO, nos resultados, refaz a qualificação.
+  - Mesmo acerto para a qualificação e a corrida por enquanto (acerto separado, dinheiro pela pole e clima ficam para a campanha). A volta da qualificação conta no recorde da corrida única.
+  - Teste de fumaça: 23 verificações (qualificação começa, mostra o grid e larga com 5 oponentes).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.
