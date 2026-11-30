@@ -7,6 +7,7 @@ import { BCOL, COL_LIT, P, SHBCOL, SHCOL, mixHex, toHex } from "./palette";
 import { type Terrain, roadRow, rowZ, terrainRow } from "./groundTex";
 import { CLIFF_OFF, GAR_BAY, GAR_OFF, galShoulder } from "./scenery";
 import { SLICES } from "./sprites";
+import { ambient } from "./ambient";
 import { CROSS_H } from "../track/plan";
 
 // ================= Projeção e desenho =================
@@ -378,7 +379,7 @@ export function drawSeg(s: Segment, maxy: number, bn: number) {
         ST.ctx.globalCompositeOperation = 'source-over';
       }
     }
-    if ((ST.cfg.fog || ST.dark > 0.02 || ST.warm > 0.02) && s.fog < 1 && (!s.tunnel || s.gallery)) {
+    if ((ST.cfg.fog || ST.dark > 0.02 || ST.warm > 0.02 || ambient().haze) && s.fog < 1 && (!s.tunnel || s.gallery)) {
       ST.ctx.globalAlpha = 1 - s.fog;
       ST.ctx.fillStyle = P.fog;
       ST.ctx.fillRect(0, y, ST.W, 1);

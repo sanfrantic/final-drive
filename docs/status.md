@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 131** (30/11/2026)
+Última versão: **Protótipo 132** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -251,6 +251,15 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Time Attack ganhou a linha HORÁRIO** (antes usava o horário dos Ajustes). Ao voltar ao menu, o ambiente volta ao neutro e o horário ao dos Ajustes.
   - Custo zero de desempenho (a paleta indexada só refaz a tabela de cores). Roteiro determinístico: estado idêntico ao P130 em todos os 271 pontos (só a imagem muda). Paleta: `"diferentes": 0`.
   - Teste de fumaça: 27 verificações (novas: o Oito usa o próprio ambiente; o infinito volta ao neutro).
+
+- **P132, ambientes mais carregados + zebras por pista (Victor achou o P131 contido demais):**
+  - **Zebras separadas da interface:** novas cores `curbW` e `curbR` na paleta, usadas só nas zebras da pista (sol, sombra, luz dos postes e chão de areia e terra). `rumW` e `rumR` continuam nas placas, balizas e na interface (avisos do HUD), que não mudam com o ambiente. O ambiente agora pode trocar `curbW`/`curbR` (saíram `rumW`/`rumR` de `WORLD_KEYS`).
+  - **Victory Bay:** céu azul mais forte, mais nuvens e maiores, grama e folhas puxando ao amarelo, tronco mais claro, areia mais clara, água mais turquesa (e rosada no entardecer), asfalto mais claro e quente (desbotado pelo sol), faixas de pista creme e **zebras azuis e brancas**. Sem névoa (ar limpo).
+  - **Oito:** céu um pouco mais fundo, grama e morros verde-azulados de pinheiral, folhas bem mais escuras, tronco escuro, pedra e cascalho azulados, asfalto mais escuro e frio, mais cirros e **zebras pretas e brancas**.
+  - **Névoa própria da pista (`haze` no ambiente):** o Oito tem névoa azulada sempre ligada (densidade ×1,8), mesmo com a opção NÉVOA desligada; com a opção ligada ou no entardecer e à noite, fica mais densa. Só o chão recebe névoa (os objetos não, como já era com a opção).
+  - O ambiente neutro (infinito, pista de testes, menus) continua com zebras vermelhas e brancas.
+  - Roteiro determinístico: estado idêntico ao P131 nos 271 pontos (só a imagem muda). Paleta: `"diferentes": 0`.
+  - Teste de fumaça: 28 verificações (nova: as zebras do Oito mudam e o vermelho da interface não).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

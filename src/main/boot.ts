@@ -91,6 +91,10 @@ export function init() {
     get ambient() {
       return ambientId() + ':' + ST.P_DAY.sky0;
     },
+    /** zebras da pista e vermelho da interface, na paleta de dia (P132: a zebra muda por pista, a interface não) */
+    get curbs() {
+      return [ST.P_DAY.curbW, ST.P_DAY.curbR, ST.P_DAY.rumR].join(' ');
+    },
     /** comandos escolhidos (input/binds.ts) */
     get binds() {
       return BINDS;

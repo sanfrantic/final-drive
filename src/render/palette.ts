@@ -30,6 +30,9 @@ export const P: Palette = {
   roadD: '#62626e',
   rumW: '#f0f0f0',
   rumR: '#d83838',
+  // zebras da pista (P132): separadas de rumW/rumR, que também colorem a interface; cada ambiente pode trocar
+  curbW: '#f0f0f0',
+  curbR: '#d83838',
   lane: '#f0f0f0',
   trunk: '#7a4a2a',
   trunkD: '#55331c',
@@ -129,6 +132,7 @@ export const GLOW: Record<string, Record<string, number>> = {
     white: 0.62,
     lane: 0.55,
     rumW: 0.45,
+    curbW: 0.45,
     orange: 0.7
   },
   dusk: {
@@ -198,13 +202,13 @@ export function litCols() {
     Object.assign(COL_LIT[lv].LIGHT, {
       road: L(P.roadL, ST.P_DAY.roadL),
       grass: L(P.grassL, ST.P_DAY.grassL),
-      rumble: L(P.rumW, ST.P_DAY.rumW),
+      rumble: L(P.curbW, ST.P_DAY.curbW),
       lane: L(P.lane, ST.P_DAY.lane)
     });
     Object.assign(COL_LIT[lv].DARK, {
       road: L(P.roadD, ST.P_DAY.roadD),
       grass: L(P.grassD, ST.P_DAY.grassD),
-      rumble: L(P.rumR, ST.P_DAY.rumR),
+      rumble: L(P.curbR, ST.P_DAY.curbR),
       lane: null
     });
   }
@@ -226,37 +230,37 @@ function applyColors(pal: Palette, d: number, w: number) {
     Object.assign(SHCOL.LIGHT, {
       road: sh(P.roadL),
       grass: sh(P.grassL),
-      rumble: sh(P.rumW),
+      rumble: sh(P.curbW),
       lane: sh(P.lane)
     });
     Object.assign(SHCOL.DARK, {
       road: sh(P.roadD),
       grass: sh(P.grassD),
-      rumble: sh(P.rumR),
+      rumble: sh(P.curbR),
       lane: null
     });
   }
   Object.assign(ST.COL.LIGHT, {
     road: P.roadL,
     grass: P.grassL,
-    rumble: P.rumW,
+    rumble: P.curbW,
     lane: P.lane
   });
   Object.assign(ST.COL.DARK, {
     road: P.roadD,
     grass: P.grassD,
-    rumble: P.rumR
+    rumble: P.curbR
   });
   Object.assign(ST.COL.CHECK, {
     grass: P.grassL,
-    rumble: P.rumW
+    rumble: P.curbW
   });
   for (const [b, g1, g2] of [['sand', P.gravel, P.gravelD], ['dirt', mixHex(P.rockD, P.gravelD, 0.5), mixHex(P.rockD, P.gravelD, 0.25)]] as [Biome, string, string][]) {
-    Object.assign(BCOL[b].LIGHT, { road: P.roadL, grass: g1, rumble: P.rumW, lane: P.lane });
-    Object.assign(BCOL[b].DARK, { road: P.roadD, grass: g2, rumble: P.rumR, lane: null });
+    Object.assign(BCOL[b].LIGHT, { road: P.roadL, grass: g1, rumble: P.curbW, lane: P.lane });
+    Object.assign(BCOL[b].DARK, { road: P.roadD, grass: g2, rumble: P.curbR, lane: null });
     const sh = (c: string) => mixHex(c, '#000000', 0.38);
-    Object.assign(SHBCOL[b].LIGHT, { road: sh(P.roadL), grass: sh(g1), rumble: sh(P.rumW), lane: sh(P.lane) });
-    Object.assign(SHBCOL[b].DARK, { road: sh(P.roadD), grass: sh(g2), rumble: sh(P.rumR), lane: null });
+    Object.assign(SHBCOL[b].LIGHT, { road: sh(P.roadL), grass: sh(g1), rumble: sh(P.curbW), lane: sh(P.lane) });
+    Object.assign(SHBCOL[b].DARK, { road: sh(P.roadD), grass: sh(g2), rumble: sh(P.curbR), lane: null });
   }
   litCols();
 }
@@ -326,19 +330,19 @@ export function init() {
     LIGHT: {
       road: P.roadL,
       grass: P.grassL,
-      rumble: P.rumW,
+      rumble: P.curbW,
       lane: P.lane
     },
     DARK: {
       road: P.roadD,
       grass: P.grassD,
-      rumble: P.rumR,
+      rumble: P.curbR,
       lane: null
     },
     CHECK: {
       road: null,
       grass: P.grassL,
-      rumble: P.rumW,
+      rumble: P.curbW,
       lane: null,
       check: true
     }

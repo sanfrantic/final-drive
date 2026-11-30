@@ -22,66 +22,77 @@ export interface Ambient {
   dusk?: Palette;
   night?: Palette;
   clouds: CloudCfg;
+  /** névoa própria da pista (P132): multiplica a densidade e fica ligada mesmo com a opção NÉVOA desligada */
+  haze?: number;
 }
 /** chaves que o ambiente pode mudar (mundo); carro do jogador e interface ficam de fora */
 const WORLD_KEYS = new Set(['sky0', 'sky1', 'sky2', 'sky3', 'sky4', 'fog', 'cloud', 'cloudS', 'mtn', 'mtnL', 'snow', 'hill', 'hillL',
-  'grassL', 'grassD', 'roadL', 'roadD', 'rumW', 'rumR', 'lane', 'gravel', 'gravelD', 'water', 'waterD', 'foam',
+  'grassL', 'grassD', 'roadL', 'roadD', 'curbW', 'curbR', 'lane', 'gravel', 'gravelD', 'water', 'waterD', 'foam',
   'trunk', 'trunkD', 'leaf0', 'leaf1', 'leaf2', 'leaf3', 'rock', 'rockD', 'rockL', 'lamp']);
 const CLOUDS_STD: CloudCfg = { big: 3, small: 4, cirrus: 2, bigW: [24, 16], bigH: [8, 4] };
 
 export const AMBIENTS: Record<string, Ambient> = {
   // pista de testes, infinito e menus: a paleta base de sempre
   neutral: { defaultTod: 'day', horizon: 'alpes', day: {}, clouds: CLOUDS_STD },
-  // Victory Bay (baía tropical): céu saturado que clareia num branco-turquesa sobre o mar, cúmulos altos e numerosos,
-  // verdes quentes, areia clara e água turquesa. Entardecer rosado e alaranjado sobre a água; noite azul-marinho com o
-  // horizonte um pouco mais quente (luz da cidade).
+  // Victory Bay (baía tropical, P132 mais carregado): céu azul forte que clareia num branco-turquesa sobre o mar,
+  // cúmulos altos e numerosos, ar limpo (sem névoa), verdes quentes puxando ao amarelo, areia clara, água turquesa,
+  // asfalto claro e quente (desbotado pelo sol) e zebras azuis e brancas. Entardecer rosado e alaranjado sobre a água;
+  // noite azul-marinho com o horizonte um pouco mais quente (luz da cidade).
   nuuvem: {
     defaultTod: 'day',
     horizon: 'baia',
     day: {
-      sky0: '#3c86d8', sky1: '#4890da', sky2: '#5aa0de', sky3: '#7ab8e2', sky4: '#a6d2e6',
-      fog: '#b4dcf0', cloud: '#f8f8f4', cloudS: '#a8bed8',
-      mtn: '#5a7cb4', mtnL: '#7a9cc8',
-      hill: '#2a8040', hillL: '#3aa04c',
-      grassL: '#58bc48', grassD: '#4eaa40',
-      leaf0: '#1c7030', leaf1: '#2c903a', leaf2: '#4cb048', leaf3: '#80d05c',
-      water: '#2888d0', waterD: '#1f74bc', foam: '#e0f6ff',
-      gravel: '#d8c498', gravelD: '#c4b084'
+      sky0: '#2a76d8', sky1: '#3684dc', sky2: '#4a98e0', sky3: '#72b6e6', sky4: '#aadcea',
+      fog: '#bce6f0', cloud: '#fcfcf6', cloudS: '#a4bcd8',
+      mtn: '#4e86b8', mtnL: '#74a6cc',
+      hill: '#3c8c34', hillL: '#5aaa40',
+      grassL: '#80c83c', grassD: '#70b634',
+      leaf0: '#1e6a24', leaf1: '#3a8e30', leaf2: '#64b43c', leaf3: '#a4dc58',
+      trunk: '#94683c', trunkD: '#644224',
+      roadL: '#86828a', roadD: '#7a767e', curbW: '#f8f8f0', curbR: '#2a62d8', lane: '#f8f8f0',
+      water: '#1ea2d4', waterD: '#168ac0', foam: '#e8faff',
+      gravel: '#ecd8a2', gravelD: '#dac48c'
     },
     dusk: {
-      sky0: '#3e4a8a', sky1: '#5a5090', sky2: '#8a5c90', sky3: '#d0748a', sky4: '#f4a070',
-      cloud: '#ffc09a', cloudS: '#7a5a8e', fog: '#f0a880', mtn: '#4c3a6c', mtnL: '#6e4a7c'
+      sky0: '#3e4a8a', sky1: '#5a5090', sky2: '#8a5c90', sky3: '#d8748a', sky4: '#fca870',
+      cloud: '#ffc49a', cloudS: '#7a5a8e', fog: '#f4ac80', mtn: '#4c3a6c', mtnL: '#6e4a7c',
+      water: '#c07c8c', waterD: '#9c6484', foam: '#ffe0c0'
     },
     night: {
-      sky0: '#0a1232', sky1: '#0c1638', sky2: '#101c40', sky3: '#18244a', sky4: '#283052',
+      sky0: '#0a1232', sky1: '#0c1638', sky2: '#101c40', sky3: '#1a2650', sky4: '#30345a',
       cloud: '#2c3454', cloudS: '#141a38', fog: '#0c1024', mtn: '#121a32', mtnL: '#1a2442'
     },
-    clouds: { big: 4, small: 6, cirrus: 0, bigW: [28, 18], bigH: [10, 6] }
+    clouds: { big: 5, small: 7, cirrus: 0, bigW: [30, 20], bigH: [10, 7] }
   },
-  // Oito (montanha, Alpes): ar seco e limpo, céu azul fundo que clareia pouco, quase sem cúmulos e com cirros, verdes
-  // mais frios e escuros, pedra azulada. Horário padrão: entardecer, com o céu lilás e o horizonte laranja atrás das
-  // montanhas; noite fria e escura, com a neve um pouco mais visível.
+  // Oito (montanha, Alpes, P132 mais carregado): ar frio com névoa azulada sempre presente, céu azul fundo que clareia
+  // pouco, quase sem cúmulos e com cirros, verdes frios e escuros de pinheiro, pedra azulada, asfalto escuro e frio e
+  // zebras pretas e brancas. Horário padrão: entardecer, com o céu lilás e o horizonte laranja atrás das montanhas;
+  // noite fria e escura, com a neve um pouco mais visível.
   oito: {
     defaultTod: 'dusk',
     horizon: 'alpes',
+    haze: 1.8,
     day: {
-      sky0: '#2f62b4', sky1: '#3a6ec0', sky2: '#4a80c8', sky3: '#6898d0', sky4: '#a8c0dc',
-      fog: '#b8cce4', cloud: '#eef2f8', cloudS: '#9aaccc',
-      mtn: '#4e5ea0', mtnL: '#7484bc', snow: '#f0f6ff',
-      hill: '#26703a', hillL: '#348a44',
-      grassL: '#48a646', grassD: '#3f963e',
-      leaf0: '#1a5c2c', leaf1: '#287a36', leaf2: '#3e9a44', leaf3: '#6cbc58',
-      rock: '#888c9c', rockD: '#585c6c', rockL: '#b0b4c4'
+      sky0: '#2858aa', sky1: '#3264b4', sky2: '#4276c0', sky3: '#6490c8', sky4: '#a4b8d4',
+      fog: '#a8bcd8', cloud: '#eef2f8', cloudS: '#94a6c6',
+      mtn: '#4a5898', mtnL: '#7080b8', snow: '#f0f6ff',
+      hill: '#1e5a40', hillL: '#2a704c',
+      grassL: '#3a9058', grassD: '#32804e',
+      leaf0: '#103a2c', leaf1: '#1a5436', leaf2: '#2c7046', leaf3: '#50945e',
+      trunk: '#5c3c2c', trunkD: '#3a241a',
+      roadL: '#5a5e6e', roadD: '#505464', curbW: '#eceef4', curbR: '#22222c', lane: '#e8ecf4',
+      rock: '#7e8698', rockD: '#4e5668', rockL: '#a8b0c4',
+      gravel: '#9a9ca4', gravelD: '#86888e'
     },
     dusk: {
       sky0: '#3a3c78', sky1: '#4a4282', sky2: '#704e8a', sky3: '#b06a86', sky4: '#e89a78',
-      cloud: '#f8b896', cloudS: '#5e4c82', fog: '#d8a08c', mtn: '#3e3060', mtnL: '#5e4272', snow: '#f4c8c0'
+      cloud: '#f8b896', cloudS: '#5e4c82', fog: '#c0909a', mtn: '#3e3060', mtnL: '#5e4272', snow: '#f4c8c0'
     },
     night: {
       sky0: '#060a24', sky1: '#080e2a', sky2: '#0b1230', sky3: '#101838', sky4: '#162046',
-      snow: '#4a5274', fog: '#070a1a'
+      snow: '#4a5274', fog: '#0a0e22'
     },
-    clouds: { big: 1, small: 2, cirrus: 5, bigW: [20, 10], bigH: [6, 3] }
+    clouds: { big: 1, small: 2, cirrus: 6, bigW: [20, 10], bigH: [6, 3] }
   }
 };
 

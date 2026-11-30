@@ -4,6 +4,7 @@ import { slopePct } from "../game/power";
 import { ST } from "../core/state";
 import { CAM_H, DRAW_DIST, ROAD_W, SEG } from "../core/config";
 import { clamp, expFog, lerp, pctRem } from "../core/util";
+import { ambient } from "./ambient";
 import { INTRO_MOVE, introCam } from "../game/camera";
 import { findSeg } from "../game/world";
 import { drawBG, horizonUpdate } from "./background";
@@ -37,14 +38,15 @@ export function render() {
   // horizonte acompanha a inclinação sob o carro (só em jogo; menus e box ficam no lugar)
   horizonUpdate(ST.state === 'race' || ST.state === 'countdown' || ST.state === 'finished' || ST.state === 'intro' ? slopePct(pSeg) : 0);
   drawBG();
-  const NS = ST.segs.length;
+  const NS = ST.segs.length,
+    fogK = ambient().haze || 1; // névoa própria da pista (P132): mais densa e sempre ligada
   for (let n = 0; n < DRAW_DIST; n++) {
     let idx = base.index + n;
     if (ST.loop) idx %= NS;
     const s = ST.segs[idx];
     if (!s) break;
     const camZ = camPos - (ST.loop && idx < base.index ? ST.trackLength : 0);
-    s.fog = expFog(n / DRAW_DIST, ST.dark > 0 || ST.warm > 0 ? 5 - 2 * Math.max(ST.warm, ST.dark) : 5);
+    s.fog = expFog(n / DRAW_DIST, (ST.dark > 0 || ST.warm > 0 ? 5 - 2 * Math.max(ST.warm, ST.dark) : 5) * fogK);
     s.clip = maxy;
     project(s.p1, camXw - x, pY + CAM_H, camZ);
     s.pf = ST.frameN;
