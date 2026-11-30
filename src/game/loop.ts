@@ -19,6 +19,7 @@ import { el, showResults } from "../ui/screens";
 import { setupFrame } from "../ui/setupScreen";
 import { attractDraw, attractTick } from "../ui/attract";
 import { menuDraw, menuTick } from "../ui/mainMenu";
+import { withUI } from "../render/ambient";
 
 export function tick(dt: number) {
   updateTrans(dt);
@@ -111,12 +112,10 @@ export function frame(now: number) {
     if (n === 8) ST.acc = 0;
   }
   const tDraw = performance.now();
-  if (ST.state === 'setup') setupFrame(dt);
+  if (ST.state === 'setup') withUI(() => setupFrame(dt));
   else if (ST.state !== 'menu' && ST.state !== 'gpmenu' && ST.state !== 'prmenu' || ST.settingsOpen) render(); // os menus têm fundo próprio
   attractDraw();
-  menuDraw();
-  raceScreensDraw();
-  drawTrans();
+  withUI(uiDraw); // menus, pausa, resultados e transição por cima do jogo: cores fixas da interface
   quantize();
   if (BENCH.on) benchRecord(performance.now() - tDraw, dt);
   engineUpdate();
@@ -140,4 +139,10 @@ export function init2() {
   ST.frameN = 0;
   // ================= Loop =================
   ST.colors = 0;
+}
+
+function uiDraw() {
+  menuDraw();
+  raceScreensDraw();
+  drawTrans();
 }

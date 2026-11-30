@@ -1,5 +1,5 @@
 // Inicialização: monta o menu e expõe ganchos de teste.
-import { ambientId } from "../render/ambient";
+import { ambientId, uiPalette } from "../render/ambient";
 import { BINDS } from "../input/binds";
 import type { TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
@@ -11,7 +11,7 @@ import { findSeg, nitro, resetRace } from "../game/world";
 import { keys } from "../input/input";
 import { startGp } from "../race/ai";
 import { rc } from "../race/rules";
-import { applyTOD } from "../render/palette";
+import { P, applyTOD } from "../render/palette";
 import { IMG } from "../render/sprites";
 import { buildRace } from "../track/build";
 import { buildCircuit } from "../track/plan";
@@ -92,6 +92,11 @@ export function init() {
       return ambientId() + ':' + ST.P_DAY.sky0;
     },
     /** zebras da pista e vermelho da interface, na paleta de dia (P132: a zebra muda por pista, a interface não) */
+    /** cor de fundo das janelas e de pedra na interface e no jogo (P133: a interface não segue horário nem pista) */
+    get uiCols() {
+      const u = uiPalette();
+      return { ui: u.dark + ' ' + u.rock, game: P.dark + ' ' + P.rock };
+    },
     get curbs() {
       return [ST.P_DAY.curbW, ST.P_DAY.curbR, ST.P_DAY.rumR].join(' ');
     },

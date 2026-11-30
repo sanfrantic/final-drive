@@ -15,6 +15,7 @@ import { drawParts } from "./render";
 import { IMG, R, SLICES, WHEEL_F, WHEEL_R } from "./sprites";
 import { TIRE, curModel, sliceStep, tireSpan } from "./carModels";
 import { gpHud } from "../ui/gpScreens";
+import { withUI } from "./ambient";
 import { playerName } from "../ui/profile";
 
 export function drawPlayer() {
@@ -157,10 +158,7 @@ export function nitroHud() {
   } else if (ST.draft > 0.35) text(ST.ctx, t('draft'), bx + bw + 4, y - 1, ST.draft > 0.7 ? P.gold : P.white);
 }
 export function hud() {
-  const keep = ST.dark > 0 || ST.warm > 0 ? Object.assign({}, P) : null;
-  if (keep) Object.assign(P, ST.P_DAY);
-  hudInner();
-  if (keep) Object.assign(P, keep);
+  withUI(hudInner); // cores fixas da interface, sem horário nem ambiente da pista
 }
 // aviso 'PIT >' ao se aproximar da entrada do box com pneus gastos ou pouco combustível
 export function pitArrow() {

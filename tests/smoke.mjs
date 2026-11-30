@@ -59,6 +59,7 @@ check(await page.evaluate(() => window.__game.dlg) === 'pause' && await st() ===
 await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(200);
 check(await st() === 'menu', 'pausa > MENU volta ao menu');
 // corrida única no Oito
+await page.evaluate(() => { window.__uiMenu = window.__game.uiCols.ui; }); // cores da interface no menu
 await page.evaluate(() => { window.__game.menuGo('gp'); window.__game.raceSet('oito', 5); window.__game.raceGo(); }); await wait(100);
 await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await wait(2500);
 await page.keyboard.press('Enter'); await wait(3800);
@@ -66,6 +67,7 @@ check(await st() === 'race', 'corrida única no Oito larga');
 check(await page.evaluate(() => window.__game.cars.length) === 5, 'cinco oponentes no grid');
 check(/^oito:/.test(await page.evaluate(() => window.__game.ambient)), 'Oito usa o ambiente próprio');
 check(await page.evaluate(() => { const [w, r, ui] = window.__game.curbs.split(' '); return r !== ui && ui === '#d83838'; }), 'zebras do Oito mudam, o vermelho da interface não');
+check(await page.evaluate(() => { const c = window.__game.uiCols; return c.ui !== c.game && c.ui === window.__uiMenu; }), 'interface com cores fixas no Oito ao entardecer');
 await page.keyboard.press('Escape'); await wait(100); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(200);
 // qualificação: volta lançada, grid e largada
 await page.evaluate(() => { window.__game.menuGo('gp'); window.__game.raceSet('nuuvem', 5, true); window.__game.raceGo(); }); await wait(100);

@@ -221,7 +221,10 @@ export function palFor(mode: string): Palette {
   if (mode === 'night') o.lamp = NIGHT_LAMP;
   return o;
 }
+/** conta as trocas de paleta (withUI não devolve a paleta antiga se o jogo trocou de paleta no meio do desenho) */
+export const PALGEN = { n: 0 };
 function applyColors(pal: Palette, d: number, w: number) {
+  PALGEN.n++;
   ST.dark = d;
   ST.warm = w;
   for (const k in pal) P[k] = snapHex(pal[k]);

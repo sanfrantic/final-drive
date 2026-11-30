@@ -6,7 +6,7 @@
 // Ficam de fora: cores do carro do jogador (perfil) e da interface (HUD, menus).
 import type { Palette, TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
-import { AMB_OV, palFor, applyTOD } from "./palette";
+import { AMB_OV, P, PALGEN, palFor, applyTOD, snapHex } from "./palette";
 import type { HorizonId } from "./horizons";
 
 export interface CloudCfg {
@@ -124,4 +124,23 @@ export function applyAmbient(id: string, tod?: TimeOfDay) {
   AMB_OV.night = pick(a.night);
   ST.PAL = { day: Object.assign({}, day), dusk: palFor('dusk'), night: palFor('night') };
   if (tod) applyTOD(tod);
+}
+
+/**
+ * Paleta da interface (P133, pedido do Victor): HUD, pausa, resultados, menus e telas desenhadas por cima do jogo usam
+ * sempre as cores de dia do ambiente neutro, sem o horário nem as cores da pista. Só as cores do carro do jogador
+ * (perfil) acompanham o que está escolhido.
+ */
+export function uiPalette(): Palette {
+  const day = ST.P_DAY, base = BASE || day, o: Palette = {};
+  for (const k in day) o[k] = snapHex(WORLD_KEYS.has(k) ? base[k] : day[k]) as string;
+  return o;
+}
+/** desenha `fn` com a paleta da interface no lugar de P e devolve a paleta do jogo no fim */
+export function withUI(fn: () => void) {
+  if (!ST.P_DAY) { fn(); return; }
+  const keep = Object.assign({}, P), gen = PALGEN.n;
+  Object.assign(P, uiPalette());
+  // se o desenho trocou a paleta do jogo (ex.: a transição de persianas começa uma corrida), P já é a nova paleta
+  try { fn(); } finally { if (PALGEN.n === gen) Object.assign(P, keep); }
 }

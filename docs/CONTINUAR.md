@@ -1,11 +1,11 @@
 # Final Drive — como continuar (leia primeiro)
 
 Documento de passagem para uma conversa nova com o Claude (inclusive em outra conta), escrito em 30/11/2026, no
-**Protótipo 128** (versão 1.0.39; atualizado no P132, versão 1.0.43). Ele junta o que estava só no contexto das conversas: como trabalhamos, onde fica
+**Protótipo 128** (versão 1.0.39; atualizado no P133, versão 1.0.44). Ele junta o que estava só no contexto das conversas: como trabalhamos, onde fica
 cada coisa, as decisões do Victor e o que vem a seguir.
 
 **Ordem de leitura:** este arquivo → `roadmap.md` (decisões de produto e ordem de trabalho) → o topo de `status.md`
-(o que existe; o histórico completo vai do P79 ao P132) → `guia-de-estilo.md` → `ideias.md` quando o assunto for campanha.
+(o que existe; o histórico completo vai do P79 ao P133) → `guia-de-estilo.md` → `ideias.md` quando o assunto for campanha.
 
 ---
 
@@ -20,10 +20,10 @@ cada coisa, as decisões do Victor e o que vem a seguir.
      antes de seguir;
   3. gravar de volta no computador exigindo o mesmo horário de modificação (se o arquivo mudou no meio, a gravação é
      recusada);
-  4. cada entrega é um "Protótipo N" (P133 é o próximo): subir a versão do `package.json`, registrar em `docs/status.md`
+  4. cada entrega é um "Protótipo N" (P134 é o próximo): subir a versão do `package.json`, registrar em `docs/status.md`
      e atualizar o `jogar.html` (`npm run build:file`).
 - **O Claude não apaga arquivos** no computador do Victor; quando algo precisa sair, ele avisa e o Victor apaga.
-- **Antes de entregar:** `npm run build`, `npm test` (28 verificações), `node tests/paleta.mjs` (tudo com
+- **Antes de entregar:** `npm run build`, `npm test` (29 verificações), `node tests/paleta.mjs` (tudo com
   `"diferentes": 0`) e capturas de tela das partes mexidas (Playwright, mostradas ao Victor).
 - **Na conta nova (Claude na nuvem, ligado ao PC do Victor):** o Claude copia o código (sem `node_modules` e sem a
   arte) para a área de trabalho dele, roda `npm ci`, os testes e as capturas lá, e grava de volta só os arquivos mudados.
@@ -96,6 +96,8 @@ Teclas: F2 abre os Ajustes de desenvolvimento; T no menu abre a pista de testes.
 - **Cores do mundo por pista:** não mudar `ST.P_DAY` direto para o cenário; usar o ambiente (`applyAmbient(id, horário)`).
   O carro do jogador e a interface não entram no ambiente. Zebras da pista usam `curbW`/`curbR` (mudam por pista);
   `rumW`/`rumR` são da interface, placas e balizas e não mudam.
+- **Interface por cima do jogo** (HUD, pausa, resultados, menus, acerto): desenhar dentro de `withUI` (`render/ambient.ts`),
+  que usa as cores de dia neutras; nunca com a paleta do horário ou da pista.
 - **Comandos:** nada de ler teclas ou botões de pilotagem, pausa ou recomeçar direto; usar `input/binds.ts` (`kbIs`,
   `padDown`, `padActionEdges`). O controle tem um leitor só para pausa e recomeçar (`padRaceButtons`).
 
