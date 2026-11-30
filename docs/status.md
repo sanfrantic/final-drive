@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 126** (30/11/2026)
+Última versão: **Protótipo 127** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -212,6 +212,10 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Resultados:** corrida única (VITÓRIA! / PÓDIO / Nº LUGAR, classificação com posição, piloto, tempo ou diferença, melhor volta e paradas, com rolagem centrada no jogador; CORRER DE NOVO, AJUSTAR CORRIDA, MENU), Infinito (FIM DO TEMPO ou NOVO RECORDE!, distância, checkpoints e recorde; JOGAR DE NOVO, MENU) e SEM COMBUSTÍVEL.
   - Teclado, controle (direcional, A, B, Start), mouse e toque em todas; o controle é lido pelas próprias telas (o A não passa mais pelo `primary()`).
   - Saíram do `index.html` os painéis de corrida única, treino, pausa, resultados e sem combustível. O teste de fumaça usa `__game.raceSet(circuito, oponentes)`, `__game.raceGo()` e `__game.dlg` e navega pela pausa com o teclado (20 verificações).
+- **P127, tela de acerto na resolução da tela + stills para revisão (pedidos do Victor):**
+  - **Tela de acerto** (`ui/setupScreen.ts`) desenhada direto na resolução da tela (antes: 320×180 ampliada, 1,33× em 426×240), com layout relativo e as peças do menu (fundo listrado, cabeçalho com caminho, painéis chanfrados, item escolhido com borda dourada, LARGAR em roxo, legenda de botões). Câmeras do carro em frações do quadro; paleta de cores, régua, prévia da pintura (o carro no tamanho real da pista) e barras de atributos se ajustam à largura. Em 320×180 os rótulos das barras usam a fonte pequena.
+  - "TREINO" virou **TIME ATTACK** também no HUD, no título da tela de acerto e no box.
+  - **Stills de todas as telas** em `art/telas/` (31 telas: abertura, menu e opções, corrida única, adversários, time attack, acerto, introdução, largada, HUD, pausa, resultados, box, infinito, sem combustível): `1x/` em 426×240, `4x/` ampliadas sem suavização e `indice.png`. Gerar de novo: `npm run telas` (`tools/capture-telas.mjs`). Para o Victor revisar o design no Figma.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

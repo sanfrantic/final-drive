@@ -1,6 +1,6 @@
 {
   "name": "final-drive",
-  "version": "1.0.37",
+  "version": "1.0.38",
   "description": "Final Drive — jogo de corrida pseudo-3D estilo 16 bits (protótipo)",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "test": "node tests/smoke.mjs",
     "roteiro": "node tests/roteiro.mjs .",
     "build:file": "vite build && node tools/build-single.mjs",
-    "carros": "node tools/car-sheet.mjs"
+    "carros": "node tools/car-sheet.mjs",
+    "telas": "node tools/capture-telas.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {

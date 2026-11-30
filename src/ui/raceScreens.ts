@@ -89,7 +89,7 @@ export function go() {
   audioInit();
   sfx('go');
   if (RS.kind === 'gp') openSetup({ title: t('singleRace') + ' - ' + trackName(), go: t('st_go'), onGo: () => startGp(), onBack: openGpMenu, flyby: true });
-  else openSetup({ title: t('practiceShort') + ' - ' + trackName(), go: t('st_start'), onGo: () => startGp(true), onBack: openPrMenu, flyby: true });
+  else openSetup({ title: t('mm_timeAttack') + ' - ' + trackName(), go: t('st_start'), onGo: () => startGp(true), onBack: openPrMenu, flyby: true });
 }
 function trackStep(d: number) {
   const ids = trackIds(), i = Math.max(0, ids.indexOf(rc.track));

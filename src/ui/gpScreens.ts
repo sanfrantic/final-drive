@@ -32,7 +32,7 @@ export function gpHud() {
   drawMinimap();
   if (gp.practice) {
     const cur = gp.prog > 0 ? gp.time - gp.lapStart : 0;
-    text(ST.ctx, t('practice'), 6, 5, P.gold);
+    text(ST.ctx, t('mm_timeAttack'), 6, 5, P.gold);
     text(ST.ctx, fmt(cur), 6, 14, P.white, 2);
     text(ST.ctx, t('best') + ' ' + (gp.best ? fmt(gp.best) : '--:--.--'), 6, 33, P.white);
     text(ST.ctx, t('last') + ' ' + (gp.last ? fmt(gp.last) : '--:--.--'), 6, 42, P.white);
