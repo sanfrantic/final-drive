@@ -44,7 +44,7 @@ await page.keyboard.press('Escape'); await wait(100);
 check(await st() === 'menu', 'Esc volta da corrida única ao menu');
 // treino livre: fecha uma volta
 await page.evaluate(() => window.__game.menuGo('practice')); await wait(100);
-for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
+for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowDown');
 await page.keyboard.press('Enter'); await wait(200);
 check(await st() === 'setup', 'treino abre a tela de acerto');
 await page.keyboard.press('ArrowRight'); await wait(50);
@@ -64,6 +64,7 @@ await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await wa
 await page.keyboard.press('Enter'); await wait(3800);
 check(await st() === 'race', 'corrida única no Oito larga');
 check(await page.evaluate(() => window.__game.cars.length) === 5, 'cinco oponentes no grid');
+check(/^oito:/.test(await page.evaluate(() => window.__game.ambient)), 'Oito usa o ambiente próprio');
 await page.keyboard.press('Escape'); await wait(100); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(200);
 // qualificação: volta lançada, grid e largada
 await page.evaluate(() => { window.__game.menuGo('gp'); window.__game.raceSet('nuuvem', 5, true); window.__game.raceGo(); }); await wait(100);
@@ -81,6 +82,7 @@ await page.keyboard.press('Escape'); await wait(100); for (let i = 0; i < 3; i++
 // modo infinito
 await page.evaluate(() => window.__game.menuGo('endless')); await wait(200); await page.keyboard.press('Enter'); await wait(3800);
 check(await st() === 'race', 'modo infinito larga');
+check(/^neutral:/.test(await page.evaluate(() => window.__game.ambient)), 'infinito volta ao ambiente neutro');
 await page.keyboard.press('Escape'); await wait(100); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(300);
 check(await st() === 'menu', 'modo infinito volta ao menu');
 // pista de testes

@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 130** (30/11/2026)
+Última versão: **Protótipo 131** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -242,6 +242,15 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Onde vale:** pilotagem (`input/input.ts`), pausa no teclado e no controle, recomeçar no Time Attack (na pista e na pausa). A pausa e o recomeçar do controle têm um leitor só (`padRaceButtons`, a cada quadro), para a pausa não abrir e fechar no mesmo quadro. As dicas "R RECOMECA…" mostram a tecla escolhida.
   - **Stills:** 36 telas; novas `35_opcoes_controles` e `36_opcoes_controles_esperando`. Os nomes antigos dos blocos de OPÇÕES ficaram (06 a 10), só a ordem na tela mudou.
   - Teste de fumaça: 25 verificações (nova: remapear acelerar pela tela, conferir que a tecla nova acelera e restaurar o padrão). Conferido também com um controle simulado: botão novo acelera, pausa abre e fecha, recomeçar volta ao ponto de partida.
+- **P131, ambiente por pista (ideia do Victor, a partir do Top Gear 2; primeira proposta de cores para alinhar):**
+  - **Novo `render/ambient.ts`:** cada circuito tem um ambiente com a paleta de dia própria (céu, névoa, nuvens, montanhas, morros, grama, folhas, pedra, areia, água), ajustes opcionais de entardecer e noite (substituem a fórmula só onde definidos), o tipo de céu (quantidade e tamanho das nuvens grandes e pequenas, cirros), o horizonte e o horário padrão. O carro do jogador e a interface ficam de fora (`WORLD_KEYS`).
+  - **Victory Bay (baía tropical, padrão: dia):** céu mais saturado que clareia num branco-turquesa, mais cúmulos e maiores, verdes quentes, areia clara, água turquesa; entardecer rosado e laranja; noite com o horizonte um pouco mais quente.
+  - **Oito (montanha, padrão: entardecer):** céu azul fundo, quase sem cúmulos e com cirros, verdes mais frios e escuros, pedra azulada; entardecer lilás com horizonte laranja; noite mais fria e escura.
+  - **Neutro:** infinito, pista de testes e menus continuam com a paleta base de antes (ambientes por paisagem do infinito ficam para depois).
+  - **Horário padrão:** ao trocar de circuito na corrida única ou no Time Attack, o horário passa para o padrão da pista; o jogador pode escolher qualquer um. Na campanha, o padrão será o horário do evento (decisão do Victor).
+  - **Time Attack ganhou a linha HORÁRIO** (antes usava o horário dos Ajustes). Ao voltar ao menu, o ambiente volta ao neutro e o horário ao dos Ajustes.
+  - Custo zero de desempenho (a paleta indexada só refaz a tabela de cores). Roteiro determinístico: estado idêntico ao P130 em todos os 271 pontos (só a imagem muda). Paleta: `"diferentes": 0`.
+  - Teste de fumaça: 27 verificações (novas: o Oito usa o próprio ambiente; o infinito volta ao neutro).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

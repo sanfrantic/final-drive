@@ -1,4 +1,5 @@
 // Pista de testes (debug) com seções numeradas e telemetria.
+import { ambientId, applyAmbient } from "../render/ambient";
 import { ST } from "../core/state";
 import { SEG } from "../core/config";
 import { clamp, rng } from "../core/util";
@@ -10,6 +11,7 @@ import { renderTestPanel } from "../ui/screens";
 // ---------- Pista de testes (circuito fechado, seções numeradas) ----------
 let bridgeCliff: [number, number] | null = null;
 export function buildTest() {
+  if (ambientId() !== 'neutral') applyAmbient('neutral', ST.tod); // a pista de testes usa a paleta base
   ST.segs = [];
   ST.sections = [];
   ST.loop = true;

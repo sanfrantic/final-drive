@@ -4,6 +4,7 @@
 // - PAUSA: janela sobre o jogo (CONTINUAR, RECOMEÇAR, SOM, MENU).
 // - Resultados da corrida única (classificação com rolagem), do Infinito e "sem combustível".
 // O painel F2 (Ajustes) e o painel da pista de testes continuam em HTML: são de desenvolvimento.
+import { defaultTodOf } from "../render/ambient";
 import { firstKey, kbIs } from "../input/binds";
 import { ST } from "../core/state";
 import { t } from "../core/i18n";
@@ -58,6 +59,7 @@ const gpRows: Row[] = [
   { label: () => t('rs_go'), act: () => go(), main: true }
 ];
 const prRows: Row[] = [
+  named('rs_tod', cyc(['day', 'dusk', 'night', 'day2dusk', 'dusk2night', 'night2day'] as TimeOfDay[], () => rc.tod, v => { rc.tod = v; }, v => t('rs_' + v))),
   named('rs_startPt', cyc([0, 1, 2], () => pc.start, v => { pc.start = v; }, v => t('rs_sp' + v))),
   onOff('rs_ghost', () => pc.ghost, v => { pc.ghost = v; }),
   onOff('rs_fuel', () => pc.fuelOn, v => { pc.fuelOn = v; }),
@@ -97,6 +99,7 @@ export function go() {
 function trackStep(d: number) {
   const ids = trackIds(), i = Math.max(0, ids.indexOf(rc.track));
   rc.track = ids[(i + d + ids.length) % ids.length];
+  rc.tod = defaultTodOf(rc.track); // cada pista vem com o seu horário padrão (render/ambient.ts)
   sfx('beep');
 }
 // ---------- traçado do circuito (prévia): calculado uma vez por circuito e tamanho ----------

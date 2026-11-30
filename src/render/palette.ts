@@ -209,9 +209,11 @@ export function litCols() {
     });
   }
 }
+/** ajustes de entardecer e noite do ambiente da pista em uso (render/ambient.ts); substituem SKY e a fórmula */
+export const AMB_OV: { dusk: Palette; night: Palette } = { dusk: {}, night: {} };
 export function palFor(mode: string): Palette {
-  const o: Palette = {};
-  for (const k in ST.P_DAY) o[k] = SKY[mode] && SKY[mode][k] || shade(ST.P_DAY[k], mode, k);
+  const o: Palette = {}, ov = (AMB_OV as Record<string, Palette>)[mode] || {};
+  for (const k in ST.P_DAY) o[k] = ov[k] || SKY[mode] && SKY[mode][k] || shade(ST.P_DAY[k], mode, k);
   if (mode === 'night') o.lamp = NIGHT_LAMP;
   return o;
 }

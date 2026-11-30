@@ -1,4 +1,5 @@
 // Fundo com camadas de parallax.
+import { ambient } from "./ambient";
 import { T } from "../core/tuning";
 import { ST } from "../core/state";
 import { clamp, rng } from "../core/util";
@@ -107,10 +108,12 @@ export function buildBG() {
       }
     };
     // duas ou três nuvens grandes no alto, algumas pequenas e baixas perto do horizonte
-    for (let i = 0; i < 3; i++) cloud(Math.round((i + 0.2 + r() * 0.5) * w / 3), Math.round(h * (0.5 + r() * 0.12)), 24 + r() * 16, 8 + r() * 4, 0);
-    for (let i = 0; i < 4; i++) cloud(Math.round((i + r()) * w / 4), Math.round(h * (0.78 + r() * 0.14)), 8 + r() * 8, 2 + r() * 2, 0.55);
+    // quantidade e tamanho vêm do ambiente da pista (render/ambient.ts): cúmulos na baía, cirros na montanha…
+    const C = ambient().clouds;
+    for (let i = 0; i < C.big; i++) cloud(Math.round((i + 0.2 + r() * 0.5) * w / C.big), Math.round(h * (0.5 + r() * 0.12)), C.bigW[0] + r() * C.bigW[1], C.bigH[0] + r() * C.bigH[1], 0);
+    for (let i = 0; i < C.small; i++) cloud(Math.round((i + r()) * w / C.small), Math.round(h * (0.78 + r() * 0.14)), 8 + r() * 8, 2 + r() * 2, 0.55);
     // cirros: faixas finas e claras bem no alto
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < C.cirrus; i++) {
       const cx = Math.round(r() * w), cy = Math.round(h * (0.06 + r() * 0.08)), len = 30 + Math.round(r() * 40);
       for (let k = 0; k < len; k++) if ((k + i) % 3) R(g, mixHex(P.cloud, P.sky0, 0.55), (cx + k) % w, cy + (k > len * 0.6 ? 1 : 0), 1, 1);
     }

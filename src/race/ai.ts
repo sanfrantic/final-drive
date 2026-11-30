@@ -1,4 +1,5 @@
 // Oponentes: traçado, frenagem, ultrapassagem, nitro, box, colisões e classificação.
+import { applyAmbient, ambientId } from "../render/ambient";
 import { climbG, easeSlope, gravAcc, powerAt, slopePct, weightK } from "../game/power";
 import { T } from "../core/tuning";
 import { t } from "../core/i18n";
@@ -62,7 +63,9 @@ export function buildEnv() {
 // a corrida única usa o horário escolhido no menu dela; ao voltar ao menu principal, volta o horário dos Ajustes
 let todBefore: TimeOfDay | null = null;
 export function restoreTod() {
-  if (todBefore !== null) applyTOD(todBefore);
+  // volta ao ambiente neutro (menus, infinito, pista de testes) e ao horário dos Ajustes
+  if (ambientId() !== 'neutral') applyAmbient('neutral');
+  if (todBefore !== null || ambientId() !== 'neutral') applyTOD(todBefore !== null ? todBefore : ST.tod);
   todBefore = null;
 }
 /** Dados fixos de cada oponente (sorteados uma vez): a qualificação usa os mesmos na corrida. */
@@ -92,11 +95,10 @@ export const QUALI_RUNUP = 120;
  */
 export function startGp(practice?: boolean, grid?: GridSpec, quali = false) {
   practice = practice === true || quali;
-  if (practice && !quali) restoreTod();
-  else {
-    if (todBefore === null) todBefore = ST.tod;
-    applyTOD(rc.tod);
-  }
+  // ambiente da pista (cores, céu, nuvens) e o horário escolhido no menu (corrida única e Time Attack)
+  if (todBefore === null) todBefore = ST.tod;
+  applyAmbient(rc.track);
+  applyTOD(rc.tod);
   audioInit();
   playMusic();
   for (const id of ['menu', 'result']) show($(id), false);

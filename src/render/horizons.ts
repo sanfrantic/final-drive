@@ -1,6 +1,7 @@
 // Horizontes (guia de estilo > Horizonte e profundidade): conjuntos de camadas de fundo, do mais longe ao mais perto.
 // Cada camada é uma faixa de 2 telas de largura que se repete sem emenda; as cores saem da paleta do horário
 // (P) misturadas com a cor do horizonte (sky4): quanto mais longe, mais enevoada, fria e com menos contraste.
+import { ambientOf } from "./ambient";
 import { ST } from "../core/state";
 import { clamp, rng } from "../core/util";
 import { P, mixHex } from "./palette";
@@ -31,7 +32,7 @@ export function currentHorizon(): HorizonId {
     return sc === 'praia' ? 'baia' : sc === 'canion' || sc === 'deserto' ? 'canion' : 'alpes';
   }
   if (ST.mode === 'test') return 'alpes';
-  return rc.track === 'oito' ? 'alpes' : 'baia';
+  return ambientOf(rc.track).horizon; // horizonte do ambiente da pista (render/ambient.ts)
 }
 
 // ---------- utilidades ----------

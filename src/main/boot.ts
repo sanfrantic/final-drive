@@ -1,4 +1,5 @@
 // Inicialização: monta o menu e expõe ganchos de teste.
+import { ambientId } from "../render/ambient";
 import { BINDS } from "../input/binds";
 import type { TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
@@ -86,6 +87,10 @@ export function init() {
       return DLG.kind;
     },
     setLang: (l: string) => setLang(l as Lang),
+    /** ambiente da pista em uso (render/ambient.ts) e a cor de cima do céu de dia */
+    get ambient() {
+      return ambientId() + ':' + ST.P_DAY.sky0;
+    },
     /** comandos escolhidos (input/binds.ts) */
     get binds() {
       return BINDS;

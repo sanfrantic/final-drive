@@ -14,6 +14,7 @@ import { startIntro } from "../game/camera";
 import { findSeg, resetRace } from "../game/world";
 import { cornerLimit } from "../race/ai";
 import { applyTOD } from "../render/palette";
+import { applyAmbient } from "../render/ambient";
 import { BOARDS, IMG, T } from "../render/sprites";
 import { RAIL_EXT, addCliff, addRamp, addRoad, addSegment, addSprite, lastY, recolor, setTunnel, setWidth, setZone } from "../track/build";
 import { SEA_OFF } from "../render/road";
@@ -380,6 +381,7 @@ export function startEndless() {
   ST.cars = [];
   for (const s of ST.segs) s.cars.length = 0;
   manageTraffic();
+  applyAmbient('neutral'); // o infinito usa a paleta base (ambientes por paisagem ficam para depois)
   applyTOD('endless');
   fit();
   startIntro();

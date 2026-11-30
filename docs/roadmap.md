@@ -8,6 +8,7 @@
   - salvamento com versões;
   - acessibilidade;
   - revisão nativa das traduções.
+- **Ambiente e horário por pista (P131):** cada pista tem cores e céu próprios (como no Top Gear 2) e um horário padrão, que é o da campanha e vem marcado na corrida única e no Time Attack; o jogador pode correr em qualquer horário em qualquer pista. As pistas serão refeitas no editor de pistas, junto com os ambientes.
 - **Comandos remapeáveis (P130):** pilotagem, pausa e recomeçar o Time Attack, com 2 teclas e 2 botões por ação, num bloco próprio em OPÇÕES (6 blocos do mesmo tamanho). Também conta para a acessibilidade.
 - **Nome da pista:** a pista "Nuuvem" vai se chamar **Victory Bay**. A troca ainda não foi feita, a pedido do Victor.
 - **Pipeline:**
