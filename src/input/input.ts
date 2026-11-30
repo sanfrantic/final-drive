@@ -54,7 +54,8 @@ export function readPad() {
     if (b(1) || b(6)) out.brake = true;
     const a = b(0),
       st = b(9);
-    if (a && !ST.padPrev.a && (ST.state === 'menu' || ST.state === 'results' || ST.state === 'gpmenu' || ST.state === 'prmenu')) primary();
+    // menus, pausa e resultados no canvas leem o controle sozinhos; aqui só o resultado da campanha antiga
+    if (a && !ST.padPrev.a && ST.state === 'results' && ST.mode === 'race') primary();
     if (st && !ST.padPrev.start) togglePause();
     ST.padPrev = {
       a,

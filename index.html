@@ -91,12 +91,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
     <div class="small kbonly" data-i18n="h.menuHint">Enter, Espaço ou botão A do controle</div>
   </div></div>
 
-  <div id="pause" class="overlay hidden"><div class="panel">
-    <h1 data-i18n="h.paused">PAUSADO</h1>
-    <button id="btnResume" data-i18n="h.resume">CONTINUAR</button><button class="sec" id="btnRestart" data-i18n="h.restart">RECOMEÇAR</button><button class="sec" id="btnPauseCfg" data-i18n="h.settingsBtn">⚙ AJUSTES</button><button class="sec" id="btnMenu" data-i18n="h.menu">MENU</button>
-    <p class="small" data-i18n="h.pauseNote">Volume da música reduzido durante a pausa.</p>
-  </div></div>
-
   <div id="result" class="overlay hidden"><div class="panel">
     <h1 id="rTitle"></h1>
     <p>Seu tempo: <b id="rTime"></b><br>Tempo-alvo: <b id="rTarget"></b><br>Itens: <b id="rItems"></b></p>
@@ -104,49 +98,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
     <button id="btnAgain">CORRER DE NOVO</button>
   </div></div>
 
-  <div id="prMenu" class="overlay hidden"><div class="panel">
-    <h1 data-i18n="h.prTitle">TREINO LIVRE</h1>
-    <p class="small" data-i18n="h.prDesc">Sem oponentes e sem limite de voltas. Durante o treino, R recomeça do ponto de partida.</p>
-    <div class="row"><label for="pTrack" data-i18n="h.circuit">Circuito</label><select id="pTrack"><option value="nuuvem" data-i18n="h.trkNuuvem">Victory Bay</option><option value="oito" data-i18n="h.trkOito">Oito (pista em 8)</option></select></div>
-    <div class="row"><label for="pStart" data-i18n="h.startPoint">Ponto de partida</label><select id="pStart"><option value="0" selected data-i18n="h.sp0">Largada (parado)</option><option value="1" data-i18n="h.sp1">Setor 2 (em movimento)</option><option value="2" data-i18n="h.sp2">Setor 3 (em movimento)</option></select></div>
-    <div class="row"><label for="pGhost" data-i18n="h.ghost">Fantasma da melhor volta</label><input type="checkbox" id="pGhost" checked></div>
-    <div class="row"><label for="pFuel" data-i18n="h.fuelUse">Consumo de combustível</label><input type="checkbox" id="pFuel"></div>
-    <div class="row"><label for="pTire" data-i18n="h.tireWear">Desgaste dos pneus</label><input type="checkbox" id="pTire"></div>
-    <div class="row"><label for="pNitro" data-i18n="h.nitroLap">Nitro cheio a cada volta</label><input type="checkbox" id="pNitro"></div>
-    <button id="btnPrGo" data-i18n="h.begin">COMEÇAR</button><button class="sec" id="btnPrBack" data-i18n="h.back">VOLTAR</button>
-  </div></div>
-
-  <div id="gpMenu" class="overlay hidden"><div class="panel">
-    <h1 data-i18n="h.gpTitle">CORRIDA ÚNICA</h1>
-    <p class="small" data-i18n="h.gpDesc">Circuito fechado com box. Você larga em último.</p>
-    <div class="row"><label for="gTrack" data-i18n="h.circuit">Circuito</label><select id="gTrack"><option value="nuuvem" data-i18n="h.trkNuuvem">Victory Bay</option><option value="oito" data-i18n="h.trkOito">Oito (pista em 8)</option></select></div>
-    <div class="row"><label for="gLaps" data-i18n="h.laps">Voltas (1 a 99)</label><input type="number" id="gLaps" min="1" max="99" value="3" style="width:64px"></div>
-    <div class="row"><label for="gOpp" data-i18n="h.opp">Oponentes (0 a 19)</label><input type="number" id="gOpp" min="0" max="19" value="11" style="width:64px"></div>
-    <div class="row"><label for="gDiff" data-i18n="h.diff">Dificuldade (ritmo dos oponentes)</label><select id="gDiff"><option value="facil" data-i18n="h.easy">Fácil</option><option value="medio" selected data-i18n="h.medium">Médio</option><option value="dificil" data-i18n="h.hard">Difícil</option></select></div>
-    <div class="row"><label for="gElas" data-i18n="h.elastic">Elástico (aproxima o pelotão de você)</label><select id="gElas"><option value="off" data-i18n="h.off">Desligado</option><option value="leve" data-i18n="h.light">Leve</option><option value="medio" selected data-i18n="h.mid">Médio</option><option value="forte" data-i18n="h.strong">Forte</option></select></div>
-    <div class="row"><label for="gTod" data-i18n="h.tod">Horário</label><select id="gTod"><option value="day" selected data-i18n="h.day">Dia</option><option value="dusk" data-i18n="h.dusk">Entardecer</option><option value="night" data-i18n="h.night">Noite</option><option value="day2dusk" data-i18n="h.day2dusk">Dia → entardecer</option><option value="dusk2night" data-i18n="h.dusk2night">Entardecer → noite</option><option value="night2day" data-i18n="h.night2day">Noite → dia</option></select></div>
-    <div class="row"><label for="gFuel" data-i18n="h.fuelUse">Consumo de combustível</label><select id="gFuel"><option value="0" data-i18n="h.off">Desligado</option><option value="0.5" data-i18n="h.mul05">Baixo (0,5×)</option><option value="1" selected data-i18n="h.mul1">Normal (1×)</option><option value="2" data-i18n="h.mul2">Alto (2×)</option><option value="4" data-i18n="h.mul4">Muito alto (4×)</option></select></div>
-    <div class="row"><label for="gTire" data-i18n="h.tireWear">Desgaste dos pneus</label><select id="gTire"><option value="0" data-i18n="h.off">Desligado</option><option value="0.5" data-i18n="h.mul05">Baixo (0,5×)</option><option value="1" selected data-i18n="h.mul1">Normal (1×)</option><option value="2" data-i18n="h.mul2">Alto (2×)</option><option value="4" data-i18n="h.mul4">Muito alto (4×)</option></select></div>
-    <details style="text-align:left;margin:8px 0"><summary style="cursor:pointer" data-i18n="h.rivalNames">Nomes dos adversários</summary>
-      <p class="small" data-i18n="h.rivalNote">Nome e sobrenome, até 25 caracteres, sem acentos. Com menos oponentes, vale a ordem da lista.</p>
-      <div id="gNames" style="display:grid;grid-template-columns:1fr 1fr;gap:4px"></div></details>
-    <button id="btnGpGo" data-i18n="h.go">LARGAR</button><button class="sec" id="btnGpBack" data-i18n="h.back">VOLTAR</button>
-  </div></div>
-
-  <div id="enResult" class="overlay hidden"><div class="panel">
-    <h1 id="enTitle">FIM DO TEMPO</h1>
-    <p data-i18n="h.enStats">Distância: <b id="enDist"></b><br>Checkpoints: <b id="enCp"></b><br>Recorde: <b id="enBest"></b></p>
-    <button id="btnEnAgain" data-i18n="h.playAgain">JOGAR DE NOVO</button><button class="sec" id="btnEnMenu" data-i18n="h.menu">MENU</button>
-  </div></div>
-
-  <div id="gpResult" class="overlay hidden"><div class="panel">
-    <h1 id="gpTitle"></h1>
-    <table id="gpTable" style="margin:8px auto;border-collapse:collapse;font-size:12px"></table>
-    <button id="btnGpAgain" data-i18n="h.raceAgain">CORRER DE NOVO</button><button class="sec" id="btnGpEdit" data-i18n="h.editRace">AJUSTAR CORRIDA</button><button class="sec" id="btnGpMenu" data-i18n="h.menu">MENU</button>
-  </div></div>
-
-  <div id="fuelOut" class="overlay hidden"><div class="panel"><h1 data-i18n="h.noFuel">SEM COMBUSTÍVEL</h1><p data-i18n="h.noFuelDesc">O tanque secou e o carro parou.</p>
-    <button id="btnFuelRetry" data-i18n="h.restart">RECOMEÇAR</button><button class="sec" id="btnFuelMenu" data-i18n="h.menu">MENU</button></div></div>
   <div id="settings" class="overlay hidden"><div class="panel">
     <h1>AJUSTES DO PROTÓTIPO</h1>
     <p class="small" style="margin:0 0 6px">Tecla F2 ou ' abre e fecha · Esc fecha</p>

@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 125** (30/11/2026)
+Última versão: **Protótipo 126** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -205,6 +205,13 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Ainda pesado:** a seção do BOX (arquibancadas desenhadas polígono a polígono): ~6 ms de média e p95 de ~11 ms em 426×240. Candidata seguinte, depois dos números do Victor.
   - Observação: com "Mostrar FPS e cores" ligado, o contador de cores lê a tela inteira a cada 30 quadros (um engasgo periódico); a medição desliga isso.
 - **P125, medição do Victor (Windows, Edge 158, monitor de 75 Hz, 426×240):** 75 fps cravados em todas as 23 seções, nos dois modos. Desenho de 1 a 3,6 ms por quadro em média (BOX 3,6 e CASCATA 3,0 os maiores; pior quadro 7,6 ms, de um orçamento de 13,3 ms). Na placa de vídeo o desenho ficou 10–20% mais rápido na maioria das seções, com um tranco único de 40 ms na primeira seção (preparação inicial da placa). **Decisão do Victor: canvas na placa de vídeo como padrão** (quem desligar em Ajustes → Gráficos continua na CPU). Falta medir numa máquina mais fraca (vídeo integrado, Steam Deck).
+- **P126, fim dos menus em HTML para o jogador (pedido do Victor):** todas as telas que o jogador vê agora são desenhadas no canvas, no estilo do menu principal. Ficam em HTML só o painel F2 (Ajustes) e o painel da pista de testes, de desenvolvimento, e a campanha antiga (`?campanha=1`).
+  - **Peças comuns** (`src/ui/widgets.ts`): painel chanfrado, fundo listrado, cabeçalho com caminho, listas de opções com rolagem (`Row`: valor, setas, barra, botão principal), campo de texto escondido (nomes), faixa de dica, legenda de botões e leitura do controle. O menu principal passou a usar as mesmas peças.
+  - **CORRIDA ÚNICA e TIME ATTACK** (`src/ui/raceScreens.ts`): cartão do circuito à esquerda (traçado com um ponto dando a volta, extensão e recorde; < > ou setas trocam o circuito) e a lista à direita: voltas, oponentes, dificuldade, elástico, horário, combustível, pneus, ADVERSÁRIOS (lista dos 19 nomes, editáveis) e LARGAR; no Time Attack: ponto de partida, fantasma, combustível, pneus, nitro por volta e COMEÇAR. A tela de acerto volta para cá.
+  - **PAUSA:** janela sobre o jogo escurecido: CONTINUAR, RECOMEÇAR, SOM (música, efeitos e torcida) e MENU. Esc, P ou Start fecham; no Time Attack, R recomeça.
+  - **Resultados:** corrida única (VITÓRIA! / PÓDIO / Nº LUGAR, classificação com posição, piloto, tempo ou diferença, melhor volta e paradas, com rolagem centrada no jogador; CORRER DE NOVO, AJUSTAR CORRIDA, MENU), Infinito (FIM DO TEMPO ou NOVO RECORDE!, distância, checkpoints e recorde; JOGAR DE NOVO, MENU) e SEM COMBUSTÍVEL.
+  - Teclado, controle (direcional, A, B, Start), mouse e toque em todas; o controle é lido pelas próprias telas (o A não passa mais pelo `primary()`).
+  - Saíram do `index.html` os painéis de corrida única, treino, pausa, resultados e sem combustível. O teste de fumaça usa `__game.raceSet(circuito, oponentes)`, `__game.raceGo()` e `__game.dlg` e navega pela pausa com o teclado (20 verificações).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

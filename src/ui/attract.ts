@@ -124,7 +124,7 @@ function endDemoState() {
   for (const k of ['gas', 'brake', 'left', 'right', 'nitro'] as const) keys[k] = false;
   if (saved) Object.assign(rc, saved);
   saved = null;
-  for (const id of ['gpResult', 'pause', 'result']) show($(id), false);
+  show($('result'), false);
 }
 function demoToTitle() {
   ATT.phase = 'title';

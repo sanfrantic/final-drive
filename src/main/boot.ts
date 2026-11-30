@@ -18,6 +18,7 @@ import { el, fit, setMode, setRes, show, startTest } from "../ui/screens";
 import { benchBoot } from "../debug/bench";
 import { ATT, startBoot } from "../ui/attract";
 import { menuGo } from "../ui/mainMenu";
+import { DLG, go as raceGo, testSetGp } from "../ui/raceScreens";
 import { setLang } from "../ui/lang";
 import type { Lang } from "../core/i18n";
 
@@ -77,6 +78,12 @@ export function init() {
     },
     /** menu principal no canvas: escolhe um item (testes) */
     menuGo: (id: string) => menuGo(id),
+    /** testes: circuito e oponentes da corrida única, LARGAR/COMECAR e a janela aberta (pausa, resultados) */
+    raceSet: (track: string, opp: number) => testSetGp(track, opp),
+    raceGo: () => raceGo(),
+    get dlg() {
+      return DLG.kind;
+    },
     setLang: (l: string) => setLang(l as Lang),
     rc,
     startGp,

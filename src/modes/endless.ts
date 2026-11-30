@@ -1,6 +1,7 @@
 // Modo infinito: pista gerada trecho a trecho à frente do carro, com tráfego civil. Cada checkpoint soma tempo ao relógio
 // (o que sobra continua valendo, como no OutRun). A pista fica mais difícil até o 10º checkpoint e depois se mantém.
 // O objetivo é ir o mais longe possível antes de o tempo acabar.
+import { showEndlessResultsC } from "../ui/raceScreens";
 import { fmtDist } from "../core/units";
 import { T as TU } from "../core/tuning";
 import { t } from "../core/i18n";
@@ -345,7 +346,7 @@ export function startEndless() {
   TOD_CPS = TU.infinito.horarioCheckpoints;
   audioInit();
   playMusic();
-  for (const id of ['gpMenu', 'prMenu', 'gpResult', 'enResult', 'menu', 'result', 'pause']) show($(id), false);
+  for (const id of ['menu', 'result']) show($(id), false);
   show(el.testPanel, false);
   ST.mode = 'endless';
   ST.gp = null;
@@ -435,10 +436,5 @@ export function showEndlessResults() {
   if (rec) try {
     localStorage.setItem(BEST_KEY, String(m));
   } catch (_) {}
-  $('enTitle').textContent = rec ? t('h.newRecord') : t('h.timeUp');
-  $('enDist').textContent = fmtKm(m);
-  $('enCp').textContent = String(EN.cp);
-  $('enBest').textContent = fmtKm(Math.max(m, EN.best));
-  show($('enResult'), true);
-  $('btnEnAgain').focus();
+  showEndlessResultsC(m, EN.cp, Math.max(m, EN.best), rec);
 }

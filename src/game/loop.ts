@@ -10,6 +10,7 @@ import { gpTick } from "../race/ai";
 import { endlessTick } from "../modes/endless";
 import { quantize } from "../render/color";
 import { BENCH, benchRecord, benchStep } from "../debug/bench";
+import { raceScreensDraw, raceScreensTick } from "../ui/raceScreens";
 import { updateCycle } from "../render/palette";
 import { render } from "../render/render";
 import { IMG, T } from "../render/sprites";
@@ -91,6 +92,7 @@ export function countColors() {
 export function frame(now: number) {
   const dt = Math.min(0.25, (now - ST.last) / 1000);
   ST.last = now;
+  raceScreensTick(dt); // telas no canvas (corrida única, pausa, resultados): antes da simulação, ver ui/raceScreens.ts
   if (BENCH.on) {
     benchStep(dt); // medição de desempenho: câmera andando pela seção, sem simulação
   } else if (ST.state === 'setup') {
@@ -108,9 +110,10 @@ export function frame(now: number) {
   }
   const tDraw = performance.now();
   if (ST.state === 'setup') setupFrame(dt);
-  else if (ST.state !== 'menu' || ST.settingsOpen) render(); // o menu principal tem fundo próprio
+  else if (ST.state !== 'menu' && ST.state !== 'gpmenu' && ST.state !== 'prmenu' || ST.settingsOpen) render(); // os menus têm fundo próprio
   attractDraw();
   menuDraw();
+  raceScreensDraw();
   drawTrans();
   quantize();
   if (BENCH.on) benchRecord(performance.now() - tDraw, dt);

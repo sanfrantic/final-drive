@@ -8,27 +8,27 @@ import { U, setUnits } from "../core/units";
 import { applyTuning, resetTuning, tuningChanged, tuningText } from "../core/tuning";
 import type { GameMode, SpriteDef, TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
-import { applySound, audioInit, playMusic, sfx, stopMusic, vol } from "../audio/audio";
+import { applySound, audioInit, playMusic, sfx, vol } from "../audio/audio";
 import { GPU_KEY, KMH_BASE, PHYS_DEF, RES_KEY, gpuCanvas, params, recalcConsts } from "../core/config";
 import { benchBoth } from "../debug/bench";
 import { fmt } from "../core/util";
 import { endIntro, startIntro } from "../game/camera";
 import { makeCars, resetRace } from "../game/world";
 import { buildTest, jumpTo, nextSectionAhead } from "../modes/testTrack";
-import { showEndlessResults, startEndless } from "../modes/endless";
-import { startGp } from "../race/ai";
+import { showEndlessResults } from "../modes/endless";
 import { rc } from "../race/rules";
 import { buildBG } from "../render/background";
 import { applyTOD } from "../render/palette";
 import { T } from "../render/sprites";
 import { buildRace, recolor } from "../track/build";
 import { $, field } from "./dom";
-import { goGp, goPractice, openGpMenu, showGpResults, toMenu } from "./gpScreens";
+import { DLG, closePause, openPause, showGpResultsC } from "./raceScreens";
 
 // ================= Telas =================
 /** Elementos da página por id. Tipados como campo de formulário porque muitos são inputs/selects. */
 export const el: Record<string, HTMLInputElement> = {};
-export function show(o: Element, v: boolean) {
+export function show(o: Element | null, v: boolean) {
+  if (!o) return;
   o.classList.toggle('hidden', !v);
 }
 export function setMode(m: GameMode) {
@@ -54,7 +54,6 @@ export function startTest() {
   sfx('go');
   show(el.menu, false);
   show(el.result, false);
-  show(el.pause, false);
 }
 export function start() {
   audioInit();
@@ -64,7 +63,6 @@ export function start() {
   startIntro();
   show(el.menu, false);
   show(el.result, false);
-  show(el.pause, false);
 }
 export function primary() {
   if (ST.settingsOpen) return;
@@ -72,40 +70,20 @@ export function primary() {
     endIntro();
     return;
   }
-  if (ST.state === 'gpmenu') {
-    goGp();
-    return;
-  }
-  if (ST.state === 'prmenu') {
-    goPractice();
-    return;
-  }
-  if (ST.state === 'results' && ST.mode === 'gp') {
-    startGp();
-    return;
-  }
-  if (ST.state === 'results' && ST.mode === 'endless') {
-    startEndless();
-    return;
-  }
+  // corrida única, time attack, pausa e resultados: telas no canvas (ui/raceScreens.ts), com teclado e controle próprios
+  if (ST.state === 'gpmenu' || ST.state === 'prmenu' || ST.state === 'results' && ST.mode !== 'race') return;
   if (ST.state === 'menu') {
     ST.SHOW_CAMPAIGN ? start() : menuActivate();
   } else if (ST.state === 'results') start();else if (ST.state === 'paused' && ST.mode === 'test') togglePause();else if (ST.state === 'paused') togglePause();
 }
 export function togglePause() {
   if (ST.settingsOpen) return;
-  if (ST.state === 'race' || ST.state === 'countdown' || ST.state === 'intro') {
-    ST.prevState = ST.state;
-    ST.state = 'paused';
-    show(el.pause, true);
-  } else if (ST.state === 'paused') {
-    ST.state = ST.prevState;
-    show(el.pause, false);
-  }
+  if (ST.state === 'race' || ST.state === 'countdown' || ST.state === 'intro') openPause();
+  else if (ST.state === 'paused') closePause();
 }
 export function showResults() {
   if (ST.mode === 'gp') {
-    showGpResults();
+    showGpResultsC();
     return;
   }
   if (ST.mode === 'endless') {
@@ -202,35 +180,12 @@ export function info() {
   el.sInfo.textContent = 'Pista: ' + ST.finishIdx + ' segmentos · tempo ideal (sem erros) ' + ST.ideal.toFixed(1) + ' s · tempo-alvo ' + ST.target + ' s · escala atual ' + ST.curScale.toFixed(2) + '×. Use ?alvo=80 no endereço para testar outro tempo-alvo.';
 }
 export function init() {
-  ['menu', 'pause', 'result', 'settings', 'mTarget', 'rTitle', 'rTime', 'rTarget', 'rItems', 'rPrize', 'btnStart', 'btnResume', 'btnRestart', 'btnAgain', 'btnClose', 'gear', 'debug', 'touch', 'box', 'sRes', 'sColor', 'sScale', 'sFog', 'sAuto', 'sSound', 'sDebug', 'sInfo', 'tbGas', 'btnTest', 'btnMenu', 'testPanel', 'tpBody', 'tpToggle', 'tpPrev', 'tpNext', 'tpRep', 'tpSpeed', 'tpTable', 'tpPhys', 'tpCopy', 'stage', 'tpTraffic', 'fuelOut'].forEach(id => el[id] = $(id));
+  ['menu', 'result', 'settings', 'mTarget', 'rTitle', 'rTime', 'rTarget', 'rItems', 'rPrize', 'btnStart', 'btnAgain', 'btnClose', 'gear', 'debug', 'touch', 'box', 'sRes', 'sColor', 'sScale', 'sFog', 'sAuto', 'sSound', 'sDebug', 'sInfo', 'tbGas', 'btnTest', 'testPanel', 'tpBody', 'tpToggle', 'tpPrev', 'tpNext', 'tpRep', 'tpSpeed', 'tpTable', 'tpPhys', 'tpCopy', 'stage', 'tpTraffic'].forEach(id => el[id] = $(id));
   ST.settingsOpen = false;
   ST.prevState = 'menu';
   el.btnStart.onclick = start;
-  $('btnFuelRetry').onclick = () => {
-    show(el.fuelOut, false);
-    startTest();
-  };
-  $('btnFuelMenu').onclick = () => {
-    show(el.fuelOut, false);
-    toMenu();
-  };
   el.btnTest.onclick = startTest;
   $('btnTestDbg').onclick = () => { closeSettings(); startTest(); };
-  el.btnMenu.onclick = () => {
-    show(el.pause, false);
-    if (ST.mode === 'endless' || ST.mode === 'gp') {
-      toMenu();
-      return;
-    }
-    ST.state = 'menu';
-    stopMusic(0.6);
-    if (ST.mode !== 'race') setMode('race');
-    show(el.menu, true);
-  };
-  el.btnRestart.onclick = () => {
-    show(el.pause, false);
-    ST.mode === 'test' ? startTest() : ST.mode === 'gp' ? startGp(!!(ST.gp && ST.gp.practice)) : ST.mode === 'endless' ? startEndless() : start();
-  };
   el.tpToggle.onclick = () => {
     el.tpBody.classList.toggle('hidden');
     fit();
@@ -263,11 +218,6 @@ export function init() {
     } catch (_) {}
   };
   el.btnAgain.onclick = start;
-  el.btnResume.onclick = togglePause;
-  $('btnPauseCfg').onclick = () => {
-    ST.settingsOpen = true;
-    show(el.settings, true);
-  };
   el.gear.onclick = openSettings;
   el.btnClose.onclick = closeSettings;
   initSettingsTabs();
@@ -469,7 +419,7 @@ export function openSettings() {
 export function closeSettings() {
   ST.settingsOpen = false;
   show(el.settings, false);
-  if (ST.state === 'paused' && el.pause.classList.contains('hidden')) ST.state = ST.prevState;
+  if (ST.state === 'paused' && DLG.kind !== 'pause') ST.state = ST.prevState;
   el.box.focus && el.box.focus();
 }
 /** F2 / ': abre ou fecha. */

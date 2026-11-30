@@ -72,7 +72,7 @@ export function startGp(practice?: boolean) {
   }
   audioInit();
   playMusic();
-  for (const id of ['gpMenu', 'prMenu', 'gpResult', 'menu', 'result', 'pause']) show($(id), false);
+  for (const id of ['menu', 'result']) show($(id), false);
   ST.mode = 'gp';
   buildCircuit();
   resetRace();

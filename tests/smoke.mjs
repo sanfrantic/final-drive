@@ -23,16 +23,19 @@ await page.keyboard.press('Enter'); await wait(900);
 check(await st() === 'menu', 'APERTE START leva ao menu principal');
 // idiomas: inglês e japonês (textos em HTML) e de volta ao português
 await page.evaluate(() => window.__game.setLang('en')); await wait(400);
-check(await page.textContent('#btnGpGo') !== null && await page.evaluate(() => document.documentElement.lang) === 'en', 'idioma inglês aplica nos menus');
+check(await page.evaluate(() => document.documentElement.lang) === 'en', 'idioma inglês aplica nos menus');
 await page.evaluate(() => window.__game.setLang('ja')); await wait(400);
 check(await page.evaluate(() => document.documentElement.lang) === 'ja', 'idioma japonês aplica nos menus');
 await page.evaluate(() => window.__game.setLang('pt')); await wait(400);
 check(await page.evaluate(() => document.documentElement.lang) === 'pt-BR', 'volta ao português');
 await page.keyboard.press('Enter'); await wait(200);
-check(await st() === 'gpmenu', 'Enter abre a corrida única');
-await page.click('#btnGpBack');
+check(await st() === 'gpmenu', 'Enter abre a corrida única (canvas)');
+await page.keyboard.press('Escape'); await wait(100);
+check(await st() === 'menu', 'Esc volta da corrida única ao menu');
 // treino livre: fecha uma volta
-await page.evaluate(() => window.__game.menuGo('practice')); await wait(100); await page.click('#btnPrGo'); await wait(200);
+await page.evaluate(() => window.__game.menuGo('practice')); await wait(100);
+for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
+await page.keyboard.press('Enter'); await wait(200);
 check(await st() === 'setup', 'treino abre a tela de acerto');
 await page.keyboard.press('ArrowRight'); await wait(50);
 check(await page.evaluate(() => JSON.parse(localStorage.getItem('finaldrive.profile')).setup.down) === 1, 'acerto muda e fica salvo');
@@ -41,18 +44,21 @@ check(await st() === 'intro' || await st() === 'countdown' || await st() === 'ra
 await page.evaluate(() => { const g = window.__game, L = g.trackLength; g.keys.gas = true; g.gp.prog = L - 60 * 200; g.posv = ((L - 60 * 200 - g.PLAYER_Z_()) % L + L) % L; g.gp.lastPos = g.posv; });
 await wait(5000);
 check(await page.evaluate(() => window.__game.gp.lapsDone) >= 1, 'treino livre conta voltas');
-await page.keyboard.press('Escape'); await page.click('#btnMenu'); await wait(200);
+await page.keyboard.press('Escape'); await wait(100);
+check(await page.evaluate(() => window.__game.dlg) === 'pause' && await st() === 'paused', 'Esc abre a pausa no canvas');
+await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(200);
+check(await st() === 'menu', 'pausa > MENU volta ao menu');
 // corrida única no Oito
-await page.evaluate(() => window.__game.menuGo('gp')); await page.selectOption('#gTrack', 'oito'); await page.fill('#gOpp', '5'); await page.click('#btnGpGo'); await wait(100);
+await page.evaluate(() => { window.__game.menuGo('gp'); window.__game.raceSet('oito', 5); window.__game.raceGo(); }); await wait(100);
 await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await wait(2500);
 await page.keyboard.press('Enter'); await wait(3800);
 check(await st() === 'race', 'corrida única no Oito larga');
 check(await page.evaluate(() => window.__game.cars.length) === 5, 'cinco oponentes no grid');
-await page.keyboard.press('Escape'); await page.click('#btnMenu'); await wait(200);
+await page.keyboard.press('Escape'); await wait(100); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(200);
 // modo infinito
 await page.evaluate(() => window.__game.menuGo('endless')); await wait(200); await page.keyboard.press('Enter'); await wait(3800);
 check(await st() === 'race', 'modo infinito larga');
-await page.keyboard.press('Escape'); await page.click('#btnMenu'); await wait(300);
+await page.keyboard.press('Escape'); await wait(100); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(300);
 check(await st() === 'menu', 'modo infinito volta ao menu');
 // pista de testes
 await page.evaluate(() => window.__game.menuGo('test')); await wait(300);

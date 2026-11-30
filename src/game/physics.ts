@@ -1,4 +1,5 @@
 // Física do carro e colisões com o cenário.
+import { showFuelOut } from "../ui/raceScreens";
 import { curModel } from "../render/carModels";
 import { t } from "../core/i18n";
 import { SIDES, type Segment, type SpriteInst } from "../core/types";
@@ -238,7 +239,7 @@ export function update(dt: number) {
         if (ST.speed > lim) ST.speed = Math.max(lim, ST.speed - ST.MAX_SPEED * 0.5 * dt);
       } else if (ST.speed <= 1 && drive) {
         ST.state = 'fuelout';
-        show(el.fuelOut, true);
+        showFuelOut();
       }
     }
   }

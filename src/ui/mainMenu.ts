@@ -12,41 +12,30 @@ import { ST } from "../core/state";
 import { t, I18N, LANGS, type Lang } from "../core/i18n";
 import { text, textW } from "../render/font";
 import { P, mixHex } from "../render/palette";
-import { IMG } from "../render/sprites";
 import { sfx, audioInit } from "../audio/audio";
-import { openGpMenu, openPrMenu } from "./gpScreens";
+import { openGpMenu, openPrMenu } from "./raceScreens";
 import { startEndless } from "../modes/endless";
 import { openSettings, startTest } from "./screens";
-import { CAR_COLORS, NAME_MAX, cleanName, playerName, saveProfile } from "./profile";
+import { CAR_COLORS, NAME_MAX, playerName, saveProfile } from "./profile";
 import { setLang } from "./lang";
-import { smallText, smallW } from "../render/fontSmall";
+import { smallText } from "../render/fontSmall";
+import { type G, type Row, CARD_ON, LANG_SHOW, R, background, canvasPos, drawList, endTextEdit, header, inRect, keepVisible, nextRow, padEdges, panel, plain, prompts, rowActivate, rowClick, startTextEdit, textEditing, ticker, visRows, wrap } from "./widgets";
 import { endlessBest, records } from "../race/records";
 import { fmtKm } from "../modes/endless";
 import { backToTitle } from "./attract";
 
-type G = CanvasRenderingContext2D;
 /** tab: aba; sel: cartão escolhido em cada aba; sub: bloco de OPÇÕES aberto (-1 = nenhum); row: linha na lista */
-export const MM = { tab: 0, sel: [1, 0], t: 0, editing: -1, scroll: 0, sub: -1, row: 0 };
+export const MM = { tab: 0, sel: [1, 0], t: 0, scroll: 0, sub: -1, row: 0 };
 const TABS = 2;
-const R = (g: G, c: string, x: number, y: number, w: number, h: number) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-/** painel com o canto de cima à esquerda chanfrado */
-function panel(g: G, x: number, y: number, w: number, h: number, col: string, ch = 6, edge?: string) {
-  for (let r = 0; r < h; r++) { const cut = Math.max(0, ch - r); R(g, col, x + cut, y + r, w - cut, 1); }
-  if (edge) { for (let r = 0; r < ch; r++) R(g, edge, x + ch - r - 1, y + r, 1, 1); R(g, edge, x + ch, y, w - ch, 1); R(g, edge, x, y + ch, 1, h - ch); R(g, edge, x, y + h - 1, w, 1); R(g, edge, x + w - 1, y, 1, h); }
-}
-function dither(g: G, x: number, y: number, w: number, h: number, c: string, ph = 0) {
-  g.fillStyle = c;
-  for (let j = 0; j < h; j++) for (let i = (j + ph) & 1; i < w; i += 2) g.fillRect(x + i, y + j, 1, 1);
-}
 // ---------- itens ----------
 type Item = { id: string; name: () => string; desc: () => string; run: () => void; locked?: boolean };
 const PLAY: Item[] = [
   { id: 'campaign', name: () => t('mm_campaign'), desc: () => t('mm_dCampaign'), run: () => {}, locked: true },
-  { id: 'gp', name: () => t('singleRace'), desc: () => t('mm_dGp'), run: openGpMenu },
+  { id: 'gp', name: () => t('singleRace'), desc: () => t('mm_dGp'), run: () => openGpMenu() },
   { id: 'multi', name: () => t('mm_multi'), desc: () => t('mm_dMulti'), run: () => {}, locked: true },
   { id: 'endless', name: () => t('mm_endless'), desc: () => t('mm_dEndless'), run: () => startEndless() },
-  { id: 'practice', name: () => t('mm_timeAttack'), desc: () => t('mm_dPractice'), run: openPrMenu },
-  { id: 'test', name: () => t('mm_test'), desc: () => t('mm_dTest'), run: startTest, locked: false }
+  { id: 'practice', name: () => t('mm_timeAttack'), desc: () => t('mm_dPractice'), run: () => openPrMenu() },
+  { id: 'test', name: () => t('mm_test'), desc: () => t('mm_dTest'), run: () => startTest(), locked: false }
 ];
 // ---------- OPÇÕES: cada linha liga a um controle dos Ajustes (id) ou é um campo do perfil ----------
 type Opt = { label: () => string; id?: string; kind: 'edit' | 'select' | 'check' | 'range' | 'button'; key?: 'name' | 'surname'; run?: () => void };
@@ -73,14 +62,13 @@ const BLOCKS: Block[] = [
     { label: () => t('mm_ground'), id: 'fGround', kind: 'check' },
     { label: () => t('mm_posts'), id: 'fPosts', kind: 'check' },
     { label: () => t('mm_fog'), id: 'sFog', kind: 'check' },
-    { label: () => t('mm_advanced'), kind: 'button', run: openSettings }
+    { label: () => t('mm_advanced'), kind: 'button', run: () => openSettings() }
   ] },
   { id: 'records', name: () => t('mm_records'), desc: () => t('mm_dRecords'), rows: [] }
 ];
-const curRows = () => (MM.sub >= 0 ? BLOCKS[MM.sub].rows : []);
+let ROWS: Row[] = [];
+const curRows = () => (MM.sub >= 0 ? ROWS : []);
 const ctl = (id?: string) => (id ? document.getElementById(id) as (HTMLInputElement & HTMLSelectElement) | null : null);
-/** texto de um controle na fonte do jogo (sem acentos e sem símbolos que ela não tem) */
-const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/×/g, 'X').replace(/·/g, '/').toUpperCase().replace(/[^A-Z0-9 .,:\-\/!?%+()<>]/g, '').trim();
 function optValue(o: Opt): string {
   if (o.kind === 'edit') return ST.profile[o.key!] || '-';
   if (o.kind === 'button') return '>';
@@ -94,8 +82,6 @@ function optValue(o: Opt): string {
 }
 function optStep(o: Opt, d: number) {
   const c = ctl(o.id);
-  if (o.kind === 'edit') { startEdit(o.key === 'name' ? 0 : 1); return; }
-  if (o.kind === 'button') { o.run && o.run(); return; }
   if (!c) return;
   if (o.kind === 'check') {
     c.checked = !c.checked;
@@ -114,6 +100,21 @@ function optStep(o: Opt, d: number) {
   }
   sfx('beep');
 }
+let editKey = '';
+/** linha da lista (widgets.ts) para uma opção ligada aos Ajustes ou ao perfil */
+export function optRow(o: Opt): Row {
+  const r: Row = { label: o.label, value: () => optValue(o) };
+  if (o.kind === 'edit') {
+    const key = o.key!;
+    r.act = () => { editKey = key; startTextEdit(() => ST.profile[key], v => { ST.profile[key] = v; saveProfile(); const h = document.getElementById(key === 'name' ? 'mName' : 'mSurname') as HTMLInputElement | null; if (h) h.value = v; }, NAME_MAX, () => { editKey = ''; sfx('beep'); }); };
+    r.editing = () => textEditing() && editKey === key;
+  } else if (o.kind === 'button') r.act = () => o.run && o.run();
+  else r.step = d => optStep(o, d);
+  if (o.kind === 'range') r.frac = () => { const c = ctl(o.id); return c ? +c.value / 100 : 0; };
+  return r;
+}
+/** linhas de um bloco de OPÇÕES pelo id (a pausa usa as de som) */
+export const blockRows = (id: string) => (BLOCKS.find(b => b.id === id) || BLOCKS[0]).rows.map(optRow);
 const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 // layout relativo ao tamanho da tela (a resolução é escolhida em Ajustes: 256×224 a 426×240), com margens e
 // espaços proporcionais à largura para a tela respirar
@@ -131,24 +132,16 @@ function layout() {
     x1 = M + bw + gap, x2 = x1 + sw + gap, sw2 = aw - bw - sw - 2 * gap;
   CARDS = [[M, TOP, bw, ah], [x1, TOP, sw, sh], [x2, TOP, sw2, sh], [x1, TOP + sh + gap, sw, ah - sh - gap], [x2, TOP + sh + gap, sw2, ah - sh - gap]];
 }
-/** texto em até duas linhas dentro da largura w (quebra no espaço) */
-function wrap(s: string, w: number): string[] {
-  if (textW(s) <= w || s.indexOf(' ') < 0) return [s];
-  const p = s.split(' ');
-  let a = p[0], i = 1;
-  while (i < p.length && textW(a + ' ' + p[i]) <= w) a += ' ' + p[i++];
-  return [a, p.slice(i).join(' ')];
-}
 const NAV: Record<string, number[]> = { ArrowRight: [1, 2, 2, 4, 4], ArrowLeft: [0, 0, 1, 0, 3], ArrowDown: [0, 3, 4, 3, 4], ArrowUp: [0, 1, 2, 1, 2] };
 
 /** chamado ao abrir o menu (vindo do título ou voltando de um modo) */
 export function menuOpen() {
   MM.t = 0;
-  MM.editing = -1;
+  endTextEdit();
 }
 /** lista de um bloco: título em cima, linhas de 12 px com 4 px de respiro */
 const ROW_H = 16, ROW_IN = 12, LIST_TOP = () => TOP + 16;
-function visRows() { return Math.max(3, Math.floor((BOT - LIST_TOP() + (ROW_H - ROW_IN)) / ROW_H)); }
+const listVis = () => visRows(BOT - LIST_TOP());
 function langStep(d: number) {
   const i = LANGS.indexOf(I18N.lang);
   setLang(LANGS[(i + d + LANGS.length) % LANGS.length] as Lang);
@@ -173,11 +166,12 @@ export function menuActivate() {
   }
   if (MM.tab === 1) {
     if (MM.sub < 0) openBlock(MM.sel[1]);
-    else if (curRows().length) optStep(curRows()[MM.row], 1);
+    else if (curRows().length) rowActivate(curRows()[MM.row]);
   }
 }
 function openBlock(i: number) {
   MM.sub = i;
+  ROWS = BLOCKS[i].rows.map(optRow);
   MM.row = 0;
   MM.scroll = 0;
   MM.t = 0;
@@ -201,13 +195,13 @@ function move(code: string) {
   } else {
     const rows = curRows();
     if (!rows.length) return;
-    if (code === 'ArrowDown' && MM.row < rows.length - 1) { MM.row++; sfx('beep'); }
-    if (code === 'ArrowUp' && MM.row > 0) { MM.row--; sfx('beep'); }
+    const was = MM.row;
+    if (code === 'ArrowDown') MM.row = nextRow(rows, MM.row, 1);
+    if (code === 'ArrowUp') MM.row = nextRow(rows, MM.row, -1);
+    if (MM.row !== was) sfx('beep');
     const o = rows[MM.row];
-    if ((code === 'ArrowLeft' || code === 'ArrowRight') && o.kind !== 'edit' && o.kind !== 'button') optStep(o, code === 'ArrowLeft' ? -1 : 1);
-    const v = visRows();
-    if (MM.row < MM.scroll) MM.scroll = MM.row;
-    if (MM.row >= MM.scroll + v) MM.scroll = MM.row - v + 1;
+    if ((code === 'ArrowLeft' || code === 'ArrowRight') && o.step) o.step(code === 'ArrowLeft' ? -1 : 1);
+    MM.scroll = keepVisible(MM.row, MM.scroll, listVis());
   }
 }
 function setTab(i: number) {
@@ -219,43 +213,19 @@ function setTab(i: number) {
   sfx('beep');
 }
 // ---------- edição do nome (campo de texto escondido: funciona com teclado físico e com o teclado do celular) ----------
-let inp: HTMLInputElement | null = null;
-function startEdit(row: number) {
-  if (!inp) return;
-  MM.editing = row;
-  const key = row === 0 ? 'name' : 'surname';
-  inp.value = ST.profile[key];
-  inp.maxLength = NAME_MAX;
-  inp.focus();
-  inp.setSelectionRange(inp.value.length, inp.value.length);
-}
-function endEdit() {
-  MM.editing = -1;
-  if (inp) inp.blur();
-}
 // ---------- passo (controle) ----------
 let padPrev: Record<string, boolean> = {};
 export function menuTick(dt: number) {
   if (ST.state !== 'menu' || ST.settingsOpen) return;
   MM.t += dt;
   if (lockShake > 0) lockShake -= dt;
-  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  for (const gp of pads) {
-    if (!gp) continue;
-    const b = (i: number) => !!(gp.buttons[i] && gp.buttons[i].pressed);
-    const now: Record<string, boolean> = {
-      ArrowLeft: b(14) || gp.axes[0] < -0.5, ArrowRight: b(15) || gp.axes[0] > 0.5,
-      ArrowUp: b(12) || gp.axes[1] < -0.5, ArrowDown: b(13) || gp.axes[1] > 0.5,
-      back: b(1), lb: b(4), rb: b(5)
-    };
-    for (const k in now) if (now[k] && !padPrev[k]) {
-      if (k === 'back') back();
-      else if (k === 'lb') setTab(MM.tab - 1);
-      else if (k === 'rb') setTab(MM.tab + 1);
-      else move(k);
-    }
-    padPrev = now;
-    break;
+  for (const k of padEdges(padPrev)) {
+    if (textEditing()) continue;
+    if (k === 'back') back();
+    else if (k === 'a') menuActivate();
+    else if (k === 'lb') setTab(MM.tab - 1);
+    else if (k === 'rb') setTab(MM.tab + 1);
+    else if (k !== 'start') move(k);
   }
 }
 // ---------- desenho ----------
@@ -405,36 +375,13 @@ function playTab(g: G) { cardGrid(g, PLAY, MM.sel[0], cardArt); }
 function optionsTab(g: G) {
   if (MM.sub < 0) { cardGrid(g, BLOCKS, MM.sel[1], optArt); return; }
   // bloco aberto: título com o caminho e a lista
-  const bk = BLOCKS[MM.sub], head = t('mm_options') + ' /', hw = smallW(head);
-  smallText(g, head, M, TOP + 3, P.rock, null);
-  text(g, bk.name(), M + hw + 4, TOP + 1, P.gold, 1, P.black);
-  R(g, P.pur, M, TOP + 11, ST.W - 2 * M, 1);
-  HEADR = [M - 2, TOP - 2, hw + 8 + textW(bk.name()), 14];
+  const bk = BLOCKS[MM.sub];
+  HEADR = header(g, t('mm_options'), bk.name(), TOP);
   if (!bk.rows.length) { recordsList(g); return; }
-  const v = visRows(), rw = ST.W - 2 * M, rows = bk.rows, lx = M + 10;
-  for (let k = 0; k < v && MM.scroll + k < rows.length; k++) {
-    const i = MM.scroll + k, o = rows[i], y = LIST_TOP() + k * ROW_H, on = MM.row === i,
-      intro = Math.max(0, 1 - (MM.t - 0.04 * k) * 5), ox = Math.round(intro * intro * 40);
-    panel(g, M + ox, y, rw, ROW_IN, on ? CARD_ON() : P.dark, 4, on ? (Math.floor(MM.t * 4) % 2 ? P.gold : P.goldD) : undefined);
-    text(g, o.label(), lx + ox, y + 2, on ? P.white : P.rock, 1, P.black);
-    const editing = o.kind === 'edit' && MM.editing === (o.key === 'name' ? 0 : 1),
-      val0 = editing && inp ? cleanName(inp.value, NAME_MAX) + (Math.floor(MM.t * 3) % 2 ? '_' : ' ') : optValue(o),
-      arrows = on && (o.kind === 'select' || o.kind === 'range' || o.kind === 'check'),
-      val = arrows ? '< ' + val0 + ' >' : val0;
-    text(g, val, ST.W - M - 10 + ox - textW(val), y + 2, editing ? P.gold : on ? P.white : P.rock, 1, P.black);
-    if (o.kind === 'range') {
-      const c = ctl(o.id), f = c ? +c.value / 100 : 0, bx = lx + textW(o.label()) + 12 + ox, bw = ST.W - M - 10 - textW(val) - 12 - bx;
-      if (bw > 24) { R(g, mixHex(P.dark, P.black, 0.4), bx, y + 4, bw, 3); R(g, on ? P.gold : P.rock, bx, y + 4, Math.round(bw * f), 3); }
-    }
-  }
-  // barra de rolagem
-  if (rows.length > v) {
-    const x = ST.W - M + 3, y0 = LIST_TOP(), hh = v * ROW_H - (ROW_H - ROW_IN), bh = Math.max(6, hh * v / rows.length), by = y0 + (hh - bh) * MM.scroll / (rows.length - v);
-    R(g, mixHex(P.dark, P.black, 0.4), x, y0, 2, hh);
-    R(g, P.rock, x, by, 2, bh);
-  }
+  LISTHIT = drawList(g, ROWS, MM.row, MM.scroll, M, LIST_TOP(), ST.W - 2 * M, BOT - LIST_TOP(), MM.t);
 }
 let HEADR: [number, number, number, number] = [0, 0, 0, 0];
+let LISTHIT: { i: number; r: [number, number, number, number] }[] = [];
 function fmtLap(s: number) {
   const m = Math.floor(s / 60), r = s - m * 60;
   return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2);
@@ -456,62 +403,18 @@ function recordsList(g: G) {
     text(g, c, ST.W - M - 10 + ox - textW(c), y + 2, c.startsWith('-') ? P.rockD : P.gold, 1, P.black);
   });
 }
-const LANG_SHOW: Record<string, string> = { pt: 'PORTUGUES', en: 'ENGLISH', ja: 'にほんご' };
-function ticker(g: G) {
-  const x = M, y = ST.H - 25, w = ST.W - 2 * M, h = 9;
-  panel(g, x, y, w, h, P.dark, 3);
-  R(g, P.pur, x + 3, y, 7, h);
-  smallText(g, 'I', x + 5, y + 2, P.white, null);
-  const tip = (MM.tab === 0 ? PLAY[MM.sel[0]].desc() : MM.editing >= 0 ? t('mm_editHint') : MM.sub < 0 ? BLOCKS[MM.sel[1]].desc() : curRows().length ? t('mm_dOptions') : t('mm_dRecords')) + '     ';
-  const tw = smallW(tip) + 6, tx = x + 14 - ((MM.t * 24) % tw);
-  g.save();
-  g.beginPath();
-  g.rect(x + 12, y, w - 14, h);
-  g.clip();
-  smallText(g, tip, tx, y + 2, P.white, null);
-  smallText(g, tip, tx + tw, y + 2, P.white, null);
-  g.restore();
-}
-function btnIcon(g: G, x: number, y: number, label: string) {
-  for (let r = 0; r < 7; r++) { const hw = [2, 3, 3, 3, 3, 3, 2][r]; R(g, P.rock, x + 3 - hw, y + r, hw * 2 + 1, 1); }
-  smallText(g, label, x + 2, y + 1, P.dark, null);
-}
-function prompts(g: G) {
-  const items: [string, string][] = [['A', t('mm_select')], ['B', t('mm_back')]];
-  let x = ST.W - M;
-  const y = ST.H - 11;
-  for (let i = items.length - 1; i >= 0; i--) {
-    const [k, l] = items[i], w = 10 + smallW(l);
-    x -= w;
-    btnIcon(g, x, y, k);
-    smallText(g, l, x + 10, y + 1, P.rock, null);
-    x -= 8;
-  }
-  smallText(g, 'V' + __VERSION__, M, y + 1, P.rockD, null);
-}
-// tons do menu: fundo mais escuro que os cartões; o escolhido um tom acima
-let BGk = '', BGc = '', CONc = '';
-function tones() { if (BGk !== P.dark) { BGk = P.dark; BGc = mixHex(P.dark, P.black, 0.55); CONc = mixHex(P.dark, P.rockD, 0.4); } }
-const BG = () => (tones(), BGc), CARD_ON = () => (tones(), CONc);
-/** fundo: cor sólida com listras diagonais bem sutis andando devagar */
-function background(g: G) {
-  R(g, BG(), 0, 0, ST.W, ST.H);
-  g.fillStyle = mixHex(P.dark, P.black, 0.42);
-  const o = Math.floor(MM.t * 6) % 16;
-  for (let y = 0; y < ST.H; y++) for (let x = -16 + ((o + y) % 16); x < ST.W; x += 16) g.fillRect(x, y, 5, 1);
-}
 export function menuDraw() {
   if (ST.state !== 'menu' || ST.settingsOpen) return;
   const g = ST.ctx;
   layout();
-  background(g);
+  background(g, MM.t);
   logo(g, M, 10);
   profilePanel(g);
   tabs(g);
   if (MM.tab === 0) playTab(g);
   else optionsTab(g);
-  ticker(g);
-  prompts(g);
+  ticker(g, MM.tab === 0 ? PLAY[MM.sel[0]].desc() : textEditing() ? t('mm_editHint') : MM.sub < 0 ? BLOCKS[MM.sel[1]].desc() : curRows().length ? t('mm_dOptions') : t('mm_dRecords'), MM.t);
+  prompts(g, [['A', t('mm_select')], ['B', t('mm_back')]], true);
 }
 // ---------- entrada ----------
 function hitAt(px: number, py: number) {
@@ -529,46 +432,19 @@ function hitAt(px: number, py: number) {
     return;
   }
   // bloco aberto: o título volta aos blocos; as linhas mudam o valor
-  const [hx, hy, hw, hh] = HEADR;
-  if (px >= hx && px < hx + hw && py >= hy && py < hy + hh) { back(); return; }
-  const rows = curRows(), v = visRows();
-  for (let k = 0; k < v && MM.scroll + k < rows.length; k++) {
-    const y = LIST_TOP() + k * ROW_H;
-    if (py >= y && py < y + ROW_IN && px >= M && px < ST.W - M) {
-      const i = MM.scroll + k, o = rows[i];
-      MM.row = i;
-      if (o.kind === 'edit' || o.kind === 'button' || o.kind === 'check') optStep(o, 1);
-      else optStep(o, px < ST.W * 0.62 ? -1 : 1);
-      return;
-    }
+  if (inRect(px, py, HEADR)) { back(); return; }
+  const rows = curRows();
+  for (const h of LISTHIT) if (inRect(px, py, h.r) && rows[h.i]) {
+    MM.row = h.i;
+    rowClick(rows[h.i], px, h.r[0], h.r[2]);
+    return;
   }
 }
 export function init() {
   document.body.classList.add('cmenu');
-  // campo escondido para editar nome e sobrenome
-  inp = document.createElement('input');
-  inp.type = 'text';
-  inp.autocomplete = 'off';
-  inp.setAttribute('aria-label', 'nome');
-  Object.assign(inp.style, { position: 'fixed', left: '-1000px', top: '0', opacity: '0', width: '10px' });
-  document.body.appendChild(inp);
-  inp.addEventListener('input', () => {
-    if (MM.editing < 0 || !inp) return;
-    const key = MM.editing === 0 ? 'name' : 'surname';
-    ST.profile[key] = cleanName(inp.value, NAME_MAX);
-    saveProfile();
-    const html = document.getElementById(MM.editing === 0 ? 'mName' : 'mSurname') as HTMLInputElement | null;
-    if (html) html.value = ST.profile[key];
-  });
-  inp.addEventListener('keydown', e => {
-    e.stopPropagation();
-    if (e.code === 'Enter' || e.code === 'Escape' || e.code === 'Tab') { e.preventDefault(); endEdit(); sfx('beep'); }
-  });
-  inp.addEventListener('keyup', e => e.stopPropagation());
-  inp.addEventListener('blur', () => { MM.editing = -1; });
   // teclas do menu (antes do resto do jogo)
   addEventListener('keydown', e => {
-    if (ST.state !== 'menu' || ST.settingsOpen || MM.editing >= 0) return;
+    if (ST.state !== 'menu' || ST.settingsOpen || textEditing()) return;
     if (e.code === 'F2' || e.code === 'Backquote' || e.code === 'Quote') return;
     const tg = e.target as HTMLElement;
     if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA')) return;
@@ -589,7 +465,7 @@ export function init() {
   }, { passive: false });
   ST.canvas.addEventListener('pointerdown', e => {
     if (ST.state !== 'menu' || ST.settingsOpen) return;
-    const r = ST.canvas.getBoundingClientRect();
-    hitAt((e.clientX - r.left) / r.width * ST.W, (e.clientY - r.top) / r.height * ST.H);
+    const [x, y] = canvasPos(e);
+    hitAt(x, y);
   });
 }

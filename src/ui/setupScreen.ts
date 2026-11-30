@@ -81,7 +81,7 @@ export function openSetup(o: SetupOpen) {
   S.cam = { ...CAMS[S.view] };
   S.camT = 1;
   ST.state = 'setup';
-  for (const id of ['gpMenu', 'prMenu', 'menu', 'pause']) document.getElementById(id)?.classList.add('hidden');
+  document.getElementById('menu')?.classList.add('hidden');
   applyCarColor();
 }
 const setup = (): CarSetup => ST.profile.setup;
