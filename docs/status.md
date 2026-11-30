@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 128** (30/11/2026)
+Última versão: **Protótipo 129** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -224,6 +224,14 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Opção no menu:** QUALIFICAÇÃO = VOLTA LANÇADA (padrão) ou PULAR (larga em último). Na pausa da qualificação: RECOMEÇAR (refaz a volta, com os mesmos tempos dos oponentes) e PULAR QUALIFICAÇÃO. CORRER DE NOVO, nos resultados, refaz a qualificação.
   - Mesmo acerto para a qualificação e a corrida por enquanto (acerto separado, dinheiro pela pole e clima ficam para a campanha). A volta da qualificação conta no recorde da corrida única.
   - Teste de fumaça: 23 verificações (qualificação começa, mostra o grid e larga com 5 oponentes).
+- **P129, recordes separados + stills da qualificação (pedidos do Victor):**
+  - **Correção:** a volta da qualificação entrava no recorde de volta da corrida única, o que não era para acontecer.
+  - **Três recordes por circuito na corrida única** (`race/records.ts`): `qLap` = volta lançada da qualificação, `gpLap` = melhor volta em corrida, `gpTotal` = menor tempo total de corrida, guardado por circuito **e** número de voltas (chave `circuito:voltas`), porque o total só é comparável com as mesmas voltas. O Time Attack continua em `lap`. A demonstração não conta em nenhum.
+  - **O que já estava salvo** em `gpLap` fica como está (pode ter vindo de uma volta de qualificação do P128).
+  - **Bloco RECORDES** (OPÇÕES): virou tabela, com uma linha por tipo (TIME ATTACK, QUALIFICACAO, VOLTA EM CORRIDA, TOTAL N VOLTAS) e uma coluna por circuito, mais a linha do Infinito. O total mostrado é o do número de voltas escolhido na corrida única. A altura das linhas se ajusta para caber em 320×180.
+  - **Cartão do circuito na corrida única:** EXTENSAO, QUALI, VOLTA e TOTAL (das voltas escolhidas); no Time Attack continua EXTENSAO e RECORDE.
+  - **Stills** (`npm run telas`): 34 telas. Novas: `32_qualificacao_hud`, `33_qualificacao_pausa` e `34_qualificacao_grid` (as anteriores mantêm os números). A captura preenche recordes de exemplo no navegador dela, para a tabela e o cartão não saírem vazios, e agora monta também o `indice.png` (antes era montado à parte).
+  - Teste de fumaça: 24 verificações (nova: a volta da qualificação vai para o recorde próprio e não para o de corrida).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

@@ -1,11 +1,11 @@
 # Final Drive — como continuar (leia primeiro)
 
 Documento de passagem para uma conversa nova com o Claude (inclusive em outra conta), escrito em 30/11/2026, no
-**Protótipo 128** (versão 1.0.39). Ele junta o que estava só no contexto das conversas: como trabalhamos, onde fica
+**Protótipo 128** (versão 1.0.39; atualizado no P129, versão 1.0.40). Ele junta o que estava só no contexto das conversas: como trabalhamos, onde fica
 cada coisa, as decisões do Victor e o que vem a seguir.
 
 **Ordem de leitura:** este arquivo → `roadmap.md` (decisões de produto e ordem de trabalho) → o topo de `status.md`
-(o que existe; o histórico completo vai do P79 ao P128) → `guia-de-estilo.md` → `ideias.md` quando o assunto for campanha.
+(o que existe; o histórico completo vai do P79 ao P129) → `guia-de-estilo.md` → `ideias.md` quando o assunto for campanha.
 
 ---
 
@@ -20,11 +20,15 @@ cada coisa, as decisões do Victor e o que vem a seguir.
      antes de seguir;
   3. gravar de volta no computador exigindo o mesmo horário de modificação (se o arquivo mudou no meio, a gravação é
      recusada);
-  4. cada entrega é um "Protótipo N" (P129 é o próximo): subir a versão do `package.json`, registrar em `docs/status.md`
+  4. cada entrega é um "Protótipo N" (P130 é o próximo): subir a versão do `package.json`, registrar em `docs/status.md`
      e atualizar o `jogar.html` (`npm run build:file`).
 - **O Claude não apaga arquivos** no computador do Victor; quando algo precisa sair, ele avisa e o Victor apaga.
-- **Antes de entregar:** `npm run build`, `npm test` (23 verificações), `node tests/paleta.mjs` (tudo com
+- **Antes de entregar:** `npm run build`, `npm test` (24 verificações), `node tests/paleta.mjs` (tudo com
   `"diferentes": 0`) e capturas de tela das partes mexidas (Playwright, mostradas ao Victor).
+- **Na conta nova (Claude na nuvem, ligado ao PC do Victor):** o Claude copia o código (sem `node_modules` e sem a
+  arte) para a área de trabalho dele, roda `npm ci`, os testes e as capturas lá, e grava de volta só os arquivos mudados.
+  O Playwright não consegue baixar o navegador dele por lá; usa o Chromium que já vem instalado, apontando
+  `PLAYWRIGHT_BROWSERS_PATH` para uma pasta com atalhos `chromium-<revisão>` e `chromium_headless_shell-<revisão>`.
 - **Português** em tudo: conversa, comentários do código, documentos e commits sugeridos.
 
 ## 2. Preferências do Victor
@@ -100,13 +104,16 @@ Teclas: F2 abre os Ajustes de desenvolvimento; T no menu abre a pista de testes.
 - Multiplayer avaliado e adiado (a opção fica no menu, trancada).
 - Qualificação: volta lançada única com tempos simulados dos rivais; pular = largar em último. Na campanha: dinheiro
   pela pole, clima próprio e acerto separado (ainda não feitos).
+- Recordes (P129): por circuito, Time Attack, volta da qualificação, volta em corrida e tempo total (este por número
+  de voltas). A volta da qualificação nunca conta como volta de corrida.
 - Executável de PC: empacotar com Electron quando chegar perto de uma versão jogável; reescrever em outra linguagem só
   com consoles no plano ou se uma máquina fraca não passar de 60 fps (ver `roadmap.md`).
 - Desempenho medido no PC do Victor: 75 fps cravados em todas as seções (desenho de 1 a 3,6 ms por quadro).
 
 ## 7. Próximos passos (em ordem)
 
-1. **Revisão de design de todas as telas** pelo Victor no Figma (stills em `art/telas/`); depois aplicar no jogo.
+1. **Revisão de design de todas as telas** pelo Victor no Figma (34 stills em `art/telas/`, com as da qualificação
+   desde o P129); depois aplicar no jogo.
 2. **Carro HD:** retocar as outras fatias de `art/carros/bernoullia_lm_hd/` (só a traseira foi retocada); o
    `fatias.png` de lá é o original agora.
 3. **Resoluções menores:** decidir se saem (simplifica HUD, acerto e carro). O HUD ainda é o mesmo de antes.

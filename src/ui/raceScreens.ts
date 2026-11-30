@@ -15,7 +15,7 @@ import { smallText, smallW } from "../render/fontSmall";
 import { sfx, audioInit, stopMusic } from "../audio/audio";
 import { RIVALS, pc, rc } from "../race/rules";
 import { racersSorted, startGp } from "../race/ai";
-import { records } from "../race/records";
+import { records, totalKey } from "../race/records";
 import { fmtGap, qualiRows, raceFromQuali, restartQuali, skipQuali, startSingleRace } from "../race/quali";
 import { buildPlan } from "../track/plan";
 import { startEndless, fmtKm } from "../modes/endless";
@@ -150,7 +150,8 @@ function trackCard(g: G) {
   smallText(g, cnt, x + w - 8 - smallW(cnt), y + 6, P.rock, null);
   text(g, trackName(id), x + 10, y + 14, on ? P.white : P.rock, 1, P.black);
   // traçado com um ponto correndo a volta
-  const mh = h - 58, mw = w - 24;
+  // linhas de informação embaixo: extensão + recordes (3 na corrida única, 1 no Time Attack)
+  const gpk = RS.kind === 'gp', info = gpk ? 4 : 2, mh = h - 36 - info * 11, mw = w - 24;
   if (mh > 20) {
     const mx = x + 12, my = y + 26;
     g.drawImage(mapImg(id, mw, mh), mx, my);
@@ -158,14 +159,18 @@ function trackCard(g: G) {
     R(g, P.black, mx + px - 2, my + py - 2, 5, 5);
     R(g, ST.P_DAY ? ST.P_DAY.carC : P.pur, mx + px - 1, my + py - 1, 3, 3);
   }
-  // extensão e recorde
-  const rec = records(), best = RS.kind === 'gp' ? rec.gpLap[id] : rec.lap[id], by = y + h - 26;
-  smallText(g, t('rs_length'), x + 10, by, P.goldD, null);
-  const len = fmtKm(mapOf(id).N);
-  text(g, len, x + w - 10 - textW(len), by - 2, P.rock, 1, P.black);
-  smallText(g, t('rs_record'), x + 10, by + 11, P.goldD, null);
-  const bs = best ? fmt(best) : '--:--.--';
-  text(g, bs, x + w - 10 - textW(bs), by + 9, best ? P.gold : P.rockD, 1, P.black);
+  // extensão e recordes: na corrida única, volta da qualificação, volta em corrida e tempo total
+  // (para o número de voltas escolhido); no Time Attack, a melhor volta
+  const rec = records(), by = y + h - 4 - info * 11;
+  const lines: [string, string][] = [[t('rs_length'), fmtKm(mapOf(id).N)]];
+  const tm = (v: number | undefined) => v ? fmt(v) : '--:--.--';
+  if (gpk) lines.push([t('rs_recQuali'), tm(rec.qLap[id])], [t('rs_recLap'), tm(rec.gpLap[id])], [t('rs_recTotal'), tm(rec.gpTotal[totalKey(id, rc.laps)])]);
+  else lines.push([t('rs_record'), tm(rec.lap[id])]);
+  lines.forEach(([lb, v], k) => {
+    const ly = by + k * 11, isRec = k > 0;
+    smallText(g, lb, x + 10, ly, P.goldD, null);
+    text(g, v, x + w - 10 - textW(v), ly - 2, !isRec ? P.rock : v.startsWith('-') ? P.rockD : P.gold, 1, P.black);
+  });
   // setas para trocar de circuito
   const ay = y + 26 + Math.max(0, mh) / 2 - 4;
   ARR_L = [x + 1, ay - 4, 12, 16];

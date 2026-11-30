@@ -96,6 +96,7 @@ Tamanho do trabalho: P = pequeno, M = médio, G = grande.
 - **Feito no P128 para a corrida única** (volta lançada, tempos simulados dos oponentes, opção de pular = larga em último). Na campanha faltam: dinheiro pela pole, clima e acerto separado.
 - **Formato:** volta lançada única. O carro começa num ponto antes da linha de chegada, já em movimento, e faz uma volta cronometrada sozinho. Os tempos dos rivais vêm de uma simulação da volta de cada um (ritmo e habilidade de curva que eles já têm), com uma pequena variação; o resultado monta o grid.
 - **Pular a qualificação:** sempre disponível; quem pula larga em último (decisão do Victor).
+- **Recordes (decisão do Victor, P129):** a volta da qualificação tem recorde próprio e não conta como volta de corrida. Por circuito ficam três recordes da corrida única: volta da qualificação, volta em corrida e tempo total (por número de voltas).
 - **Dinheiro pela pole** (e talvez pelas primeiras posições), na economia da carreira.
 - **Clima:** a tomada de tempo tem previsão própria, junto com o sistema de chuva (etapa 3).
 - **Acerto separado:** um acerto para a tomada de tempo (pouco combustível, mapa forte) e outro, travado, para a corrida (estilo parc fermé).

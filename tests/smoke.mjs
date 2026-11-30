@@ -63,6 +63,7 @@ await wait(2600);
 await page.evaluate(() => { const g = window.__game, L = g.trackLength; g.keys.gas = true; g.gp.prog = 2 * L - 40 * 200; g.posv = ((L - 40 * 200 - g.PLAYER_Z_()) % L + L) % L; g.gp.lastPos = g.posv; });
 await wait(4500);
 check(await page.evaluate(() => window.__game.dlg) === 'quali', 'qualificação mostra o grid');
+check(await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('finaldrive.records') || '{}'); return !!(r.qLap && r.qLap.nuuvem > 0) && !(r.gpLap && r.gpLap.nuuvem); }), 'volta da qualificação vai para o recorde próprio');
 await page.evaluate(() => { window.__game.keys.gas = false; });
 await page.keyboard.press('Enter'); await wait(300);
 check(await page.evaluate(() => window.__game.cars.length) === 5 && !(await page.evaluate(() => window.__game.gp.quali)), 'larga com o grid da qualificação');

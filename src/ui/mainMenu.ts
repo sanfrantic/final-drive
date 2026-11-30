@@ -18,9 +18,10 @@ import { startEndless } from "../modes/endless";
 import { openSettings, startTest } from "./screens";
 import { CAR_COLORS, NAME_MAX, playerName, saveProfile } from "./profile";
 import { setLang } from "./lang";
-import { smallText } from "../render/fontSmall";
+import { smallText, smallW } from "../render/fontSmall";
+import { rc } from "../race/rules";
 import { type G, type Row, CARD_ON, LANG_SHOW, R, background, canvasPos, drawList, endTextEdit, header, inRect, keepVisible, nextRow, padEdges, panel, plain, prompts, rowActivate, rowClick, startTextEdit, textEditing, ticker, visRows, wrap } from "./widgets";
-import { endlessBest, records } from "../race/records";
+import { endlessBest, records, totalKey } from "../race/records";
 import { fmtKm } from "../modes/endless";
 import { backToTitle } from "./attract";
 
@@ -387,21 +388,30 @@ function fmtLap(s: number) {
   return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2);
 }
 function recordsList(g: G) {
-  const rec = records(), rows: [string, string, string][] = [];
-  for (const k of ['nuuvem', 'oito']) {
-    const nm = t(k === 'oito' ? 'trk_oito' : 'trk_nuuvem');
-    rows.push([nm, t('mm_timeAttack'), rec.lap[k] ? fmtLap(rec.lap[k]) : '--:--.--']);
-    rows.push([nm, t('singleRace'), rec.gpLap[k] ? fmtLap(rec.gpLap[k]) : '--:--.--']);
-  }
+  // tabela: uma linha por tipo de recorde, uma coluna por circuito; o Infinito fica na última linha
+  const rec = records(), trk = ['nuuvem', 'oito'], tot = (k: string) => rec.gpTotal[totalKey(k, rc.laps)];
+  const lines: [string, (k: string) => number | undefined][] = [
+    [t('mm_timeAttack'), k => rec.lap[k]],
+    [t('rec_quali'), k => rec.qLap[k]],
+    [t('rec_raceLap'), k => rec.gpLap[k]],
+    [rc.laps === 1 ? t('rec_total1') : t('rec_totalN', rc.laps), tot]
+  ];
+  const n = lines.length + 1, top = LIST_TOP() + 10, rh = Math.max(ROW_IN + 1, Math.min(ROW_H, Math.floor((BOT - top - ROW_IN) / (n - 1)))),
+    W = ST.W - 2 * M, colX = (c: number) => M + Math.round(W * (0.46 + 0.27 * c)), colW = Math.round(W * 0.27);
+  // cabeçalho com os nomes dos circuitos, alinhados à direita da coluna
+  trk.forEach((k, c) => { const nm = t(k === 'oito' ? 'trk_oito' : 'trk_nuuvem'); smallText(g, nm, colX(c) + colW - 10 - smallW(nm), LIST_TOP(), P.goldD, null); });
+  const row = (k: number, label: string, cells: string[]) => {
+    const y = top + k * rh, intro = Math.max(0, 1 - (MM.t - 0.04 * k) * 5), ox = Math.round(intro * intro * 40);
+    panel(g, M + ox, y, W, ROW_IN, P.dark, 4);
+    smallText(g, label, M + 10 + ox, y + 4, P.rock, null);
+    cells.forEach((c, i) => {
+      const x = cells.length === 1 ? ST.W - M - 10 : colX(i) + colW - 10;
+      text(g, c, x + ox - textW(c), y + 2, c.startsWith('-') ? P.rockD : P.gold, 1, P.black);
+    });
+  };
+  lines.forEach(([label, get], k) => row(k, label, trk.map(id => { const v = get(id); return v ? fmtLap(v) : '--:--.--'; })));
   const eb = endlessBest();
-  rows.push([t('mm_endless'), t('mm_distance'), eb ? fmtKm(eb) : '--']);
-  rows.forEach(([a, b, c], k) => {
-    const y = LIST_TOP() + k * ROW_H, intro = Math.max(0, 1 - (MM.t - 0.04 * k) * 5), ox = Math.round(intro * intro * 40);
-    panel(g, M + ox, y, ST.W - 2 * M, ROW_IN, P.dark, 4);
-    text(g, a, M + 10 + ox, y + 2, P.white, 1, P.black);
-    smallText(g, b, M + Math.round((ST.W - 2 * M) * 0.45) + ox, y + 4, P.rock, null);
-    text(g, c, ST.W - M - 10 + ox - textW(c), y + 2, c.startsWith('-') ? P.rockD : P.gold, 1, P.black);
-  });
+  row(lines.length, t('mm_endless') + ' - ' + t('mm_distance'), [eb ? fmtKm(eb) : '--']);
 }
 export function menuDraw() {
   if (ST.state !== 'menu' || ST.settingsOpen) return;
