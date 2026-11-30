@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 129** (30/11/2026)
+Última versão: **Protótipo 130** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -232,6 +232,16 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - **Cartão do circuito na corrida única:** EXTENSAO, QUALI, VOLTA e TOTAL (das voltas escolhidas); no Time Attack continua EXTENSAO e RECORDE.
   - **Stills** (`npm run telas`): 34 telas. Novas: `32_qualificacao_hud`, `33_qualificacao_pausa` e `34_qualificacao_grid` (as anteriores mantêm os números). A captura preenche recordes de exemplo no navegador dela, para a tabela e o cartão não saírem vazios, e agora monta também o `indice.png` (antes era montado à parte).
   - Teste de fumaça: 24 verificações (nova: a volta da qualificação vai para o recorde próprio e não para o de corrida).
+- **P130, comandos remapeáveis (pedido do Victor; decisões: pausa e recomeçar também remapeáveis, 2 por ação, bloco novo com os 6 blocos do mesmo tamanho):**
+  - **Novo `input/binds.ts`:** 7 ações (acelerar, frear, esquerda, direita, nitro, pausa, recomeçar o Time Attack), cada uma com 2 teclas e 2 botões do controle, salvas em `finaldrive.binds` (com versão). Padrão: acelerar ↑/W e A/RT; frear ↓/S e B/LT; esquerda ←/A e direcional; direita →/D e direcional; nitro C/Shift esq. e X/RB; pausa P e Start; recomeçar R e Back (novo: antes o controle não recomeçava). Saíram o Z/X do teclado (acelerar e frear) e o Shift direito (nitro), para caber em 2 por ação.
+  - **Fixos:** a navegação dos menus (setas, Enter, Esc; direcional, A, B), o analógico esquerdo (sempre esterça) e o Esc, que sempre pausa além da tecla escolhida. Teclas reservadas, que não podem ser escolhidas: F2, ' e ` (Ajustes), Esc, M e N (som e música), Tab e as teclas do sistema.
+  - **Troca:** se a tecla ou o botão já estava em outra ação, os dois trocam de lugar. Trocar os comandos solta as teclas apertadas, para nada ficar preso.
+  - **Nomes na tela:** o jogo usa a posição física da tecla; no Chrome, Edge e Electron o nome vem do teclado do jogador (no AZERTY, o W aparece como Z). Teclas especiais com nome traduzido (SETA CIMA, SHIFT ESQ, ESPACO…). Botões no padrão Xbox (A, B, X, Y, LB, RB, LT, RT, BACK, START, direcional).
+  - **OPÇÕES em 6 blocos iguais (3 × 2):** PERFIL, CONTROLES, SOM / GRAFICOS, UNIDADES, RECORDES. O PERFIL, agora do tamanho dos outros, mostra a cor, o nome e o idioma (só a cor e o nome em 320×180). Ícone novo de controle.
+  - **Tela CONTROLES:** tabela com uma linha por ação e as colunas TECLADO (2) e CONTROLE (2), mais RESTAURAR PADRAO. Enter, A ou clique escolhe o espaço e espera a tecla ou o botão (6 s; Esc ou B cancelam); Del, Backspace ou Y limpam. Tecla reservada mostra TECLA RESERVADA na faixa de dica. Rola em 320×180.
+  - **Onde vale:** pilotagem (`input/input.ts`), pausa no teclado e no controle, recomeçar no Time Attack (na pista e na pausa). A pausa e o recomeçar do controle têm um leitor só (`padRaceButtons`, a cada quadro), para a pausa não abrir e fechar no mesmo quadro. As dicas "R RECOMECA…" mostram a tecla escolhida.
+  - **Stills:** 36 telas; novas `35_opcoes_controles` e `36_opcoes_controles_esperando`. Os nomes antigos dos blocos de OPÇÕES ficaram (06 a 10), só a ordem na tela mudou.
+  - Teste de fumaça: 25 verificações (nova: remapear acelerar pela tela, conferir que a tecla nova acelera e restaurar o padrão). Conferido também com um controle simulado: botão novo acelera, pausa abre e fecha, recomeçar volta ao ponto de partida.
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.

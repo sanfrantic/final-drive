@@ -1,4 +1,5 @@
 // Inicialização: monta o menu e expõe ganchos de teste.
+import { BINDS } from "../input/binds";
 import type { TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
 import { sfx } from "../audio/audio";
@@ -85,6 +86,10 @@ export function init() {
       return DLG.kind;
     },
     setLang: (l: string) => setLang(l as Lang),
+    /** comandos escolhidos (input/binds.ts) */
+    get binds() {
+      return BINDS;
+    },
     rc,
     startGp,
     get vEnv() {

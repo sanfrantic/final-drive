@@ -4,6 +4,7 @@
 // - PAUSA: janela sobre o jogo (CONTINUAR, RECOMEÇAR, SOM, MENU).
 // - Resultados da corrida única (classificação com rolagem), do Infinito e "sem combustível".
 // O painel F2 (Ajustes) e o painel da pista de testes continuam em HTML: são de desenvolvimento.
+import { firstKey, kbIs } from "../input/binds";
 import { ST } from "../core/state";
 import { t } from "../core/i18n";
 import { clamp, fmt } from "../core/util";
@@ -193,7 +194,7 @@ function raceMenuDraw(g: G) {
     LISTHIT = drawList(g, rows(), RS.sel, RS.scroll, L.lx, L.top, L.lw, L.bot - L.top, RS.t);
   }
   const cr = RS.sel >= 0 ? rows()[RS.sel] : null;
-  const tip = textEditing() ? t('mm_editHint') : RS.names ? t('rs_dRivals') : RS.sel === -1 ? t('rs_dTrack') : cr && cr.desc ? cr.desc() : RS.kind === 'gp' ? t('rs_dGp') : t('rs_dPr');
+  const tip = textEditing() ? t('mm_editHint') : RS.names ? t('rs_dRivals') : RS.sel === -1 ? t('rs_dTrack') : cr && cr.desc ? cr.desc() : RS.kind === 'gp' ? t('rs_dGp') : t('rs_dPr', firstKey('restart'));
   ticker(g, tip, RS.t);
   prompts(g, [['A', t('mm_select')], ['B', t('mm_back')]]);
 }
@@ -342,7 +343,7 @@ function pauseDraw(g: G) {
   SUBHEAD = [x, y, w, 24];
   const list = DLG.sub ? soundRows : pauseRows, sel = DLG.sub ? DLG.subSel : DLG.sel;
   DLGHIT = drawList(g, list, sel, 0, x + 10, y + 30, w - 20, n * 16, DLG.t);
-  if (practice && !DLG.sub) smallText(g, t('rs_rHint'), x + Math.round((w - smallW(t('rs_rHint'))) / 2), y + h - 12, P.rock, null);
+  if (practice && !DLG.sub) { const hint = t('rs_rHint', firstKey('restart')); smallText(g, hint, x + Math.round((w - smallW(hint)) / 2), y + h - 12, P.rock, null); }
 }
 /** linha da classificação: posição, nome, tempo/diferença, melhor volta, paradas */
 type ResRow = { pos: number; name: string; tm: string; best: string; stops: string; me: boolean };
@@ -477,6 +478,8 @@ function dlgClick(px: number, py: number) {
 const inMenu = () => ST.state === 'gpmenu' || ST.state === 'prmenu';
 const active = () => !ST.settingsOpen && (inMenu() || dlgOn());
 const padPrev: Record<string, boolean> = {};
+/** recomeçar o Time Attack com a pausa aberta (botão escolhido no controle; ver input/input.ts) */
+export function pauseRestart() { if (DLG.kind === 'pause') restart(); }
 function key(k: PadKey | string) {
   if (textEditing()) return;
   if (inMenu()) {
@@ -487,7 +490,7 @@ function key(k: PadKey | string) {
   }
   if (k === 'a' || k === 'Enter') dlgActivate();
   else if (k === 'back' || k === 'Escape') dlgBack();
-  else if (k === 'start') { if (DLG.kind === 'pause') closePause(); }
+  // Start (ou o botão escolhido para a pausa) fecha a pausa em input/input.ts > padRaceButtons
   else if (k.startsWith('Arrow')) dlgMove(k);
 }
 /** antes da simulação de cada quadro: tempo das animações e controle */
@@ -512,8 +515,8 @@ export function init() {
     if (e.code.startsWith('Arrow')) key(e.code);
     else if (e.code === 'Enter' || e.code === 'Space') key('Enter');
     else if (e.code === 'Escape' || e.code === 'Backspace') key('Escape');
-    else if (e.code === 'KeyP' && DLG.kind === 'pause') closePause();
-    else if (e.code === 'KeyR' && DLG.kind === 'pause' && ST.mode === 'gp' && ST.gp && ST.gp.practice) restart();
+    else if (kbIs(e.code, 'pause') && DLG.kind === 'pause') closePause();
+    else if (kbIs(e.code, 'restart') && DLG.kind === 'pause' && ST.mode === 'gp' && ST.gp && ST.gp.practice) restart();
     else used = false;
     if (used) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);

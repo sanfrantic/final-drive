@@ -1,4 +1,5 @@
 // Passo de simulação e laço de quadros.
+import { padRaceButtons } from "../input/input";
 import { ST } from "../core/state";
 import { crowdUpdate, engineUpdate, sfx, updateDuck } from "../audio/audio";
 import { STEP } from "../core/config";
@@ -93,6 +94,7 @@ export function frame(now: number) {
   const dt = Math.min(0.25, (now - ST.last) / 1000);
   ST.last = now;
   raceScreensTick(dt); // telas no canvas (corrida única, pausa, resultados): antes da simulação, ver ui/raceScreens.ts
+  if (!ST.settingsOpen) padRaceButtons(); // pausa e recomeçar pelos botões escolhidos do controle
   if (BENCH.on) {
     benchStep(dt); // medição de desempenho: câmera andando pela seção, sem simulação
   } else if (ST.state === 'setup') {

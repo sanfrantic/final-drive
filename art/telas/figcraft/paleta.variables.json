@@ -1,0 +1,1427 @@
+{
+ "meta": {
+  "variableCollections": {
+   "VariableCollectionId:fd": {
+    "defaultModeId": "VariableCollectionId:fd/dia",
+    "hiddenFromPublishing": false,
+    "id": "VariableCollectionId:fd",
+    "key": "VariableCollectionId:fd",
+    "modes": [
+     {
+      "modeId": "VariableCollectionId:fd/dia",
+      "name": "Dia"
+     }
+    ],
+    "name": "Final Drive — paleta",
+    "remote": false,
+    "variableIds": [
+     "VariableID:fd_sky0",
+     "VariableID:fd_sky1",
+     "VariableID:fd_sky2",
+     "VariableID:fd_sky3",
+     "VariableID:fd_sky4",
+     "VariableID:fd_fog",
+     "VariableID:fd_cloud",
+     "VariableID:fd_cloudS",
+     "VariableID:fd_mtn",
+     "VariableID:fd_mtnL",
+     "VariableID:fd_snow",
+     "VariableID:fd_hill",
+     "VariableID:fd_hillL",
+     "VariableID:fd_roadL",
+     "VariableID:fd_roadD",
+     "VariableID:fd_rumW",
+     "VariableID:fd_rumR",
+     "VariableID:fd_lane",
+     "VariableID:fd_grassL",
+     "VariableID:fd_grassD",
+     "VariableID:fd_gravel",
+     "VariableID:fd_gravelD",
+     "VariableID:fd_water",
+     "VariableID:fd_waterD",
+     "VariableID:fd_foam",
+     "VariableID:fd_trunk",
+     "VariableID:fd_trunkD",
+     "VariableID:fd_leaf0",
+     "VariableID:fd_leaf1",
+     "VariableID:fd_leaf2",
+     "VariableID:fd_leaf3",
+     "VariableID:fd_rock",
+     "VariableID:fd_rockD",
+     "VariableID:fd_rockL",
+     "VariableID:fd_lamp",
+     "VariableID:fd_black",
+     "VariableID:fd_dark",
+     "VariableID:fd_white",
+     "VariableID:fd_gold",
+     "VariableID:fd_goldD",
+     "VariableID:fd_pur",
+     "VariableID:fd_purL",
+     "VariableID:fd_purD",
+     "VariableID:fd_red",
+     "VariableID:fd_redD",
+     "VariableID:fd_yel",
+     "VariableID:fd_yelD",
+     "VariableID:fd_blu",
+     "VariableID:fd_bluD",
+     "VariableID:fd_grn",
+     "VariableID:fd_grnD",
+     "VariableID:fd_orange",
+     "VariableID:fd_carC",
+     "VariableID:fd_carCL",
+     "VariableID:fd_carCD",
+     "VariableID:fd_carS",
+     "VariableID:fd_carSD",
+     "VariableID:fd_glass",
+     "VariableID:fd_glassD",
+     "VariableID:fd_tail",
+     "VariableID:fd_tailL"
+    ]
+   }
+  },
+  "variables": {
+   "VariableID:fd_sky0": {
+    "codeSyntax": {},
+    "description": "P.sky0 em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_sky0",
+    "key": "VariableID:fd_sky0",
+    "name": "ceu/sky0",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.30980392156862746,
+      "g": 0.5019607843137255,
+      "b": 0.8,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_sky1": {
+    "codeSyntax": {},
+    "description": "P.sky1 em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_sky1",
+    "key": "VariableID:fd_sky1",
+    "name": "ceu/sky1",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.33725490196078434,
+      "g": 0.5333333333333333,
+      "b": 0.8156862745098039,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_sky2": {
+    "codeSyntax": {},
+    "description": "P.sky2 em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_sky2",
+    "key": "VariableID:fd_sky2",
+    "name": "ceu/sky2",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.39215686274509803,
+      "g": 0.5803921568627451,
+      "b": 0.8313725490196079,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_sky3": {
+    "codeSyntax": {},
+    "description": "P.sky3 em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_sky3",
+    "key": "VariableID:fd_sky3",
+    "name": "ceu/sky3",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.47843137254901963,
+      "g": 0.6509803921568628,
+      "b": 0.8549019607843137,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_sky4": {
+    "codeSyntax": {},
+    "description": "P.sky4 em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_sky4",
+    "key": "VariableID:fd_sky4",
+    "name": "ceu/sky4",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.5882352941176471,
+      "g": 0.7294117647058823,
+      "b": 0.8745098039215686,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_fog": {
+    "codeSyntax": {},
+    "description": "P.fog em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_fog",
+    "key": "VariableID:fd_fog",
+    "name": "ceu/fog",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.6745098039215687,
+      "g": 0.8235294117647058,
+      "b": 0.9882352941176471,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_cloud": {
+    "codeSyntax": {},
+    "description": "P.cloud em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_cloud",
+    "key": "VariableID:fd_cloud",
+    "name": "ceu/cloud",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.9490196078431372,
+      "g": 0.9568627450980393,
+      "b": 0.9725490196078431,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_cloudS": {
+    "codeSyntax": {},
+    "description": "P.cloudS em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_cloudS",
+    "key": "VariableID:fd_cloudS",
+    "name": "ceu/cloudS",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.6196078431372549,
+      "g": 0.7058823529411765,
+      "b": 0.8392156862745098,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_mtn": {
+    "codeSyntax": {},
+    "description": "P.mtn em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_mtn",
+    "key": "VariableID:fd_mtn",
+    "name": "ceu/mtn",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.35294117647058826,
+      "g": 0.4235294117647059,
+      "b": 0.6901960784313725,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_mtnL": {
+    "codeSyntax": {},
+    "description": "P.mtnL em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_mtnL",
+    "key": "VariableID:fd_mtnL",
+    "name": "ceu/mtnL",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.47843137254901963,
+      "g": 0.5490196078431373,
+      "b": 0.7843137254901961,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_snow": {
+    "codeSyntax": {},
+    "description": "P.snow em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_snow",
+    "key": "VariableID:fd_snow",
+    "name": "ceu/snow",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.9098039215686274,
+      "g": 0.9411764705882353,
+      "b": 1.0,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_hill": {
+    "codeSyntax": {},
+    "description": "P.hill em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_hill",
+    "key": "VariableID:fd_hill",
+    "name": "ceu/hill",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.17254901960784313,
+      "g": 0.48627450980392156,
+      "b": 0.22745098039215686,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_hillL": {
+    "codeSyntax": {},
+    "description": "P.hillL em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_hillL",
+    "key": "VariableID:fd_hillL",
+    "name": "ceu/hillL",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.23529411764705882,
+      "g": 0.6039215686274509,
+      "b": 0.2823529411764706,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_roadL": {
+    "codeSyntax": {},
+    "description": "P.roadL em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_roadL",
+    "key": "VariableID:fd_roadL",
+    "name": "pista/roadL",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.4235294117647059,
+      "g": 0.4235294117647059,
+      "b": 0.47058823529411764,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_roadD": {
+    "codeSyntax": {},
+    "description": "P.roadD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_roadD",
+    "key": "VariableID:fd_roadD",
+    "name": "pista/roadD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.3843137254901961,
+      "g": 0.3843137254901961,
+      "b": 0.43137254901960786,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_rumW": {
+    "codeSyntax": {},
+    "description": "P.rumW em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_rumW",
+    "key": "VariableID:fd_rumW",
+    "name": "pista/rumW",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.9411764705882353,
+      "g": 0.9411764705882353,
+      "b": 0.9411764705882353,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_rumR": {
+    "codeSyntax": {},
+    "description": "P.rumR em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_rumR",
+    "key": "VariableID:fd_rumR",
+    "name": "pista/rumR",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.8470588235294118,
+      "g": 0.2196078431372549,
+      "b": 0.2196078431372549,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_lane": {
+    "codeSyntax": {},
+    "description": "P.lane em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_lane",
+    "key": "VariableID:fd_lane",
+    "name": "pista/lane",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.9411764705882353,
+      "g": 0.9411764705882353,
+      "b": 0.9411764705882353,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_grassL": {
+    "codeSyntax": {},
+    "description": "P.grassL em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_grassL",
+    "key": "VariableID:fd_grassL",
+    "name": "pista/grassL",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.30980392156862746,
+      "g": 0.7058823529411765,
+      "b": 0.27450980392156865,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_grassD": {
+    "codeSyntax": {},
+    "description": "P.grassD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_grassD",
+    "key": "VariableID:fd_grassD",
+    "name": "pista/grassD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.27058823529411763,
+      "g": 0.6352941176470588,
+      "b": 0.24313725490196078,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_gravel": {
+    "codeSyntax": {},
+    "description": "P.gravel em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_gravel",
+    "key": "VariableID:fd_gravel",
+    "name": "pista/gravel",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.7843137254901961,
+      "g": 0.7058823529411765,
+      "b": 0.5490196078431373,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_gravelD": {
+    "codeSyntax": {},
+    "description": "P.gravelD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_gravelD",
+    "key": "VariableID:fd_gravelD",
+    "name": "pista/gravelD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.7058823529411765,
+      "g": 0.6274509803921569,
+      "b": 0.47058823529411764,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_water": {
+    "codeSyntax": {},
+    "description": "P.water em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_water",
+    "key": "VariableID:fd_water",
+    "name": "pista/water",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.17254901960784313,
+      "g": 0.47058823529411764,
+      "b": 0.8156862745098039,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_waterD": {
+    "codeSyntax": {},
+    "description": "P.waterD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_waterD",
+    "key": "VariableID:fd_waterD",
+    "name": "pista/waterD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.1411764705882353,
+      "g": 0.4,
+      "b": 0.7372549019607844,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_foam": {
+    "codeSyntax": {},
+    "description": "P.foam em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_foam",
+    "key": "VariableID:fd_foam",
+    "name": "pista/foam",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.8470588235294118,
+      "g": 0.9411764705882353,
+      "b": 1.0,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_trunk": {
+    "codeSyntax": {},
+    "description": "P.trunk em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_trunk",
+    "key": "VariableID:fd_trunk",
+    "name": "objetos/trunk",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.47843137254901963,
+      "g": 0.2901960784313726,
+      "b": 0.16470588235294117,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_trunkD": {
+    "codeSyntax": {},
+    "description": "P.trunkD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_trunkD",
+    "key": "VariableID:fd_trunkD",
+    "name": "objetos/trunkD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.3333333333333333,
+      "g": 0.2,
+      "b": 0.10980392156862745,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_leaf0": {
+    "codeSyntax": {},
+    "description": "P.leaf0 em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_leaf0",
+    "key": "VariableID:fd_leaf0",
+    "name": "objetos/leaf0",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.12156862745098039,
+      "g": 0.41568627450980394,
+      "b": 0.17254901960784313,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_leaf1": {
+    "codeSyntax": {},
+    "description": "P.leaf1 em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_leaf1",
+    "key": "VariableID:fd_leaf1",
+    "name": "objetos/leaf1",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.1843137254901961,
+      "g": 0.5411764705882353,
+      "b": 0.2196078431372549,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_leaf2": {
+    "codeSyntax": {},
+    "description": "P.leaf2 em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_leaf2",
+    "key": "VariableID:fd_leaf2",
+    "name": "objetos/leaf2",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.2980392156862745,
+      "g": 0.6666666666666666,
+      "b": 0.26666666666666666,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_leaf3": {
+    "codeSyntax": {},
+    "description": "P.leaf3 em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_leaf3",
+    "key": "VariableID:fd_leaf3",
+    "name": "objetos/leaf3",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.48627450980392156,
+      "g": 0.8,
+      "b": 0.34509803921568627,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_rock": {
+    "codeSyntax": {},
+    "description": "P.rock em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_rock",
+    "key": "VariableID:fd_rock",
+    "name": "objetos/rock",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.5490196078431373,
+      "g": 0.5490196078431373,
+      "b": 0.5882352941176471,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_rockD": {
+    "codeSyntax": {},
+    "description": "P.rockD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_rockD",
+    "key": "VariableID:fd_rockD",
+    "name": "objetos/rockD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.3607843137254902,
+      "g": 0.3607843137254902,
+      "b": 0.40784313725490196,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_rockL": {
+    "codeSyntax": {},
+    "description": "P.rockL em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_rockL",
+    "key": "VariableID:fd_rockL",
+    "name": "objetos/rockL",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.7058823529411765,
+      "g": 0.7058823529411765,
+      "b": 0.7372549019607844,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_lamp": {
+    "codeSyntax": {},
+    "description": "P.lamp em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_lamp",
+    "key": "VariableID:fd_lamp",
+    "name": "objetos/lamp",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.7843137254901961,
+      "g": 0.7843137254901961,
+      "b": 0.7372549019607844,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_black": {
+    "codeSyntax": {},
+    "description": "P.black em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_black",
+    "key": "VariableID:fd_black",
+    "name": "interface/black",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.06274509803921569,
+      "g": 0.06274509803921569,
+      "b": 0.09411764705882353,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_dark": {
+    "codeSyntax": {},
+    "description": "P.dark em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_dark",
+    "key": "VariableID:fd_dark",
+    "name": "interface/dark",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.14901960784313725,
+      "g": 0.14901960784313725,
+      "b": 0.22745098039215686,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_white": {
+    "codeSyntax": {},
+    "description": "P.white em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_white",
+    "key": "VariableID:fd_white",
+    "name": "interface/white",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.9411764705882353,
+      "g": 0.9411764705882353,
+      "b": 0.9411764705882353,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_gold": {
+    "codeSyntax": {},
+    "description": "P.gold em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_gold",
+    "key": "VariableID:fd_gold",
+    "name": "interface/gold",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.9725490196078431,
+      "g": 0.8470588235294118,
+      "b": 0.2196078431372549,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_goldD": {
+    "codeSyntax": {},
+    "description": "P.goldD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_goldD",
+    "key": "VariableID:fd_goldD",
+    "name": "interface/goldD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.7529411764705882,
+      "g": 0.5490196078431373,
+      "b": 0.09411764705882353,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_pur": {
+    "codeSyntax": {},
+    "description": "P.pur em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_pur",
+    "key": "VariableID:fd_pur",
+    "name": "interface/pur",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.47843137254901963,
+      "g": 0.23529411764705882,
+      "b": 0.7843137254901961,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_purL": {
+    "codeSyntax": {},
+    "description": "P.purL em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_purL",
+    "key": "VariableID:fd_purL",
+    "name": "interface/purL",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.6431372549019608,
+      "g": 0.4235294117647059,
+      "b": 0.9411764705882353,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_purD": {
+    "codeSyntax": {},
+    "description": "P.purD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_purD",
+    "key": "VariableID:fd_purD",
+    "name": "interface/purD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.2980392156862745,
+      "g": 0.12549019607843137,
+      "b": 0.5176470588235295,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_red": {
+    "codeSyntax": {},
+    "description": "P.red em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_red",
+    "key": "VariableID:fd_red",
+    "name": "interface/red",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.8784313725490196,
+      "g": 0.18823529411764706,
+      "b": 0.18823529411764706,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_redD": {
+    "codeSyntax": {},
+    "description": "P.redD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_redD",
+    "key": "VariableID:fd_redD",
+    "name": "interface/redD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.611764705882353,
+      "g": 0.10980392156862745,
+      "b": 0.1568627450980392,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_yel": {
+    "codeSyntax": {},
+    "description": "P.yel em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_yel",
+    "key": "VariableID:fd_yel",
+    "name": "interface/yel",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.9725490196078431,
+      "g": 0.7529411764705882,
+      "b": 0.18823529411764706,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_yelD": {
+    "codeSyntax": {},
+    "description": "P.yelD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_yelD",
+    "key": "VariableID:fd_yelD",
+    "name": "interface/yelD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.7215686274509804,
+      "g": 0.5019607843137255,
+      "b": 0.09411764705882353,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_blu": {
+    "codeSyntax": {},
+    "description": "P.blu em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_blu",
+    "key": "VariableID:fd_blu",
+    "name": "interface/blu",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.18823529411764706,
+      "g": 0.34509803921568627,
+      "b": 0.8156862745098039,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_bluD": {
+    "codeSyntax": {},
+    "description": "P.bluD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_bluD",
+    "key": "VariableID:fd_bluD",
+    "name": "interface/bluD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.10980392156862745,
+      "g": 0.20392156862745098,
+      "b": 0.5647058823529412,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_grn": {
+    "codeSyntax": {},
+    "description": "P.grn em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_grn",
+    "key": "VariableID:fd_grn",
+    "name": "interface/grn",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.18823529411764706,
+      "g": 0.6901960784313725,
+      "b": 0.4392156862745098,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_grnD": {
+    "codeSyntax": {},
+    "description": "P.grnD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_grnD",
+    "key": "VariableID:fd_grnD",
+    "name": "interface/grnD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.10980392156862745,
+      "g": 0.4549019607843137,
+      "b": 0.2823529411764706,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_orange": {
+    "codeSyntax": {},
+    "description": "P.orange em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_orange",
+    "key": "VariableID:fd_orange",
+    "name": "interface/orange",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.9725490196078431,
+      "g": 0.47058823529411764,
+      "b": 0.09411764705882353,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_carC": {
+    "codeSyntax": {},
+    "description": "P.carC em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_carC",
+    "key": "VariableID:fd_carC",
+    "name": "carro/carC",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.47843137254901963,
+      "g": 0.23529411764705882,
+      "b": 0.7843137254901961,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_carCL": {
+    "codeSyntax": {},
+    "description": "P.carCL em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_carCL",
+    "key": "VariableID:fd_carCL",
+    "name": "carro/carCL",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.6431372549019608,
+      "g": 0.4235294117647059,
+      "b": 0.9411764705882353,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_carCD": {
+    "codeSyntax": {},
+    "description": "P.carCD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_carCD",
+    "key": "VariableID:fd_carCD",
+    "name": "carro/carCD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.2980392156862745,
+      "g": 0.12549019607843137,
+      "b": 0.5176470588235295,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_carS": {
+    "codeSyntax": {},
+    "description": "P.carS em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_carS",
+    "key": "VariableID:fd_carS",
+    "name": "carro/carS",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.20392156862745098,
+      "g": 0.20392156862745098,
+      "b": 0.2901960784313726,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_carSD": {
+    "codeSyntax": {},
+    "description": "P.carSD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_carSD",
+    "key": "VariableID:fd_carSD",
+    "name": "carro/carSD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.08627450980392157,
+      "g": 0.08627450980392157,
+      "b": 0.12156862745098039,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_glass": {
+    "codeSyntax": {},
+    "description": "P.glass em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_glass",
+    "key": "VariableID:fd_glass",
+    "name": "carro/glass",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.5254901960784314,
+      "g": 0.8313725490196079,
+      "b": 0.9568627450980393,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_glassD": {
+    "codeSyntax": {},
+    "description": "P.glassD em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_glassD",
+    "key": "VariableID:fd_glassD",
+    "name": "carro/glassD",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 0.2980392156862745,
+      "g": 0.611764705882353,
+      "b": 0.7843137254901961,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_tail": {
+    "codeSyntax": {},
+    "description": "P.tail em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_tail",
+    "key": "VariableID:fd_tail",
+    "name": "carro/tail",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 1.0,
+      "g": 0.35294117647058826,
+      "b": 0.23529411764705882,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   },
+   "VariableID:fd_tailL": {
+    "codeSyntax": {},
+    "description": "P.tailL em render/palette.ts",
+    "hiddenFromPublishing": false,
+    "id": "VariableID:fd_tailL",
+    "key": "VariableID:fd_tailL",
+    "name": "carro/tailL",
+    "remote": false,
+    "resolvedType": "COLOR",
+    "scopes": [
+     "ALL_SCOPES"
+    ],
+    "valuesByMode": {
+     "VariableCollectionId:fd/dia": {
+      "r": 1.0,
+      "g": 0.7843137254901961,
+      "b": 0.7058823529411765,
+      "a": 1.0
+     }
+    },
+    "variableCollectionId": "VariableCollectionId:fd"
+   }
+  }
+ }
+}

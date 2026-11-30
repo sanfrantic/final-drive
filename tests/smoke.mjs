@@ -28,6 +28,16 @@ await page.evaluate(() => window.__game.setLang('ja')); await wait(400);
 check(await page.evaluate(() => document.documentElement.lang) === 'ja', 'idioma japonês aplica nos menus');
 await page.evaluate(() => window.__game.setLang('pt')); await wait(400);
 check(await page.evaluate(() => document.documentElement.lang) === 'pt-BR', 'volta ao português');
+// OPÇÕES > CONTROLES: troca a 1ª tecla de acelerar por J, confere que J acelera e restaura o padrão
+await page.keyboard.press('KeyE'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); await wait(100);
+await page.keyboard.press('Enter'); await page.keyboard.press('KeyJ'); await wait(50);
+await page.keyboard.down('KeyJ'); await wait(50);
+const gasJ = await page.evaluate(() => window.__game.binds.kb.gas[0] === 'KeyJ' && !!window.__game.keys.gas);
+await page.keyboard.up('KeyJ');
+for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowDown');
+await page.keyboard.press('Enter'); await wait(50);
+check(gasJ && await page.evaluate(() => window.__game.binds.kb.gas[0] === 'ArrowUp'), 'CONTROLES: remapear acelerar e restaurar o padrão');
+await page.keyboard.press('Escape'); await page.keyboard.press('KeyQ'); await wait(100);
 await page.keyboard.press('Enter'); await wait(200);
 check(await st() === 'gpmenu', 'Enter abre a corrida única (canvas)');
 await page.keyboard.press('Escape'); await wait(100);

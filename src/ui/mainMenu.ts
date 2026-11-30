@@ -24,6 +24,8 @@ import { type G, type Row, CARD_ON, LANG_SHOW, R, background, canvasPos, drawLis
 import { endlessBest, records, totalKey } from "../race/records";
 import { fmtKm } from "../modes/endless";
 import { backToTitle } from "./attract";
+import { BIND_ACTIONS, BINDS, type BindAction, RESERVED, clearBind, keyName, padName, resetBinds, setBind } from "../input/binds";
+import { releaseKeys } from "../input/input";
 
 /** tab: aba; sel: cartão escolhido em cada aba; sub: bloco de OPÇÕES aberto (-1 = nenhum); row: linha na lista */
 export const MM = { tab: 0, sel: [1, 0], t: 0, scroll: 0, sub: -1, row: 0 };
@@ -42,17 +44,14 @@ const PLAY: Item[] = [
 type Opt = { label: () => string; id?: string; kind: 'edit' | 'select' | 'check' | 'range' | 'button'; key?: 'name' | 'surname'; run?: () => void };
 /** blocos de OPÇÕES (rows vazio = RECORDES, que é só leitura) */
 type Block = { id: string; name: () => string; desc: () => string; rows: Opt[] };
+// P130: seis blocos do mesmo tamanho (3 × 2), com CONTROLES; RECORDES e CONTROLES têm telas próprias (rows vazio)
 const BLOCKS: Block[] = [
   { id: 'profile', name: () => t('mm_profile'), desc: () => t('mm_dProfile'), rows: [
     { label: () => t('mm_name'), kind: 'edit', key: 'name' },
     { label: () => t('mm_surname'), kind: 'edit', key: 'surname' },
     { label: () => t('mm_lang'), id: 'sLang', kind: 'select' }
   ] },
-  { id: 'units', name: () => t('mm_units'), desc: () => t('mm_dUnits'), rows: [
-    { label: () => t('mm_uSpeed'), id: 'sUSpeed', kind: 'select' },
-    { label: () => t('mm_uDist'), id: 'sUDist', kind: 'select' },
-    { label: () => t('mm_uWeight'), id: 'sUWeight', kind: 'select' }
-  ] },
+  { id: 'controls', name: () => t('mm_controls'), desc: () => t('mm_dControls'), rows: [] },
   { id: 'sound', name: () => t('mm_sound'), desc: () => t('mm_dSound'), rows: [
     { label: () => t('mm_vMusic'), id: 'vMusic', kind: 'range' },
     { label: () => t('mm_vSfx'), id: 'vSfx', kind: 'range' },
@@ -65,8 +64,14 @@ const BLOCKS: Block[] = [
     { label: () => t('mm_fog'), id: 'sFog', kind: 'check' },
     { label: () => t('mm_advanced'), kind: 'button', run: () => openSettings() }
   ] },
+  { id: 'units', name: () => t('mm_units'), desc: () => t('mm_dUnits'), rows: [
+    { label: () => t('mm_uSpeed'), id: 'sUSpeed', kind: 'select' },
+    { label: () => t('mm_uDist'), id: 'sUDist', kind: 'select' },
+    { label: () => t('mm_uWeight'), id: 'sUWeight', kind: 'select' }
+  ] },
   { id: 'records', name: () => t('mm_records'), desc: () => t('mm_dRecords'), rows: [] }
 ];
+const subId = () => (MM.sub >= 0 ? BLOCKS[MM.sub].id : '');
 let ROWS: Row[] = [];
 const curRows = () => (MM.sub >= 0 ? ROWS : []);
 const ctl = (id?: string) => (id ? document.getElementById(id) as (HTMLInputElement & HTMLSelectElement) | null : null);
@@ -132,8 +137,25 @@ function layout() {
     bw = Math.round(aw * 0.4), sw = Math.floor((aw - bw - 2 * gap) / 2), sh = Math.floor((ah - gap) / 2),
     x1 = M + bw + gap, x2 = x1 + sw + gap, sw2 = aw - bw - sw - 2 * gap;
   CARDS = [[M, TOP, bw, ah], [x1, TOP, sw, sh], [x2, TOP, sw2, sh], [x1, TOP + sh + gap, sw, ah - sh - gap], [x2, TOP + sh + gap, sw2, ah - sh - gap]];
+  if (MM.tab === 1) {
+    // OPÇÕES: 3 × 2 cartões iguais (a última coluna e a última linha ficam com a sobra de pixels)
+    const cw = Math.floor((aw - 2 * gap) / 3), chh = Math.floor((ah - gap) / 2);
+    CARDS = [];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++)
+      CARDS.push([M + c * (cw + gap), TOP + r * (chh + gap), c === 2 ? aw - 2 * (cw + gap) : cw, r === 1 ? ah - chh - gap : chh]);
+  }
 }
 const NAV: Record<string, number[]> = { ArrowRight: [1, 2, 2, 4, 4], ArrowLeft: [0, 0, 1, 0, 3], ArrowDown: [0, 3, 4, 3, 4], ArrowUp: [0, 1, 2, 1, 2] };
+/** próximo cartão: JOGAR usa a tabela NAV; OPÇÕES é uma grade 3 × 2 */
+function navTo(code: string, i: number) {
+  if (MM.tab === 0) { const m = NAV[code]; return m ? m[i] : i; }
+  const c = i % 3, r = Math.floor(i / 3);
+  if (code === 'ArrowRight') return c < 2 ? i + 1 : i;
+  if (code === 'ArrowLeft') return c > 0 ? i - 1 : i;
+  if (code === 'ArrowDown') return r < 1 ? i + 3 : i;
+  if (code === 'ArrowUp') return r > 0 ? i - 3 : i;
+  return i;
+}
 
 /** chamado ao abrir o menu (vindo do título ou voltando de um modo) */
 export function menuOpen() {
@@ -167,6 +189,7 @@ export function menuActivate() {
   }
   if (MM.tab === 1) {
     if (MM.sub < 0) openBlock(MM.sel[1]);
+    else if (subId() === 'controls') ctActivate();
     else if (curRows().length) rowActivate(curRows()[MM.row]);
   }
 }
@@ -176,10 +199,12 @@ function openBlock(i: number) {
   MM.row = 0;
   MM.scroll = 0;
   MM.t = 0;
+  Object.assign(CT, { row: 0, col: 0, scroll: 0, wait: '', msg: 0 });
   sfx('go');
 }
 /** B / Esc: fecha o bloco aberto; nos blocos e em JOGAR, volta à tela de título */
 function back() {
+  if (CT.wait) { ctCancel(); return; }
   if (MM.tab === 1 && MM.sub >= 0) {
     MM.sub = -1;
     MM.t = 0;
@@ -191,9 +216,10 @@ function back() {
 let lockShake = 0;
 function move(code: string) {
   if (MM.tab === 0 || MM.sub < 0) {
-    const m = NAV[code], k = MM.tab;
-    if (m && m[MM.sel[k]] !== MM.sel[k]) { MM.sel[k] = m[MM.sel[k]]; sfx('beep'); }
-  } else {
+    const k = MM.tab, n = navTo(code, MM.sel[k]);
+    if (n !== MM.sel[k]) { MM.sel[k] = n; sfx('beep'); }
+  } else if (subId() === 'controls') ctMove(code);
+  else {
     const rows = curRows();
     if (!rows.length) return;
     const was = MM.row;
@@ -220,8 +246,15 @@ export function menuTick(dt: number) {
   if (ST.state !== 'menu' || ST.settingsOpen) return;
   MM.t += dt;
   if (lockShake > 0) lockShake -= dt;
-  for (const k of padEdges(padPrev)) {
+  const edges = padEdges(padPrev);
+  if (CT.wait) { // esperando uma tecla ou um botão: o controle não navega (B cancela quando se espera uma tecla)
+    if (CT.wait === 'kb' && edges.includes('back')) ctCancel(); else ctTick(dt);
+    return;
+  }
+  if (CT.msg > 0) CT.msg -= dt;
+  for (const k of edges) {
     if (textEditing()) continue;
+    if (k === 'y' && subId() === 'controls') { ctClear(); continue; }
     if (k === 'back') back();
     else if (k === 'a') menuActivate();
     else if (k === 'lb') setTab(MM.tab - 1);
@@ -345,24 +378,33 @@ function optArt(g: G, i: number, x: number, y: number, w: number, h: number, on:
   g.clip();
   const col = on ? P.pur : P.rockD, hi = on ? P.gold : P.rock, tm = MM.t, ax = x + w - 34, ay = y + h - 30;
   const B = (c: string, px: number, py: number, pw: number, ph: number) => R(g, c, ax + px, ay + py, pw, ph);
-  if (i === 0) { // perfil: cor do carro, nome, sobrenome e idioma
-    const c = CAR_COLORS[ST.profile.color] || CAR_COLORS[0], sx = x + 10, sy = y + 26;
-    R(g, c[2] || c[1], sx, sy, 22, 22); R(g, c[1], sx, sy, 22, 5); R(g, mixHex(c[1], P.black, 0.35), sx, sy + 17, 22, 5);
-    const tx = sx + 30, tw = w - (tx - x) - 10;
+  const id = BLOCKS[i] ? BLOCKS[i].id : '';
+  if (id === 'profile') { // perfil: cor do carro, nome, sobrenome e idioma (no cartão do mesmo tamanho dos outros)
+    const c = CAR_COLORS[ST.profile.color] || CAR_COLORS[0], sx = x + 10, sy = y + 22, q = 16;
+    R(g, c[2] || c[1], sx, sy, q, q); R(g, c[1], sx, sy, q, 4); R(g, mixHex(c[1], P.black, 0.35), sx, sy + q - 4, q, 4);
+    const tx = sx + q + 6, tw = w - (tx - x) - 8;
     const fit = (s: string) => { while (s.length > 1 && textW(s) > tw) s = s.slice(0, -1); return s; };
-    text(g, fit(ST.profile.name || t('player')), tx, sy + 2, on ? P.white : P.rock, 1, P.black);
-    if (ST.profile.surname) text(g, fit(ST.profile.surname), tx, sy + 13, on ? P.white : P.rock, 1, P.black);
-    smallText(g, t('mm_lang'), sx, sy + 32, on ? P.gold : P.goldD, null);
-    text(g, LANG_SHOW[I18N.lang] || I18N.lang, sx, sy + 40, P.rock, 1, P.black);
-  } else if (i === 1) { // unidades: régua
+    text(g, fit(ST.profile.name || t('player')), tx, sy, on ? P.white : P.rock, 1, P.black);
+    if (ST.profile.surname && sy + 18 < y + h - 4) text(g, fit(ST.profile.surname), tx, sy + 10, on ? P.white : P.rock, 1, P.black);
+    if (sy + 34 < y + h - 4) {
+      smallText(g, t('mm_lang'), sx, sy + 24, on ? P.gold : P.goldD, null);
+      text(g, LANG_SHOW[I18N.lang] || I18N.lang, sx + smallW(t('mm_lang')) + 6, sy + 22, P.rock, 1, P.black);
+    }
+  } else if (id === 'controls') { // controles: controle com direcional e botões (os botões acendem em sequência)
+    B(col, 0, 8, 30, 14); B(col, 2, 6, 8, 2); B(col, 20, 6, 8, 2); B(col, 2, 22, 7, 3); B(col, 21, 22, 7, 3);
+    const dk = mixHex(P.dark, P.black, 0.3);
+    B(dk, 4, 13, 7, 3); B(dk, 6, 11, 3, 7);
+    const lit = on ? Math.floor(tm * 4) % 4 : -1;
+    [[22, 10], [25, 13], [22, 16], [19, 13]].forEach(([bx, by], k) => B(k === lit ? hi : dk, bx, by, 3, 3));
+  } else if (id === 'units') { // unidades: régua
     B(col, 0, 12, 30, 10);
     for (let k = 0; k <= 6; k++) B(hi, 2 + k * 4.3, 12, 1, k % 2 ? 3 : 5);
     smallText(g, 'KM', ax + 2, ay + 4, hi, null); smallText(g, 'MI', ax + 18, ay + 4, col, null);
-  } else if (i === 2) { // som: alto-falante com ondas
+  } else if (id === 'sound') { // som: alto-falante com ondas
     B(col, 2, 9, 6, 8); B(col, 8, 6, 3, 14); B(col, 11, 3, 3, 20);
     const n = on ? 1 + Math.floor(tm * 4) % 3 : 3;
     for (let k = 0; k < n; k++) { const r = 5 + k * 5; for (let a = -3; a <= 3; a++) B(k === n - 1 && on ? hi : col, 16 + r * Math.cos(a * 0.3) - 2, 13 + r * Math.sin(a * 0.3), 2, 2); }
-  } else if (i === 3) { // gráficos: monitor com pixels
+  } else if (id === 'graphics') { // gráficos: monitor com pixels
     B(col, 0, 2, 30, 20); B(mixHex(P.dark, P.black, 0.3), 2, 4, 26, 16); B(col, 12, 22, 6, 3); B(col, 7, 25, 16, 2);
     for (let py = 0; py < 4; py++) for (let px = 0; px < 6; px++) if ((px * 3 + py * 5 + Math.floor(tm * (on ? 5 : 1))) % 7 < 3) B((px + py) % 2 ? hi : col, 3 + px * 4, 5 + py * 4, 3, 3);
   } else { // recordes: pódio com estrela
@@ -378,7 +420,8 @@ function optionsTab(g: G) {
   // bloco aberto: título com o caminho e a lista
   const bk = BLOCKS[MM.sub];
   HEADR = header(g, t('mm_options'), bk.name(), TOP);
-  if (!bk.rows.length) { recordsList(g); return; }
+  if (bk.id === 'records') { recordsList(g); return; }
+  if (bk.id === 'controls') { controlsList(g); return; }
   LISTHIT = drawList(g, ROWS, MM.row, MM.scroll, M, LIST_TOP(), ST.W - 2 * M, BOT - LIST_TOP(), MM.t);
 }
 let HEADR: [number, number, number, number] = [0, 0, 0, 0];
@@ -386,6 +429,105 @@ let LISTHIT: { i: number; r: [number, number, number, number] }[] = [];
 function fmtLap(s: number) {
   const m = Math.floor(s / 60), r = s - m * 60;
   return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2);
+}
+// ---------- CONTROLES (P130): 7 ações × (2 teclas + 2 botões) e RESTAURAR PADRAO ----------
+/** row: ação (ou CT_RESET); col: 0–1 teclado, 2–3 controle; wait: esperando tecla ('kb') ou botão ('pad') */
+const CT = { row: 0, col: 0, scroll: 0, wait: '' as '' | 'kb' | 'pad', waitT: 0, msg: 0, held: [] as boolean[] };
+const CT_RESET = BIND_ACTIONS.length, CT_WAIT_MAX = 6;
+let CTHIT: { row: number; col: number; r: [number, number, number, number] }[] = [];
+const ctVis = () => Math.max(1, Math.floor((BOT - LIST_TOP() - 10 - ROW_IN) / ROW_H) + 1);
+function ctMove(code: string) {
+  const was = [CT.row, CT.col];
+  if (code === 'ArrowDown') CT.row = Math.min(CT_RESET, CT.row + 1);
+  if (code === 'ArrowUp') CT.row = Math.max(0, CT.row - 1);
+  if (code === 'ArrowRight' && CT.row !== CT_RESET) CT.col = Math.min(3, CT.col + 1);
+  if (code === 'ArrowLeft' && CT.row !== CT_RESET) CT.col = Math.max(0, CT.col - 1);
+  if (was[0] !== CT.row || was[1] !== CT.col) sfx('beep');
+  CT.scroll = keepVisible(CT.row, CT.scroll, ctVis());
+}
+function ctActivate() {
+  if (CT.row === CT_RESET) { resetBinds(); releaseKeys(); sfx('go'); return; }
+  CT.wait = CT.col < 2 ? 'kb' : 'pad';
+  CT.waitT = 0;
+  CT.held = padButtons(); // botões já apertados (o A que abriu a espera) só contam depois de soltos
+  sfx('beep');
+}
+function ctCancel() { CT.wait = ''; sfx('beep'); }
+function ctSlot(): [BindAction, 0 | 1] { return [BIND_ACTIONS[CT.row], (CT.col % 2) as 0 | 1]; }
+function ctClear() {
+  if (CT.row === CT_RESET) return;
+  const [a, sl] = ctSlot();
+  clearBind(CT.col < 2 ? 'kb' : 'pad', a, sl);
+  releaseKeys();
+  sfx('beep');
+}
+function ctKey(code: string) {
+  if (code === 'Escape') { ctCancel(); return; }
+  if (RESERVED.has(code)) { CT.msg = 2; sfx('scrape'); return; }
+  const [a, sl] = ctSlot();
+  setBind('kb', a, sl, code);
+  releaseKeys();
+  CT.wait = '';
+  sfx('go');
+}
+function padButtons(): boolean[] {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (const gp of pads) if (gp) return gp.buttons.map(b => b.pressed);
+  return [];
+}
+function ctTick(dt: number) {
+  CT.waitT += dt;
+  if (CT.waitT > CT_WAIT_MAX) { ctCancel(); return; }
+  if (CT.wait !== 'pad') return;
+  const now = padButtons();
+  for (let i = 0; i < now.length; i++) {
+    if (now[i] && !CT.held[i]) {
+      const [a, sl] = ctSlot();
+      setBind('pad', a, sl, i);
+      CT.wait = '';
+      CT.held = now;
+      sfx('go');
+      return;
+    }
+    if (!now[i]) CT.held[i] = false;
+  }
+}
+/** texto que cabe na largura: fonte normal, senão a pequena, senão cortado */
+function fitText(g: G, s: string, x: number, y: number, w: number, col: string, right = false) {
+  if (textW(s) <= w) { text(g, s, right ? x + w - textW(s) : x, y, col, 1, P.black); return; }
+  while (s.length > 1 && smallW(s) > w) s = s.slice(0, -1);
+  smallText(g, s, right ? x + w - smallW(s) : x, y + 2, col, null);
+}
+function controlsList(g: G) {
+  const W = ST.W - 2 * M, lw = Math.round(W * 0.28), cw = Math.floor((W - lw - 6) / 4), cx = (c: number) => M + lw + c * cw, top = LIST_TOP() + 10;
+  // cabeçalho: TECLADO sobre as duas primeiras colunas, CONTROLE sobre as duas últimas
+  smallText(g, t('ct_keyboard'), cx(0) + 4, LIST_TOP(), P.goldD, null);
+  smallText(g, t('ct_pad'), cx(2) + 4, LIST_TOP(), P.goldD, null);
+  CTHIT = [];
+  const vis = ctVis(), blink = Math.floor(MM.t * 4) % 2;
+  for (let k = 0; k < vis; k++) {
+    const row = CT.scroll + k;
+    if (row > CT_RESET) break;
+    const y = top + k * ROW_H, on = row === CT.row, intro = Math.max(0, 1 - (MM.t - 0.04 * k) * 5), ox = Math.round(intro * intro * 40);
+    if (row === CT_RESET) {
+      panel(g, M + ox, y, W, ROW_IN, on ? CARD_ON() : P.dark, 4, on ? (blink ? P.gold : P.goldD) : undefined);
+      const s = t('ct_reset');
+      text(g, s, M + ox + Math.round((W - textW(s)) / 2), y + 2, on ? P.white : P.rock, 1, P.black);
+      CTHIT.push({ row, col: 0, r: [M, y, W, ROW_IN] });
+      continue;
+    }
+    const a = BIND_ACTIONS[row];
+    panel(g, M + ox, y, W, ROW_IN, P.dark, 4);
+    fitText(g, t('ct_' + a), M + 10 + ox, y + 2, lw - 14, on ? P.white : P.rock);
+    for (let c = 0; c < 4; c++) {
+      const v = c < 2 ? keyName(BINDS.kb[a][c as 0 | 1]) : padName(BINDS.pad[a][(c - 2) as 0 | 1]), sel = on && CT.col === c,
+        x = cx(c) + ox, w = cw - 3;
+      if (sel) panel(g, x, y, w, ROW_IN, CARD_ON(), 3, blink || CT.wait ? P.gold : P.goldD);
+      const waiting = sel && CT.wait;
+      fitText(g, waiting ? (blink ? '...' : '') : v, x + 3, y + 2, w - 6, waiting ? P.gold : v === '-' ? P.rockD : sel ? P.white : P.gold);
+      CTHIT.push({ row, col: c, r: [cx(c), y, cw - 3, ROW_IN] });
+    }
+  }
 }
 function recordsList(g: G) {
   // tabela: uma linha por tipo de recorde, uma coluna por circuito; o Infinito fica na última linha
@@ -423,7 +565,7 @@ export function menuDraw() {
   tabs(g);
   if (MM.tab === 0) playTab(g);
   else optionsTab(g);
-  ticker(g, MM.tab === 0 ? PLAY[MM.sel[0]].desc() : textEditing() ? t('mm_editHint') : MM.sub < 0 ? BLOCKS[MM.sel[1]].desc() : curRows().length ? t('mm_dOptions') : t('mm_dRecords'), MM.t);
+  ticker(g, MM.tab === 0 ? PLAY[MM.sel[0]].desc() : textEditing() ? t('mm_editHint') : MM.sub < 0 ? BLOCKS[MM.sel[1]].desc() : subId() === 'controls' ? (CT.wait ? t(CT.wait === 'kb' ? 'ct_waitKey' : 'ct_waitPad') : CT.msg > 0 ? t('ct_reserved') : t('mm_dControlsList')) : curRows().length ? t('mm_dOptions') : t('mm_dRecords'), MM.t);
   prompts(g, [['A', t('mm_select')], ['B', t('mm_back')]], true);
 }
 // ---------- entrada ----------
@@ -442,7 +584,17 @@ function hitAt(px: number, py: number) {
     return;
   }
   // bloco aberto: o título volta aos blocos; as linhas mudam o valor
+  if (CT.wait) return;
   if (inRect(px, py, HEADR)) { back(); return; }
+  if (subId() === 'controls') {
+    for (const h of CTHIT) if (inRect(px, py, h.r)) {
+      const same = CT.row === h.row && (h.row === CT_RESET || CT.col === h.col);
+      CT.row = h.row; if (h.row !== CT_RESET) CT.col = h.col;
+      if (same || h.row === CT_RESET) ctActivate(); else sfx('beep');
+      return;
+    }
+    return;
+  }
   const rows = curRows();
   for (const h of LISTHIT) if (inRect(px, py, h.r) && rows[h.i]) {
     MM.row = h.i;
@@ -455,7 +607,10 @@ export function init() {
   // teclas do menu (antes do resto do jogo)
   addEventListener('keydown', e => {
     if (ST.state !== 'menu' || ST.settingsOpen || textEditing()) return;
+    if (CT.wait === 'kb') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) ctKey(e.code); return; }
+    if (CT.wait === 'pad' && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ctCancel(); return; }
     if (e.code === 'F2' || e.code === 'Backquote' || e.code === 'Quote') return;
+    if (subId() === 'controls' && (e.code === 'Delete' || e.code === 'Backspace')) { e.preventDefault(); e.stopImmediatePropagation(); ctClear(); return; }
     const tg = e.target as HTMLElement;
     if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA')) return;
     let used = true;
@@ -469,7 +624,7 @@ export function init() {
     if (used) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   ST.canvas.addEventListener('wheel', e => {
-    if (ST.state !== 'menu' || MM.tab !== 1 || MM.sub < 0) return;
+    if (ST.state !== 'menu' || MM.tab !== 1 || MM.sub < 0 || CT.wait) return;
     move(e.deltaY > 0 ? 'ArrowDown' : 'ArrowUp');
     e.preventDefault();
   }, { passive: false });

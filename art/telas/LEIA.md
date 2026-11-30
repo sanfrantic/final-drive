@@ -1,6 +1,6 @@
 # Telas do Final Drive (stills para revisão de design)
 
-Capturas de todas as telas do jogo em 426×240, a resolução padrão (P127; atualizadas no P129, com as telas da qualificação: 34 no total).
+Capturas de todas as telas do jogo em 426×240, a resolução padrão (P127; atualizadas no P129, com as telas da qualificação, e no P130, com as de CONTROLES: 36 no total).
 
 - `1x/`: tamanho real (426×240), pixel a pixel. No Figma, importe e escale em múltiplos inteiros com
   "Nearest neighbor" (ou trabalhe num frame de 426×240 e dê zoom), para não borrar os pixels.

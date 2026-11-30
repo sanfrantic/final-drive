@@ -212,7 +212,7 @@ export function rowClick(o: Row, px: number, x: number, w: number) {
 }
 
 // ---------- controle ----------
-export type PadKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'a' | 'back' | 'start' | 'lb' | 'rb';
+export type PadKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'a' | 'back' | 'start' | 'lb' | 'rb' | 'y';
 /** bordas de subida dos botões do primeiro controle (cada tela guarda o seu prev) */
 export function padEdges(prev: Record<string, boolean>): PadKey[] {
   const pads = navigator.getGamepads ? navigator.getGamepads() : [], out: PadKey[] = [];
@@ -222,7 +222,7 @@ export function padEdges(prev: Record<string, boolean>): PadKey[] {
     const now: Record<PadKey, boolean> = {
       ArrowLeft: b(14) || gp.axes[0] < -0.5, ArrowRight: b(15) || gp.axes[0] > 0.5,
       ArrowUp: b(12) || gp.axes[1] < -0.5, ArrowDown: b(13) || gp.axes[1] > 0.5,
-      a: b(0), back: b(1), start: b(9), lb: b(4), rb: b(5)
+      a: b(0), back: b(1), start: b(9), lb: b(4), rb: b(5), y: b(3)
     };
     for (const k in now) { const kk = k as PadKey; if (now[kk] && !prev[kk]) out.push(kk); prev[kk] = now[kk]; }
     break;

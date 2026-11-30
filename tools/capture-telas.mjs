@@ -32,8 +32,14 @@ const shots = await page.evaluate(async () => {
   safe('03', () => { ST.trans = null; att.ATT.phase = ''; ST.state = 'menu'; MMm.menuOpen(); MMm.MM.tab = 0; MMm.MM.sel[0] = 1; run(60); snap('03_menu_jogar');
     MMm.MM.sel[0] = 0; run(10); snap('04_menu_jogar_campanha_trancada');
     key('KeyE'); run(60); snap('05_menu_opcoes_blocos');
-    const names = ['06_opcoes_perfil', '07_opcoes_unidades', '08_opcoes_som', '09_opcoes_graficos', '10_opcoes_recordes'];
-    for (let i = 0; i < 5; i++) { MMm.MM.sel[1] = i; key('Enter'); run(50); snap(names[i]); key('Escape'); run(5); }
+    // blocos de OPÇÕES na ordem da tela (P130: PERFIL, CONTROLES, SOM / GRAFICOS, UNIDADES, RECORDES); os nomes dos
+    // arquivos antigos ficam, e CONTROLES entra no fim da numeração (35 e 36)
+    const names = ['06_opcoes_perfil', '35_opcoes_controles', '08_opcoes_som', '09_opcoes_graficos', '07_opcoes_unidades', '10_opcoes_recordes'];
+    for (let i = 0; i < 6; i++) {
+      MMm.MM.sel[1] = i; key('Enter'); run(50); snap(names[i]);
+      if (i === 1) { key('ArrowDown'); key('ArrowRight'); key('Enter'); run(14); snap('36_opcoes_controles_esperando'); key('Escape'); run(5); }
+      key('Escape'); run(5);
+    }
     key('KeyQ'); run(5);
   });
   // corrida única / time attack

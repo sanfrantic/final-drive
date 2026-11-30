@@ -8,6 +8,7 @@
   - salvamento com versões;
   - acessibilidade;
   - revisão nativa das traduções.
+- **Comandos remapeáveis (P130):** pilotagem, pausa e recomeçar o Time Attack, com 2 teclas e 2 botões por ação, num bloco próprio em OPÇÕES (6 blocos do mesmo tamanho). Também conta para a acessibilidade.
 - **Nome da pista:** a pista "Nuuvem" vai se chamar **Victory Bay**. A troca ainda não foi feita, a pedido do Victor.
 - **Pipeline:**
   - calibração em JSON, com copiar e colar na tela de Ajustes;

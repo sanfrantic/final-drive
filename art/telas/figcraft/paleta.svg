@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="1850" viewBox="0 0 1390 1850" xmlns:c2pa="http://c2pa.org/manifest">
+<g id="Céu e fundo">
+<rect id="fundo Céu e fundo" x="0" y="0" width="1390" height="360" rx="6" fill="#1E1E2A"/>
+<text id="título Céu e fundo" x="20" y="32" font-family="Inter" font-size="18" font-weight="bold" fill="#F8D838">Céu e fundo</text>
+<rect id="sky0" x="40" y="50" width="110" height="80" rx="4" fill="#4F80CC" stroke="#3A3A50" stroke-width="1"/>
+<text id="sky0 nome" x="40" y="150" font-family="Inter" font-size="13" fill="#F0F0F0">sky0</text>
+<text id="sky0 hex" x="40" y="168" font-family="Inter" font-size="11" fill="#8C8C96">#4F80CC</text>
+<rect id="sky1" x="190" y="50" width="110" height="80" rx="4" fill="#5688D0" stroke="#3A3A50" stroke-width="1"/>
+<text id="sky1 nome" x="190" y="150" font-family="Inter" font-size="13" fill="#F0F0F0">sky1</text>
+<text id="sky1 hex" x="190" y="168" font-family="Inter" font-size="11" fill="#8C8C96">#5688D0</text>
+<rect id="sky2" x="340" y="50" width="110" height="80" rx="4" fill="#6494D4" stroke="#3A3A50" stroke-width="1"/>
+<text id="sky2 nome" x="340" y="150" font-family="Inter" font-size="13" fill="#F0F0F0">sky2</text>
+<text id="sky2 hex" x="340" y="168" font-family="Inter" font-size="11" fill="#8C8C96">#6494D4</text>
+<rect id="sky3" x="490" y="50" width="110" height="80" rx="4" fill="#7AA6DA" stroke="#3A3A50" stroke-width="1"/>
+<text id="sky3 nome" x="490" y="150" font-family="Inter" font-size="13" fill="#F0F0F0">sky3</text>
+<text id="sky3 hex" x="490" y="168" font-family="Inter" font-size="11" fill="#8C8C96">#7AA6DA</text>
+<rect id="sky4" x="640" y="50" width="110" height="80" rx="4" fill="#96BADF" stroke="#3A3A50" stroke-width="1"/>
+<text id="sky4 nome" x="640" y="150" font-family="Inter" font-size="13" fill="#F0F0F0">sky4</text>
+<text id="sky4 hex" x="640" y="168" font-family="Inter" font-size="11" fill="#8C8C96">#96BADF</text>
+<rect id="fog" x="790" y="50" width="110" height="80" rx="4" fill="#ACD2FC" stroke="#3A3A50" stroke-width="1"/>
+<text id="fog nome" x="790" y="150" font-family="Inter" font-size="13" fill="#F0F0F0">fog</text>
+<text id="fog hex" x="790" y="168" font-family="Inter" font-size="11" fill="#8C8C96">#ACD2FC</text>
+<rect id="cloud" x="940" y="50" width="110" height="80" rx="4" fill="#F2F4F8" stroke="#3A3A50" stroke-width="1"/>
+<text id="cloud nome" x="940" y="150" font-family="Inter" font-size="13" fill="#F0F0F0">cloud</text>
+<text id="cloud hex" x="940" y="168" font-family="Inter" font-size="11" fill="#8C8C96">#F2F4F8</text>
+<rect id="cloudS" x="1090" y="50" width="110" height="80" rx="4" fill="#9EB4D6" stroke="#3A3A50" stroke-width="1"/>
+<text id="cloudS nome" x="1090" y="150" font-family="Inter" font-size="13" fill="#F0F0F0">cloudS</text>
+<text id="cloudS hex" x="1090" y="168" font-family="Inter" font-size="11" fill="#8C8C96">#9EB4D6</text>
+<rect id="mtn" x="1240" y="50" width="110" height="80" rx="4" fill="#5A6CB0" stroke="#3A3A50" stroke-width="1"/>
+<text id="mtn nome" x="1240" y="150" font-family="Inter" font-size="13" fill="#F0F0F0">mtn</text>
+<text id="mtn hex" x="1240" y="168" font-family="Inter" font-size="11" fill="#8C8C96">#5A6CB0</text>
+<rect id="mtnL" x="40" y="200" width="110" height="80" rx="4" fill="#7A8CC8" stroke="#3A3A50" stroke-width="1"/>
+<text id="mtnL nome" x="40" y="300" font-family="Inter" font-size="13" fill="#F0F0F0">mtnL</text>
+<text id="mtnL hex" x="40" y="318" font-family="Inter" font-size="11" fill="#8C8C96">#7A8CC8</text>
+<rect id="snow" x="190" y="200" width="110" height="80" rx="4" fill="#E8F0FF" stroke="#3A3A50" stroke-width="1"/>
+<text id="snow nome" x="190" y="300" font-family="Inter" font-size="13" fill="#F0F0F0">snow</text>
+<text id="snow hex" x="190" y="318" font-family="Inter" font-size="11" fill="#8C8C96">#E8F0FF</text>
+<rect id="hill" x="340" y="200" width="110" height="80" rx="4" fill="#2C7C3A" stroke="#3A3A50" stroke-width="1"/>
+<text id="hill nome" x="340" y="300" font-family="Inter" font-size="13" fill="#F0F0F0">hill</text>
+<text id="hill hex" x="340" y="318" font-family="Inter" font-size="11" fill="#8C8C96">#2C7C3A</text>
+<rect id="hillL" x="490" y="200" width="110" height="80" rx="4" fill="#3C9A48" stroke="#3A3A50" stroke-width="1"/>
+<text id="hillL nome" x="490" y="300" font-family="Inter" font-size="13" fill="#F0F0F0">hillL</text>
+<text id="hillL hex" x="490" y="318" font-family="Inter" font-size="11" fill="#8C8C96">#3C9A48</text>
+</g>
+<g id="Pista e chão">
+<rect id="fundo Pista e chão" x="0" y="400" width="1390" height="360" rx="6" fill="#1E1E2A"/>
+<text id="título Pista e chão" x="20" y="432" font-family="Inter" font-size="18" font-weight="bold" fill="#F8D838">Pista e chão</text>
+<rect id="roadL" x="40" y="450" width="110" height="80" rx="4" fill="#6C6C78" stroke="#3A3A50" stroke-width="1"/>
+<text id="roadL nome" x="40" y="550" font-family="Inter" font-size="13" fill="#F0F0F0">roadL</text>
+<text id="roadL hex" x="40" y="568" font-family="Inter" font-size="11" fill="#8C8C96">#6C6C78</text>
+<rect id="roadD" x="190" y="450" width="110" height="80" rx="4" fill="#62626E" stroke="#3A3A50" stroke-width="1"/>
+<text id="roadD nome" x="190" y="550" font-family="Inter" font-size="13" fill="#F0F0F0">roadD</text>
+<text id="roadD hex" x="190" y="568" font-family="Inter" font-size="11" fill="#8C8C96">#62626E</text>
+<rect id="rumW" x="340" y="450" width="110" height="80" rx="4" fill="#F0F0F0" stroke="#3A3A50" stroke-width="1"/>
+<text id="rumW nome" x="340" y="550" font-family="Inter" font-size="13" fill="#F0F0F0">rumW</text>
+<text id="rumW hex" x="340" y="568" font-family="Inter" font-size="11" fill="#8C8C96">#F0F0F0</text>
+<rect id="rumR" x="490" y="450" width="110" height="80" rx="4" fill="#D83838" stroke="#3A3A50" stroke-width="1"/>
+<text id="rumR nome" x="490" y="550" font-family="Inter" font-size="13" fill="#F0F0F0">rumR</text>
+<text id="rumR hex" x="490" y="568" font-family="Inter" font-size="11" fill="#8C8C96">#D83838</text>
+<rect id="lane" x="640" y="450" width="110" height="80" rx="4" fill="#F0F0F0" stroke="#3A3A50" stroke-width="1"/>
+<text id="lane nome" x="640" y="550" font-family="Inter" font-size="13" fill="#F0F0F0">lane</text>
+<text id="lane hex" x="640" y="568" font-family="Inter" font-size="11" fill="#8C8C96">#F0F0F0</text>
+<rect id="grassL" x="790" y="450" width="110" height="80" rx="4" fill="#4FB446" stroke="#3A3A50" stroke-width="1"/>
+<text id="grassL nome" x="790" y="550" font-family="Inter" font-size="13" fill="#F0F0F0">grassL</text>
+<text id="grassL hex" x="790" y="568" font-family="Inter" font-size="11" fill="#8C8C96">#4FB446</text>
+<rect id="grassD" x="940" y="450" width="110" height="80" rx="4" fill="#45A23E" stroke="#3A3A50" stroke-width="1"/>
+<text id="grassD nome" x="940" y="550" font-family="Inter" font-size="13" fill="#F0F0F0">grassD</text>
+<text id="grassD hex" x="940" y="568" font-family="Inter" font-size="11" fill="#8C8C96">#45A23E</text>
+<rect id="gravel" x="1090" y="450" width="110" height="80" rx="4" fill="#C8B48C" stroke="#3A3A50" stroke-width="1"/>
+<text id="gravel nome" x="1090" y="550" font-family="Inter" font-size="13" fill="#F0F0F0">gravel</text>
+<text id="gravel hex" x="1090" y="568" font-family="Inter" font-size="11" fill="#8C8C96">#C8B48C</text>
+<rect id="gravelD" x="1240" y="450" width="110" height="80" rx="4" fill="#B4A078" stroke="#3A3A50" stroke-width="1"/>
+<text id="gravelD nome" x="1240" y="550" font-family="Inter" font-size="13" fill="#F0F0F0">gravelD</text>
+<text id="gravelD hex" x="1240" y="568" font-family="Inter" font-size="11" fill="#8C8C96">#B4A078</text>
+<rect id="water" x="40" y="600" width="110" height="80" rx="4" fill="#2C78D0" stroke="#3A3A50" stroke-width="1"/>
+<text id="water nome" x="40" y="700" font-family="Inter" font-size="13" fill="#F0F0F0">water</text>
+<text id="water hex" x="40" y="718" font-family="Inter" font-size="11" fill="#8C8C96">#2C78D0</text>
+<rect id="waterD" x="190" y="600" width="110" height="80" rx="4" fill="#2466BC" stroke="#3A3A50" stroke-width="1"/>
+<text id="waterD nome" x="190" y="700" font-family="Inter" font-size="13" fill="#F0F0F0">waterD</text>
+<text id="waterD hex" x="190" y="718" font-family="Inter" font-size="11" fill="#8C8C96">#2466BC</text>
+<rect id="foam" x="340" y="600" width="110" height="80" rx="4" fill="#D8F0FF" stroke="#3A3A50" stroke-width="1"/>
+<text id="foam nome" x="340" y="700" font-family="Inter" font-size="13" fill="#F0F0F0">foam</text>
+<text id="foam hex" x="340" y="718" font-family="Inter" font-size="11" fill="#8C8C96">#D8F0FF</text>
+</g>
+<g id="Objetos">
+<rect id="fundo Objetos" x="0" y="800" width="1390" height="360" rx="6" fill="#1E1E2A"/>
+<text id="título Objetos" x="20" y="832" font-family="Inter" font-size="18" font-weight="bold" fill="#F8D838">Objetos</text>
+<rect id="trunk" x="40" y="850" width="110" height="80" rx="4" fill="#7A4A2A" stroke="#3A3A50" stroke-width="1"/>
+<text id="trunk nome" x="40" y="950" font-family="Inter" font-size="13" fill="#F0F0F0">trunk</text>
+<text id="trunk hex" x="40" y="968" font-family="Inter" font-size="11" fill="#8C8C96">#7A4A2A</text>
+<rect id="trunkD" x="190" y="850" width="110" height="80" rx="4" fill="#55331C" stroke="#3A3A50" stroke-width="1"/>
+<text id="trunkD nome" x="190" y="950" font-family="Inter" font-size="13" fill="#F0F0F0">trunkD</text>
+<text id="trunkD hex" x="190" y="968" font-family="Inter" font-size="11" fill="#8C8C96">#55331C</text>
+<rect id="leaf0" x="340" y="850" width="110" height="80" rx="4" fill="#1F6A2C" stroke="#3A3A50" stroke-width="1"/>
+<text id="leaf0 nome" x="340" y="950" font-family="Inter" font-size="13" fill="#F0F0F0">leaf0</text>
+<text id="leaf0 hex" x="340" y="968" font-family="Inter" font-size="11" fill="#8C8C96">#1F6A2C</text>
+<rect id="leaf1" x="490" y="850" width="110" height="80" rx="4" fill="#2F8A38" stroke="#3A3A50" stroke-width="1"/>
+<text id="leaf1 nome" x="490" y="950" font-family="Inter" font-size="13" fill="#F0F0F0">leaf1</text>
+<text id="leaf1 hex" x="490" y="968" font-family="Inter" font-size="11" fill="#8C8C96">#2F8A38</text>
+<rect id="leaf2" x="640" y="850" width="110" height="80" rx="4" fill="#4CAA44" stroke="#3A3A50" stroke-width="1"/>
+<text id="leaf2 nome" x="640" y="950" font-family="Inter" font-size="13" fill="#F0F0F0">leaf2</text>
+<text id="leaf2 hex" x="640" y="968" font-family="Inter" font-size="11" fill="#8C8C96">#4CAA44</text>
+<rect id="leaf3" x="790" y="850" width="110" height="80" rx="4" fill="#7CCC58" stroke="#3A3A50" stroke-width="1"/>
+<text id="leaf3 nome" x="790" y="950" font-family="Inter" font-size="13" fill="#F0F0F0">leaf3</text>
+<text id="leaf3 hex" x="790" y="968" font-family="Inter" font-size="11" fill="#8C8C96">#7CCC58</text>
+<rect id="rock" x="940" y="850" width="110" height="80" rx="4" fill="#8C8C96" stroke="#3A3A50" stroke-width="1"/>
+<text id="rock nome" x="940" y="950" font-family="Inter" font-size="13" fill="#F0F0F0">rock</text>
+<text id="rock hex" x="940" y="968" font-family="Inter" font-size="11" fill="#8C8C96">#8C8C96</text>
+<rect id="rockD" x="1090" y="850" width="110" height="80" rx="4" fill="#5C5C68" stroke="#3A3A50" stroke-width="1"/>
+<text id="rockD nome" x="1090" y="950" font-family="Inter" font-size="13" fill="#F0F0F0">rockD</text>
+<text id="rockD hex" x="1090" y="968" font-family="Inter" font-size="11" fill="#8C8C96">#5C5C68</text>
+<rect id="rockL" x="1240" y="850" width="110" height="80" rx="4" fill="#B4B4BC" stroke="#3A3A50" stroke-width="1"/>
+<text id="rockL nome" x="1240" y="950" font-family="Inter" font-size="13" fill="#F0F0F0">rockL</text>
+<text id="rockL hex" x="1240" y="968" font-family="Inter" font-size="11" fill="#8C8C96">#B4B4BC</text>
+<rect id="lamp" x="40" y="1000" width="110" height="80" rx="4" fill="#C8C8BC" stroke="#3A3A50" stroke-width="1"/>
+<text id="lamp nome" x="40" y="1100" font-family="Inter" font-size="13" fill="#F0F0F0">lamp</text>
+<text id="lamp hex" x="40" y="1118" font-family="Inter" font-size="11" fill="#8C8C96">#C8C8BC</text>
+</g>
+<g id="Interface">
+<rect id="fundo Interface" x="0" y="1200" width="1390" height="360" rx="6" fill="#1E1E2A"/>
+<text id="título Interface" x="20" y="1232" font-family="Inter" font-size="18" font-weight="bold" fill="#F8D838">Interface</text>
+<rect id="black" x="40" y="1250" width="110" height="80" rx="4" fill="#101018" stroke="#3A3A50" stroke-width="1"/>
+<text id="black nome" x="40" y="1350" font-family="Inter" font-size="13" fill="#F0F0F0">black</text>
+<text id="black hex" x="40" y="1368" font-family="Inter" font-size="11" fill="#8C8C96">#101018</text>
+<rect id="dark" x="190" y="1250" width="110" height="80" rx="4" fill="#26263A" stroke="#3A3A50" stroke-width="1"/>
+<text id="dark nome" x="190" y="1350" font-family="Inter" font-size="13" fill="#F0F0F0">dark</text>
+<text id="dark hex" x="190" y="1368" font-family="Inter" font-size="11" fill="#8C8C96">#26263A</text>
+<rect id="white" x="340" y="1250" width="110" height="80" rx="4" fill="#F0F0F0" stroke="#3A3A50" stroke-width="1"/>
+<text id="white nome" x="340" y="1350" font-family="Inter" font-size="13" fill="#F0F0F0">white</text>
+<text id="white hex" x="340" y="1368" font-family="Inter" font-size="11" fill="#8C8C96">#F0F0F0</text>
+<rect id="gold" x="490" y="1250" width="110" height="80" rx="4" fill="#F8D838" stroke="#3A3A50" stroke-width="1"/>
+<text id="gold nome" x="490" y="1350" font-family="Inter" font-size="13" fill="#F0F0F0">gold</text>
+<text id="gold hex" x="490" y="1368" font-family="Inter" font-size="11" fill="#8C8C96">#F8D838</text>
+<rect id="goldD" x="640" y="1250" width="110" height="80" rx="4" fill="#C08C18" stroke="#3A3A50" stroke-width="1"/>
+<text id="goldD nome" x="640" y="1350" font-family="Inter" font-size="13" fill="#F0F0F0">goldD</text>
+<text id="goldD hex" x="640" y="1368" font-family="Inter" font-size="11" fill="#8C8C96">#C08C18</text>
+<rect id="pur" x="790" y="1250" width="110" height="80" rx="4" fill="#7A3CC8" stroke="#3A3A50" stroke-width="1"/>
+<text id="pur nome" x="790" y="1350" font-family="Inter" font-size="13" fill="#F0F0F0">pur</text>
+<text id="pur hex" x="790" y="1368" font-family="Inter" font-size="11" fill="#8C8C96">#7A3CC8</text>
+<rect id="purL" x="940" y="1250" width="110" height="80" rx="4" fill="#A46CF0" stroke="#3A3A50" stroke-width="1"/>
+<text id="purL nome" x="940" y="1350" font-family="Inter" font-size="13" fill="#F0F0F0">purL</text>
+<text id="purL hex" x="940" y="1368" font-family="Inter" font-size="11" fill="#8C8C96">#A46CF0</text>
+<rect id="purD" x="1090" y="1250" width="110" height="80" rx="4" fill="#4C2084" stroke="#3A3A50" stroke-width="1"/>
+<text id="purD nome" x="1090" y="1350" font-family="Inter" font-size="13" fill="#F0F0F0">purD</text>
+<text id="purD hex" x="1090" y="1368" font-family="Inter" font-size="11" fill="#8C8C96">#4C2084</text>
+<rect id="red" x="1240" y="1250" width="110" height="80" rx="4" fill="#E03030" stroke="#3A3A50" stroke-width="1"/>
+<text id="red nome" x="1240" y="1350" font-family="Inter" font-size="13" fill="#F0F0F0">red</text>
+<text id="red hex" x="1240" y="1368" font-family="Inter" font-size="11" fill="#8C8C96">#E03030</text>
+<rect id="redD" x="40" y="1400" width="110" height="80" rx="4" fill="#9C1C28" stroke="#3A3A50" stroke-width="1"/>
+<text id="redD nome" x="40" y="1500" font-family="Inter" font-size="13" fill="#F0F0F0">redD</text>
+<text id="redD hex" x="40" y="1518" font-family="Inter" font-size="11" fill="#8C8C96">#9C1C28</text>
+<rect id="yel" x="190" y="1400" width="110" height="80" rx="4" fill="#F8C030" stroke="#3A3A50" stroke-width="1"/>
+<text id="yel nome" x="190" y="1500" font-family="Inter" font-size="13" fill="#F0F0F0">yel</text>
+<text id="yel hex" x="190" y="1518" font-family="Inter" font-size="11" fill="#8C8C96">#F8C030</text>
+<rect id="yelD" x="340" y="1400" width="110" height="80" rx="4" fill="#B88018" stroke="#3A3A50" stroke-width="1"/>
+<text id="yelD nome" x="340" y="1500" font-family="Inter" font-size="13" fill="#F0F0F0">yelD</text>
+<text id="yelD hex" x="340" y="1518" font-family="Inter" font-size="11" fill="#8C8C96">#B88018</text>
+<rect id="blu" x="490" y="1400" width="110" height="80" rx="4" fill="#3058D0" stroke="#3A3A50" stroke-width="1"/>
+<text id="blu nome" x="490" y="1500" font-family="Inter" font-size="13" fill="#F0F0F0">blu</text>
+<text id="blu hex" x="490" y="1518" font-family="Inter" font-size="11" fill="#8C8C96">#3058D0</text>
+<rect id="bluD" x="640" y="1400" width="110" height="80" rx="4" fill="#1C3490" stroke="#3A3A50" stroke-width="1"/>
+<text id="bluD nome" x="640" y="1500" font-family="Inter" font-size="13" fill="#F0F0F0">bluD</text>
+<text id="bluD hex" x="640" y="1518" font-family="Inter" font-size="11" fill="#8C8C96">#1C3490</text>
+<rect id="grn" x="790" y="1400" width="110" height="80" rx="4" fill="#30B070" stroke="#3A3A50" stroke-width="1"/>
+<text id="grn nome" x="790" y="1500" font-family="Inter" font-size="13" fill="#F0F0F0">grn</text>
+<text id="grn hex" x="790" y="1518" font-family="Inter" font-size="11" fill="#8C8C96">#30B070</text>
+<rect id="grnD" x="940" y="1400" width="110" height="80" rx="4" fill="#1C7448" stroke="#3A3A50" stroke-width="1"/>
+<text id="grnD nome" x="940" y="1500" font-family="Inter" font-size="13" fill="#F0F0F0">grnD</text>
+<text id="grnD hex" x="940" y="1518" font-family="Inter" font-size="11" fill="#8C8C96">#1C7448</text>
+<rect id="orange" x="1090" y="1400" width="110" height="80" rx="4" fill="#F87818" stroke="#3A3A50" stroke-width="1"/>
+<text id="orange nome" x="1090" y="1500" font-family="Inter" font-size="13" fill="#F0F0F0">orange</text>
+<text id="orange hex" x="1090" y="1518" font-family="Inter" font-size="11" fill="#8C8C96">#F87818</text>
+</g>
+<g id="Carro">
+<rect id="fundo Carro" x="0" y="1600" width="1390" height="210" rx="6" fill="#1E1E2A"/>
+<text id="título Carro" x="20" y="1632" font-family="Inter" font-size="18" font-weight="bold" fill="#F8D838">Carro</text>
+<rect id="carC" x="40" y="1650" width="110" height="80" rx="4" fill="#7A3CC8" stroke="#3A3A50" stroke-width="1"/>
+<text id="carC nome" x="40" y="1750" font-family="Inter" font-size="13" fill="#F0F0F0">carC</text>
+<text id="carC hex" x="40" y="1768" font-family="Inter" font-size="11" fill="#8C8C96">#7A3CC8</text>
+<rect id="carCL" x="190" y="1650" width="110" height="80" rx="4" fill="#A46CF0" stroke="#3A3A50" stroke-width="1"/>
+<text id="carCL nome" x="190" y="1750" font-family="Inter" font-size="13" fill="#F0F0F0">carCL</text>
+<text id="carCL hex" x="190" y="1768" font-family="Inter" font-size="11" fill="#8C8C96">#A46CF0</text>
+<rect id="carCD" x="340" y="1650" width="110" height="80" rx="4" fill="#4C2084" stroke="#3A3A50" stroke-width="1"/>
+<text id="carCD nome" x="340" y="1750" font-family="Inter" font-size="13" fill="#F0F0F0">carCD</text>
+<text id="carCD hex" x="340" y="1768" font-family="Inter" font-size="11" fill="#8C8C96">#4C2084</text>
+<rect id="carS" x="490" y="1650" width="110" height="80" rx="4" fill="#34344A" stroke="#3A3A50" stroke-width="1"/>
+<text id="carS nome" x="490" y="1750" font-family="Inter" font-size="13" fill="#F0F0F0">carS</text>
+<text id="carS hex" x="490" y="1768" font-family="Inter" font-size="11" fill="#8C8C96">#34344A</text>
+<rect id="carSD" x="640" y="1650" width="110" height="80" rx="4" fill="#16161F" stroke="#3A3A50" stroke-width="1"/>
+<text id="carSD nome" x="640" y="1750" font-family="Inter" font-size="13" fill="#F0F0F0">carSD</text>
+<text id="carSD hex" x="640" y="1768" font-family="Inter" font-size="11" fill="#8C8C96">#16161F</text>
+<rect id="glass" x="790" y="1650" width="110" height="80" rx="4" fill="#86D4F4" stroke="#3A3A50" stroke-width="1"/>
+<text id="glass nome" x="790" y="1750" font-family="Inter" font-size="13" fill="#F0F0F0">glass</text>
+<text id="glass hex" x="790" y="1768" font-family="Inter" font-size="11" fill="#8C8C96">#86D4F4</text>
+<rect id="glassD" x="940" y="1650" width="110" height="80" rx="4" fill="#4C9CC8" stroke="#3A3A50" stroke-width="1"/>
+<text id="glassD nome" x="940" y="1750" font-family="Inter" font-size="13" fill="#F0F0F0">glassD</text>
+<text id="glassD hex" x="940" y="1768" font-family="Inter" font-size="11" fill="#8C8C96">#4C9CC8</text>
+<rect id="tail" x="1090" y="1650" width="110" height="80" rx="4" fill="#FF5A3C" stroke="#3A3A50" stroke-width="1"/>
+<text id="tail nome" x="1090" y="1750" font-family="Inter" font-size="13" fill="#F0F0F0">tail</text>
+<text id="tail hex" x="1090" y="1768" font-family="Inter" font-size="11" fill="#8C8C96">#FF5A3C</text>
+<rect id="tailL" x="1240" y="1650" width="110" height="80" rx="4" fill="#FFC8B4" stroke="#3A3A50" stroke-width="1"/>
+<text id="tailL nome" x="1240" y="1750" font-family="Inter" font-size="13" fill="#F0F0F0">tailL</text>
+<text id="tailL hex" x="1240" y="1768" font-family="Inter" font-size="11" fill="#8C8C96">#FFC8B4</text>
+</g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo5MjgxMjNlNy0wMzM3LTRiNWUtOTBjMi04ZGM2NmNiZGNkZDIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKlWbjgR41c8gJ/5H/TTNAQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiNjQyNjE0NC01MDRmLTRkOWQtYTk3NC03YTYyYmRjZmRkMTRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo6NgT076zyTtKB0d3/U8TkgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggyW1GNQmTaD5G15jK10vyoYKvq5eAmsIWoicNoptDpIOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMb50uG925h8AeBYCQjzVycAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMvnK77waMtl0Kvpk6AKrdIKaowbvTngKUDUYdHo443cZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVEJZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjkyODEyM2U3LTAzMzctNGI1ZS05MGMyLThkYzY2Y2JkY2RkMi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjhhMmMyNDc4LTUxNjMtNDc3MS1iZmYxLTNhMTBjNzcyNGM3N3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDJbUY1CZNoPkbXmMrXS/Khgq+rl4CawhaiJw2im0Okg6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgghKo9aswATUM5ZzXxUASciT4pH2NA+fYKkki17pOXEF6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg625T9q8GPh9mcei2QcTYCj+yf5fOWC0fEWYK/cZyMCl0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQHD2QVN8UVUr/UMxfLmIxMMPVmi/DwNorRB9NanmLh6OZsiOIVQVYIoVtaqlFw/l+QeWPS+GvkTI9yE6faCdiKg=</c2pa:manifest></metadata></svg>

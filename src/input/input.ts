@@ -7,25 +7,17 @@ import { startGp } from "../race/ai";
 import { closeSettings, el, fit, primary, toggleSettings, togglePause } from "../ui/screens";
 import { setupKey } from "../ui/setupScreen";
 import { pitMenuKey } from "../game/pit";
+import { kbAction, kbIs, loadKeyboardLayout, padActionEdges, padDown } from "./binds";
+import { pauseRestart } from "../ui/raceScreens";
 
 // ================= Entrada =================
 export type Action = 'gas' | 'brake' | 'left' | 'right' | 'nitro';
 export const keys: Partial<Record<Action, boolean>> = {};
-export const KEYMAP: Record<string, Action> = {
-  ArrowUp: 'gas',
-  KeyW: 'gas',
-  KeyZ: 'gas',
-  ArrowDown: 'brake',
-  KeyS: 'brake',
-  KeyX: 'brake',
-  ArrowLeft: 'left',
-  KeyA: 'left',
-  ArrowRight: 'right',
-  KeyD: 'right',
-  KeyC: 'nitro',
-  ShiftLeft: 'nitro',
-  ShiftRight: 'nitro'
-};
+/** ações de pilotagem; as teclas e botões de cada uma vêm de input/binds.ts (remapeáveis) */
+const DRIVE: Action[] = ['gas', 'brake', 'left', 'right', 'nitro'];
+const driveKey = (code: string) => { const a = kbAction(code); return a && (DRIVE as string[]).includes(a) ? a as Action : undefined; };
+/** solta tudo (ao trocar os comandos, para nenhuma ação ficar presa) */
+export function releaseKeys() { for (const a of DRIVE) keys[a] = false; }
 export const touch: Record<Action, boolean> = {
   left: false,
   right: false,
@@ -47,19 +39,18 @@ export function readPad() {
     if (!gp) continue;
     const b = (i: number) => gp.buttons[i] && gp.buttons[i].pressed;
     if (Math.abs(gp.axes[0]) > 0.15) out.axis = gp.axes[0];
-    if (gp.axes[0] < -0.3 || b(14)) out.left = true;
-    if (gp.axes[0] > 0.3 || b(15)) out.right = true;
-    if (b(0) || b(7)) out.gas = true;
-    if (b(2) || b(5)) out.nitro = true;
-    if (b(1) || b(6)) out.brake = true;
-    const a = b(0),
-      st = b(9);
+    // o analógico sempre esterça; os botões vêm dos comandos escolhidos (input/binds.ts)
+    if (gp.axes[0] < -0.3 || padDown(gp, 'left')) out.left = true;
+    if (gp.axes[0] > 0.3 || padDown(gp, 'right')) out.right = true;
+    if (padDown(gp, 'gas')) out.gas = true;
+    if (padDown(gp, 'nitro')) out.nitro = true;
+    if (padDown(gp, 'brake')) out.brake = true;
+    const a = b(0);
     // menus, pausa e resultados no canvas leem o controle sozinhos; aqui só o resultado da campanha antiga
     if (a && !ST.padPrev.a && ST.state === 'results' && ST.mode === 'race') primary();
-    if (st && !ST.padPrev.start) togglePause();
     ST.padPrev = {
       a,
-      start: st
+      start: false
     };
     break;
   }
@@ -78,6 +69,17 @@ export function input() {
   if (ST.touchUsed && ST.cfg.autoGas && !i.brake) i.gas = true;
   return i;
 }
+/** pausa e recomeçar pelo controle (botões escolhidos): o único leitor desses botões, a cada quadro, para a pausa não
+ *  abrir e fechar no mesmo quadro. A pausa abre na corrida e fecha na janela da pausa; recomeçar vale no Time Attack. */
+const padPrevAct: Partial<Record<'pause' | 'restart', boolean>> = {};
+export function padRaceButtons() {
+  for (const a of padActionEdges(padPrevAct, ['pause', 'restart'])) {
+    if (a === 'pause') togglePause();
+    if (a === 'restart' && practiceOn()) { if (ST.state === 'paused') pauseRestart(); else startGp(true); }
+  }
+}
+/** Time Attack em andamento (onde recomeçar vale) */
+const practiceOn = () => ST.mode === 'gp' && !!ST.gp && ST.gp.practice && !ST.gp.quali && (ST.state === 'race' || ST.state === 'paused');
 
 // ================= Áudio =================
 // Música: music.mp3 = introdução (music_start) + trecho em loop (music_loop), emendados.
@@ -109,7 +111,7 @@ export function init() {
       e.preventDefault();
       return;
     }
-    const k = KEYMAP[e.code];
+    const k = driveKey(e.code);
     if (k) {
       keys[k] = true;
       e.preventDefault();
@@ -118,7 +120,7 @@ export function init() {
       e.preventDefault();
       primary();
     }
-    if (e.code === 'Escape' || e.code === 'KeyP') {
+    if (e.code === 'Escape' || kbIs(e.code, 'pause')) {
       e.preventDefault();
       togglePause();
     }
@@ -139,8 +141,8 @@ export function init() {
         if (k >= 0) jumpTo(k);
       }
     }
-    // treino livre: R recomeça do ponto de partida escolhido (o fantasma da melhor volta continua)
-    if (e.code === 'KeyR' && ST.mode === 'gp' && ST.gp && ST.gp.practice && !ST.gp.quali && (ST.state === 'race' || ST.state === 'paused')) startGp(true);
+    // Time Attack: a tecla de recomeçar (R por padrão) volta do ponto de partida escolhido (o fantasma da melhor volta continua)
+    if (kbIs(e.code, 'restart') && practiceOn()) startGp(true);
     if (e.code === 'KeyT' && ST.mode === 'test') {
       el.tpBody.classList.toggle('hidden');
       fit();
@@ -157,10 +159,11 @@ export function init() {
     }
   });
   addEventListener('keyup', e => {
-    const k = KEYMAP[e.code];
+    const k = driveKey(e.code);
     if (k) keys[k] = false;
   });
   ST.touchUsed = false;
+  loadKeyboardLayout(); // nomes das teclas no teclado do jogador, para a tela de CONTROLES
   document.querySelectorAll<HTMLElement>('#touch .tb').forEach(b => {
     const k = b.dataset.k as Action;
     const on = (e: PointerEvent) => {
