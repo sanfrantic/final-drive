@@ -1,5 +1,6 @@
 // Inicialização: monta o menu e expõe ganchos de teste.
 import { ambientId, uiPalette } from "../render/ambient";
+import { pauseBackdropReady } from "../ui/widgets";
 import { BINDS } from "../input/binds";
 import type { TimeOfDay } from "../core/types";
 import { ST } from "../core/state";
@@ -96,6 +97,10 @@ export function init() {
     get uiCols() {
       const u = uiPalette();
       return { ui: u.dark + ' ' + u.rock, game: P.dark + ' ' + P.rock };
+    },
+    /** a pausa reaproveita o fundo guardado e não desenha a pista (P134) */
+    get pauseFrozen() {
+      return pauseBackdropReady();
     },
     get curbs() {
       return [ST.P_DAY.curbW, ST.P_DAY.curbR, ST.P_DAY.rumR].join(' ');

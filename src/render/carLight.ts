@@ -57,13 +57,15 @@ export function carBands(z: number, x: number): CarLight[] | null {
 }
 /** começa a desenhar o carro no quadro à parte (coordenadas de tela continuam valendo) */
 export function fxBegin(x: number, y: number, w: number, h: number) {
-  bx0 = Math.floor(x);
-  by0 = Math.floor(y);
-  bw = Math.max(1, Math.ceil(w));
-  bh = Math.max(1, Math.ceil(h));
-  if (off.width < bw || off.height < bh) {
-    off.width = Math.max(off.width, bw);
-    off.height = Math.max(off.height, bh);
+  // P134: o quadro à parte fica limitado à tela. Um oponente colado na câmera chegava a pedir ~4000×600 px, e o
+  // quadro nunca diminuía: cada carro com luz ou sombra copiava esse quadro gigante (~3 ms por carro à noite).
+  bx0 = Math.max(0, Math.floor(x));
+  by0 = Math.max(0, Math.floor(y));
+  bw = Math.max(1, Math.min(ST.W, Math.ceil(x + w)) - bx0);
+  bh = Math.max(1, Math.min(ST.H, Math.ceil(y + h)) - by0);
+  if (off.width < ST.W || off.height < ST.H || off.width > ST.W || off.height > ST.H) {
+    off.width = ST.W;
+    off.height = ST.H;
   }
   og.setTransform(1, 0, 0, 1, 0, 0);
   og.globalCompositeOperation = 'source-over';

@@ -16,8 +16,33 @@ export function panel(g: G, x: number, y: number, w: number, h: number, col: str
 }
 /** xadrez de 50% (escurecer o jogo atrás de uma janela, sombras) */
 export function dither(g: G, x: number, y: number, w: number, h: number, c: string, ph = 0) {
-  g.fillStyle = c;
-  for (let j = 0; j < h; j++) for (let i = (j + ph) & 1; i < w; i += 2) g.fillRect(x + i, y + j, 1, 1);
+  // P134: o xadrez sai de uma imagem pronta (uma chamada de desenho no lugar de um retângulo por pixel)
+  // antes: pixel aceso em (x+i, y+j) com i+j+ph par; a imagem tem pixel aceso onde u+v é par, então sai em x ou x-1
+  const ox = x - (ph & 1);
+  const img = ditherImg(c, w + 1, h);
+  g.save();
+  g.beginPath();
+  g.rect(x, y, w, h);
+  g.clip();
+  g.drawImage(img, ox, y);
+  g.restore();
+}
+// imagem de xadrez por cor (pixel aceso onde x+y é par); refeita só quando a cor ou o tamanho aumentam
+const DIT = new Map<string, HTMLCanvasElement>();
+function ditherImg(c: string, w: number, h: number) {
+  let k = DIT.get(c);
+  if (!k || k.width < w || k.height < h) {
+    const W = Math.max(w, k ? k.width : 0), H = Math.max(h, k ? k.height : 0);
+    k = document.createElement('canvas');
+    k.width = W;
+    k.height = H;
+    const kg = k.getContext('2d')!;
+    kg.fillStyle = c;
+    for (let j = 0; j < H; j++) for (let i = j & 1; i < W; i += 2) kg.fillRect(i, j, 1, 1);
+    if (DIT.size > 16) DIT.clear();
+    DIT.set(c, k);
+  }
+  return k;
 }
 // tons do menu: fundo mais escuro que os cartões; o escolhido um tom acima
 let BGk = '', BGc = '', CONc = '';
@@ -26,12 +51,43 @@ export const BG = () => (tones(), BGc), CARD_ON = () => (tones(), CONc);
 /** fundo: cor sólida com listras diagonais bem sutis andando devagar */
 export function background(g: G, t: number) {
   R(g, BG(), 0, 0, ST.W, ST.H);
-  g.fillStyle = mixHex(P.dark, P.black, 0.42);
-  const o = Math.floor(t * 6) % 16;
-  for (let y = 0; y < ST.H; y++) for (let x = -16 + ((o + y) % 16); x < ST.W; x += 16) g.fillRect(x, y, 5, 1);
+  const c = mixHex(P.dark, P.black, 0.42), o = Math.floor(t * 6) % 16;
+  // P134: listras numa imagem pronta, deslocada de o px (antes, ~6.500 retângulos por quadro)
+  if (stripeK !== c || stripes.width !== ST.W + 16 || stripes.height !== ST.H) {
+    stripeK = c;
+    stripes.width = ST.W + 16;
+    stripes.height = ST.H;
+    const sg = stripes.getContext('2d')!;
+    sg.fillStyle = c;
+    for (let y = 0; y < ST.H; y++) for (let x = y % 16; x < ST.W + 16; x += 16) sg.fillRect(x, y, 5, 1);
+  }
+  g.drawImage(stripes, o - 16, 0);
 }
-/** o jogo atrás de uma janela (pausa, resultados): escurecido em xadrez */
-export function dimGame(g: G) { dither(g, 0, 0, ST.W, ST.H, mixHex(P.dark, P.black, 0.6)); }
+const stripes = document.createElement('canvas');
+let stripeK = '';
+/**
+ * o jogo atrás de uma janela (pausa, resultados): escurecido em xadrez.
+ * P134: na pausa o jogo está parado, então o fundo escurecido é guardado no 1º quadro e reaproveitado; o laço deixa
+ * de desenhar a pista enquanto a pausa estiver aberta (`pauseBackdropReady`).
+ */
+const back = document.createElement('canvas');
+let backFrame = -9;
+export function dimGame(g: G, freeze = false) {
+  if (freeze && !ST.settingsOpen && pauseBackdropReady()) {
+    g.drawImage(back, 0, 0);
+    backFrame = ST.frameN;
+    return;
+  }
+  dither(g, 0, 0, ST.W, ST.H, mixHex(P.dark, P.black, 0.6));
+  if (!freeze || ST.settingsOpen) { backFrame = -9; return; }
+  if (back.width !== ST.W || back.height !== ST.H) { back.width = ST.W; back.height = ST.H; }
+  back.getContext('2d')!.drawImage(g.canvas, 0, 0);
+  backFrame = ST.frameN;
+}
+/** o fundo da pausa do quadro anterior ainda vale (mesmo tamanho de tela): o jogo não precisa ser desenhado */
+export function pauseBackdropReady() {
+  return backFrame === ST.frameN - 1 && back.width === ST.W && back.height === ST.H;
+}
 /** margens e espaços proporcionais à largura (a tela respira igual em 320 e em 426) */
 export const margin = () => Math.round(ST.W * 0.045);
 export const gapW = () => Math.round(ST.W * 0.028);

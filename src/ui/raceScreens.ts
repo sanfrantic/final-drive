@@ -428,7 +428,7 @@ function fuelDraw(g: G) {
   drawButtons(g, buttons(), DLG.sel, x + 10, y + h - 21, w - 20);
 }
 function dlgDraw(g: G) {
-  dimGame(g);
+  dimGame(g, DLG.kind === 'pause' && ST.state === 'paused'); // na pausa o fundo escurecido fica guardado (P134)
   if (DLG.kind === 'pause') pauseDraw(g);
   else if (DLG.kind === 'gp' || DLG.kind === 'quali') gpResDraw(g);
   else if (DLG.kind === 'en') enResDraw(g);

@@ -20,6 +20,7 @@ import { setupFrame } from "../ui/setupScreen";
 import { attractDraw, attractTick } from "../ui/attract";
 import { menuDraw, menuTick } from "../ui/mainMenu";
 import { withUI } from "../render/ambient";
+import { pauseBackdropReady } from "../ui/widgets";
 
 export function tick(dt: number) {
   updateTrans(dt);
@@ -113,7 +114,9 @@ export function frame(now: number) {
   }
   const tDraw = performance.now();
   if (ST.state === 'setup') withUI(() => setupFrame(dt));
-  else if (ST.state !== 'menu' && ST.state !== 'gpmenu' && ST.state !== 'prmenu' || ST.settingsOpen) render(); // os menus têm fundo próprio
+  else if (ST.state === 'paused' && !ST.settingsOpen && pauseBackdropReady()) {
+    // pausa: o jogo parado já está guardado, escurecido, no fundo da janela (P134); não desenha a pista de novo
+  } else if (ST.state !== 'menu' && ST.state !== 'gpmenu' && ST.state !== 'prmenu' || ST.settingsOpen) render(); // os menus têm fundo próprio
   attractDraw();
   withUI(uiDraw); // menus, pausa, resultados e transição por cima do jogo: cores fixas da interface
   quantize();

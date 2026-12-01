@@ -56,6 +56,7 @@ await wait(5000);
 check(await page.evaluate(() => window.__game.gp.lapsDone) >= 1, 'treino livre conta voltas');
 await page.keyboard.press('Escape'); await wait(100);
 check(await page.evaluate(() => window.__game.dlg) === 'pause' && await st() === 'paused', 'Esc abre a pausa no canvas');
+check(await page.evaluate(() => window.__game.pauseFrozen), 'pausa reaproveita o fundo guardado');
 await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(200);
 check(await st() === 'menu', 'pausa > MENU volta ao menu');
 // corrida única no Oito

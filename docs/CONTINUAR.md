@@ -1,11 +1,11 @@
 # Final Drive — como continuar (leia primeiro)
 
 Documento de passagem para uma conversa nova com o Claude (inclusive em outra conta), escrito em 30/11/2026, no
-**Protótipo 128** (versão 1.0.39; atualizado no P133, versão 1.0.44). Ele junta o que estava só no contexto das conversas: como trabalhamos, onde fica
+**Protótipo 128** (versão 1.0.39; atualizado no P134, versão 1.0.45). Ele junta o que estava só no contexto das conversas: como trabalhamos, onde fica
 cada coisa, as decisões do Victor e o que vem a seguir.
 
 **Ordem de leitura:** este arquivo → `roadmap.md` (decisões de produto e ordem de trabalho) → o topo de `status.md`
-(o que existe; o histórico completo vai do P79 ao P133) → `guia-de-estilo.md` → `ideias.md` quando o assunto for campanha.
+(o que existe; o histórico completo vai do P79 ao P134) → `guia-de-estilo.md` → `ideias.md` quando o assunto for campanha.
 
 ---
 
@@ -20,10 +20,10 @@ cada coisa, as decisões do Victor e o que vem a seguir.
      antes de seguir;
   3. gravar de volta no computador exigindo o mesmo horário de modificação (se o arquivo mudou no meio, a gravação é
      recusada);
-  4. cada entrega é um "Protótipo N" (P134 é o próximo): subir a versão do `package.json`, registrar em `docs/status.md`
+  4. cada entrega é um "Protótipo N" (P135 é o próximo): subir a versão do `package.json`, registrar em `docs/status.md`
      e atualizar o `jogar.html` (`npm run build:file`).
 - **O Claude não apaga arquivos** no computador do Victor; quando algo precisa sair, ele avisa e o Victor apaga.
-- **Antes de entregar:** `npm run build`, `npm test` (29 verificações), `node tests/paleta.mjs` (tudo com
+- **Antes de entregar:** medição de desempenho do que foi mexido (ver a regra em 2), `npm run build`, `npm test` (30 verificações), `node tests/paleta.mjs` (tudo com
   `"diferentes": 0`) e capturas de tela das partes mexidas (Playwright, mostradas ao Victor).
 - **Na conta nova (Claude na nuvem, ligado ao PC do Victor):** o Claude copia o código (sem `node_modules` e sem a
   arte) para a área de trabalho dele, roda `npm ci`, os testes e as capturas lá, e grava de volta só os arquivos mudados.
@@ -34,6 +34,12 @@ cada coisa, as decisões do Victor e o que vem a seguir.
 ## 2. Preferências do Victor
 
 - **"Responda antes"** = responder e esperar; não mexer em nada até ele confirmar.
+- **Construir já otimizado (regra do Victor, 01/12):** tudo nasce com o melhor desempenho possível e a máxima
+  qualidade, em vez de fazer primeiro e otimizar depois (evitar retrabalho como o do P134). Ao implementar qualquer
+  coisa: pensar no custo por quadro desde o desenho da solução, **medir** antes de entregar (tempo por quadro no trecho
+  ou na tela afetada, com o pior caso: noite, muitos carros, carro colado na câmera, 426×240) e comparar com a versão
+  anterior; informar os números na entrega. Se a solução otimizada não for simples, ou se desempenho e qualidade
+  entrarem em conflito, **parar e analisar o caso junto com o Victor** antes de construir.
 - Antes de mudanças grandes ou ambíguas, perguntar; depois de decidido, fazer sem pedir de novo.
 - **Nada de marcas ou logos reais** nas placas, carros e telas (a arte com marcas está guardada em `art/marcas/`).
   Os carros são inspirados em referências, nunca réplicas. Logos do estúdio e do jogo: o Victor vai desenhar
@@ -98,6 +104,9 @@ Teclas: F2 abre os Ajustes de desenvolvimento; T no menu abre a pista de testes.
   `rumW`/`rumR` são da interface, placas e balizas e não mudam.
 - **Interface por cima do jogo** (HUD, pausa, resultados, menus, acerto): desenhar dentro de `withUI` (`render/ambient.ts`),
   que usa as cores de dia neutras; nunca com a paleta do horário ou da pista.
+- **Desempenho (P134):** nada de laços com um `fillRect` por pixel a cada quadro em áreas grandes (xadrez, listras):
+  gerar uma imagem pronta e desenhar com `drawImage`. Quadros à parte (`carLight.ts`) ficam do tamanho da tela. A pausa
+  guarda o fundo escurecido e não desenha a pista enquanto estiver aberta.
 - **Comandos:** nada de ler teclas ou botões de pilotagem, pausa ou recomeçar direto; usar `input/binds.ts` (`kbIs`,
   `padDown`, `padActionEdges`). O controle tem um leitor só para pausa e recomeçar (`padRaceButtons`).
 

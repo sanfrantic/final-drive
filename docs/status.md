@@ -1,6 +1,6 @@
 # Final Drive — status do protótipo
 
-Última versão: **Protótipo 133** (30/11/2026)
+Última versão: **Protótipo 134** (30/11/2026)
 Página atual (privada): https://claude.ai/artifact/1MWDXFmvNW4GvGBFG25gbU
 
 As páginas anteriores foram compartilhadas com outras pessoas e não podem mais ser atualizadas por aqui. Quando uma página é compartilhada, as versões novas saem num link novo.
@@ -265,6 +265,13 @@ Ideias de design ficam em `ideias.md`; as ideias avaliadas em 29/11, as decisõe
   - O jogo atrás continua escurecido em xadrez, com as cores do horário e da pista.
   - Roteiro determinístico: estado idêntico ao P132 nos 271 pontos (19 quadros mudam de imagem, os da interface sobre a noite e o entardecer). Paleta: `"diferentes": 0`.
   - Teste de fumaça: 29 verificações (nova: no Oito ao entardecer a interface tem as mesmas cores do menu, e o jogo não).
+- **P134, desempenho da pausa e da luz nos carros à noite (relato do Victor: pausa lenta e FPS variando sob os postes):**
+  - **Medido** (navegador sem placa de vídeo, 426×240, tempo por quadro): pausa ~26 ms em qualquer pista e horário (já era assim antes do P133); corrida à noite sob os postes 6,7–7,6 ms contra 2,3–4,2 ms fora deles.
+  - **Pausa:** o escurecimento em xadrez era desenhado com um retângulo por pixel (~51 mil por quadro). Agora o xadrez sai de uma imagem pronta por cor (`ditherImg` em `ui/widgets.ts`), e, como o jogo está parado, o fundo escurecido é guardado no 1º quadro da pausa e reaproveitado; o laço não desenha a pista enquanto a pausa está aberta (`pauseBackdropReady`). Pausa: 26 → 0,2 ms. Com os Ajustes (F2) abertos sobre a pausa, a pista volta a ser desenhada (as opções gráficas podem mudar).
+  - **Luz e sombra nos carros (`render/carLight.ts`):** o quadro à parte onde o carro recebe a luz crescia até ~4000×600 px quando um oponente passava colado na câmera e nunca diminuía; cada carro sob um poste copiava esse quadro inteiro (~3 ms por carro). Agora o quadro fica do tamanho da tela e a área de cada carro é cortada na borda dela. Sob os postes à noite: 6,7–7,6 → 2,3–3,5 ms, igual ao resto da pista.
+  - **Fundo listrado dos menus:** as listras saem de uma imagem pronta deslocada (antes ~6.500 retângulos por quadro).
+  - **Qualidade:** nada mudou na imagem. Roteiro determinístico: estado **e imagem** idênticos ao P133 nos 271 pontos; stills iguais (fora a versão no canto e o que já variava entre capturas). Paleta: `"diferentes": 0`.
+  - Teste de fumaça: 30 verificações (nova: a pausa reaproveita o fundo guardado).
 
 ## Primeiro carro novo: Bernoullia LM Coupe (P101, pedido do Victor)
 - **Pausa no núcleo do jogo:** o Victor vai fazer um playtest para colher opiniões; enquanto isso, começamos os sprites dos carros.
